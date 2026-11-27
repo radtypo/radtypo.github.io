@@ -44,7 +44,7 @@ A song is **released** only when its `date` in `songs.json` is a full `YYYY-MM-D
 - `radio.html` skips it.
 - Don't list or link it anywhere (homepage, sitemap, release tracklists — use `"link": false` on release tracks).
 
-To release a song, set its real `YYYY-MM-DD` date and add its homepage/sitemap entries.
+To release a song, set its real `YYYY-MM-DD` date, add its homepage/sitemap entries, and remove `"link": false` from its track in any release in `data/releases.json`.
 
 Note: `data/songs.json` itself is public, so unreleased lyrics/chords there are readable by anyone who fetches the file — only the audio is actually protected (by not being on the server, or by `.htaccess`).
 
