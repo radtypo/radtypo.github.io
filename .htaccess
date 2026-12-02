@@ -63,6 +63,15 @@ RewriteRule ^releases/([^/]+)\.html$ /release-template.html?id=$1 [L,QSA]
     Require all denied
 </FilesMatch>
 
+# ── Internals: no folder listings, no git/dotfiles, no tooling or notes ──
+# (album-staging/ stays reachable by exact filename: loudness audit page plays from it)
+Options -Indexes
+RedirectMatch 404 ^/(?!\.well-known/)\.
+RedirectMatch 404 ^/(content-editor|album-generator)(/|$)
+<FilesMatch "^(CLAUDE\.md|lyrics-and-poems\.txt|.*\.sh|.*\.example)$">
+    Require all denied
+</FilesMatch>
+
 # ── Test demos + unreleased audio: never serve (files stay in git) ──
 <FilesMatch "^(the-most-generic-experience-ever|old-enough-to-handle-it|late-stage-capitalismz)\.mp3$">
     Require all denied

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://radtypo.com/sitemap.html
+Sitemap: https://radtypo.com/sitemap.xml
