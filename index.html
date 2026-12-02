@@ -7,9 +7,9 @@
     <title>rad.typo</title>
     <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/fonts.css">
-    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
-    <link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+    <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+    <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
     <style>
         html {
             overflow-y: scroll;
@@ -118,12 +118,17 @@
         .item-date {
             color: var(--secondary-color);
             font-size: 13px;
-            min-width: 80px;
+            width: 11ch;
+            white-space: nowrap;
             flex-shrink: 0;
         }
 
         .item-binary {
-            letter-spacing: 2px;
+            /* 8 squares spread across exactly a date's width (10ch); JS wraps each in a span */
+            display: inline-flex;
+            justify-content: space-between;
+            width: 10ch;
+            margin-right: 1ch;
         }
 
         .item-title {
@@ -570,6 +575,11 @@
 
     <script src="/js/status.js"></script>
     <script>
+        // Barcode dates: one span per square so flex spreads them to a date's width
+        document.querySelectorAll(".item-binary").forEach(el => {
+            el.replaceChildren(...[...el.textContent.trim()].map(c => Object.assign(document.createElement("span"), { textContent: c })));
+        });
+
         // Stock counts: single source of truth is data/releases.json
         // (the text in each [data-stock] span is only a fallback)
         fetch('/data/releases.json')
