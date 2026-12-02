@@ -84,6 +84,7 @@
         }
 
         .breathing-dots { display: inline-block; width: 3ch; flex-shrink: 0; text-align: left; }
+        @media (max-width: 600px) { .breathing-dots { display: none; } }
         .breathing-dots::after {
             content: '';
             animation: breathe 4s infinite;

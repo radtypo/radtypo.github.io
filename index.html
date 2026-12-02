@@ -67,6 +67,9 @@
         }
 
         .breathing-dots { display: inline-block; width: 3ch; flex-shrink: 0; text-align: left; }
+        @media (max-width: 600px) { .breathing-dots { display: none; } }
+        /* filter row: fit one line on phones; each | sticks to the next word so a wrap never strands one */
+        @media (max-width: 600px) { .filter-nav { font-size: 15px; } }
         .breathing-dots::after {
             content: '';
             animation: breathe 4s infinite;
@@ -225,7 +228,7 @@
 
     <section class="section">
 
-<h2><span class="filter-link active" data-filter="all">all</span> | <span class="filter-link" data-filter="songs">songs</span> | <span class="filter-link" data-filter="poems">poems</span> | <span class="filter-link" data-filter="releases">releases</span> | <a href="/radio.html" class="external-link">rad.io</a></h2>
+<h2 class="filter-nav"><span class="filter-link active" data-filter="all">all</span> |&nbsp;<span class="filter-link" data-filter="songs">songs</span> |&nbsp;<span class="filter-link" data-filter="poems">poems</span> |&nbsp;<span class="filter-link" data-filter="releases">releases</span> |&nbsp;<a href="/radio.html" class="external-link">rad.io</a></h2>
 
         <ul class="item-list" id="items-list">
 

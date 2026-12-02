@@ -44,6 +44,9 @@
         .status { color: var(--secondary-color); font-size: 14px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
         .breathing-dots { display: inline-block; width: 3ch; flex-shrink: 0; text-align: left; }
+        @media (max-width: 600px) { .breathing-dots { display: none; } }
+        /* filter row: fit one line on phones; each | sticks to the next word so a wrap never strands one */
+        @media (max-width: 600px) { .filter-nav { font-size: 15px; } }
         .breathing-dots::after { content: ''; animation: breathe 4s infinite; }
         @keyframes breathe {
             0%, 100% { content: ''; }
@@ -215,7 +218,7 @@
         </div>
     </header>
 
-    <h2><a href="/index.html" class="filter-link">all</a> | <a href="/index.html#songs" class="filter-link">songs</a> | <a href="/index.html#poems" class="filter-link">poems</a> | <a href="/index.html#releases" class="filter-link">releases</a> | <span class="filter-link active" aria-current="page">rad.io</span></h2>
+    <h2 class="filter-nav"><a href="/index.html" class="filter-link">all</a> |&nbsp;<a href="/index.html#songs" class="filter-link">songs</a> |&nbsp;<a href="/index.html#poems" class="filter-link">poems</a> |&nbsp;<a href="/index.html#releases" class="filter-link">releases</a> |&nbsp;<span class="filter-link active" aria-current="page">rad.io</span></h2>
 
     <section class="deck" aria-label="now playing">
         <p class="deck-meta" id="np-count">now playing — --/--</p>
