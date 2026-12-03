@@ -20,7 +20,7 @@
 
         /* oracle */
         #oracle {
-            margin: 60px 0 80px;
+            margin: var(--s8) 0 var(--s8);
         }
 
         #input-wrap {
@@ -29,15 +29,15 @@
 
         #q {
             font-family: var(--mono);
-            font-size: 16px;
-            line-height: 1.6;
+            font-size: var(--t-body);
+            line-height: var(--leading);
             width: 100%;
             background: transparent;
             border: none;
-            border-bottom: 1px solid var(--text-color);
+            border-bottom: 1px solid var(--ink);
             outline: none;
             resize: none;
-            padding: 0 20px 4px 0;
+            padding: 0 var(--s5) var(--s1) 0;
             box-sizing: border-box;
             overflow: hidden;
             min-height: 28px;
@@ -53,19 +53,19 @@
             position: absolute;
             bottom: 7px;
             right: 0;
-            font-size: 14px;
-            color: var(--secondary-color);
+            font-size: var(--t-ui);
+            color: var(--muted);
             cursor: pointer;
             line-height: 1;
             user-select: none;
             font-family: var(--mono);
         }
-        #attach-btn:hover { color: var(--text-color); }
+        #attach-btn:hover { color: var(--ink); }
 
         #img-preview {
-            margin-top: 6px;
-            font-size: 12px;
-            color: var(--secondary-color);
+            margin-top: var(--s2);
+            font-size: var(--t-meta);
+            color: var(--muted);
             cursor: pointer;
             user-select: none;
         }
@@ -74,8 +74,8 @@
         #a {
             display: none;
             font-family: var(--mono);
-            font-size: 16px;
-            line-height: 1.8;
+            font-size: var(--t-body);
+            line-height: var(--leading);
             white-space: pre-line;
             cursor: text;
         }

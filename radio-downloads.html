@@ -30,24 +30,24 @@
         /* Password section */
         .password-section {
             text-align: center;
-            margin: 60px 0;
+            margin: var(--s8) 0;
         }
 
         .password-input {
             font-family: var(--mono);
-            font-size: 16px;
-            padding: 10px;
-            border: 1px solid var(--secondary-color);
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            margin-right: 10px;
+            font-size: var(--t-body);
+            padding: var(--s3);
+            border: 1px solid var(--muted);
+            background-color: var(--paper);
+            color: var(--ink);
+            margin-right: var(--s3);
             width: 200px;
         }
 
         .error-message {
-            color: var(--secondary-color);
-            margin-top: 15px;
-            font-size: 14px;
+            color: var(--muted);
+            margin-top: var(--s4);
+            font-size: var(--t-ui);
         }
 
         /* Content section */
@@ -56,42 +56,42 @@
         }
 
         .binary-header {
-            font-size: 18px;
-            margin-bottom: 5px;
+            font-size: var(--t-lead);
+            margin-bottom: var(--s1);
             letter-spacing: 2px;
         }
 
         .album-title {
-            font-size: 16px;
-            margin-bottom: 30px;
+            font-size: var(--t-body);
+            margin-bottom: var(--s6);
         }
 
         /* Downloads table */
         .downloads-table {
             width: 100%;
             border-collapse: collapse;
-            margin: 30px 0;
+            margin: var(--s6) 0;
         }
 
         .downloads-table th,
         .downloads-table td {
             text-align: left;
-            padding: 12px 16px;
-            border-bottom: 1px solid var(--secondary-color);
+            padding: var(--s3) var(--s4);
+            border-bottom: 1px solid var(--muted);
         }
 
         .downloads-table th {
-            color: var(--secondary-color);
+            color: var(--muted);
             font-weight: normal;
-            border-bottom: 2px solid var(--secondary-color);
+            border-bottom: 2px solid var(--muted);
         }
 
         .downloads-table tr:hover {
-            background-color: var(--code-bg);
+            background-color: var(--wash);
         }
 
         .download-link {
-            color: var(--link-color);
+            color: var(--link);
             text-decoration: none;
             font-weight: bold;
         }
@@ -102,8 +102,8 @@
 
         .isrc-code {
             font-family: var(--mono);
-            color: var(--secondary-color);
-            font-size: 14px;
+            color: var(--muted);
+            font-size: var(--t-ui);
         }
 
         .track-title {
@@ -114,17 +114,17 @@
 
             .password-input {
                 width: 150px;
-                margin-bottom: 10px;
+                margin-bottom: var(--s3);
                 margin-right: 0;
             }
 
             .downloads-table {
-                font-size: 14px;
+                font-size: var(--t-ui);
             }
 
             .downloads-table th,
             .downloads-table td {
-                padding: 8px 12px;
+                padding: var(--s2) var(--s3);
             }
 
             .track-title {

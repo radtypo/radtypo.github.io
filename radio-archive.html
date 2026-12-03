@@ -25,32 +25,32 @@
     <style>
 
         .player {
-            border: 1px solid var(--secondary-color);
-            border-radius: 4px;
-            padding: 24px;
-            margin-bottom: 40px;
+            border: 1px solid var(--muted);
+            border-radius: var(--radius);
+            padding: var(--s5);
+            margin-bottom: var(--s7);
         }
 
         .now-playing {
-            font-size: 20px;
-            margin-bottom: 24px;
-            padding-bottom: 16px;
-            border-bottom: 1px solid var(--secondary-color);
+            font-size: var(--t-display);
+            margin-bottom: var(--s5);
+            padding-bottom: var(--s4);
+            border-bottom: 1px solid var(--muted);
         }
 
         .progress-bar {
             width: 100%;
             height: 8px;
-            background-color: var(--secondary-color);
-            border-radius: 4px;
+            background-color: var(--muted);
+            border-radius: var(--radius);
             cursor: pointer;
-            margin: 16px 0 4px 0;
+            margin: var(--s4) 0 var(--s1) 0;
         }
 
         .progress-fill {
             height: 100%;
-            background-color: var(--text-color);
-            border-radius: 4px;
+            background-color: var(--ink);
+            border-radius: var(--radius);
             width: 0%;
             transition: width 0.1s ease;
         }
@@ -58,28 +58,28 @@
         .time-display {
             display: flex;
             justify-content: space-between;
-            font-size: 14px;
-            color: var(--secondary-color);
-            margin-bottom: 16px;
+            font-size: var(--t-ui);
+            color: var(--muted);
+            margin-bottom: var(--s4);
         }
 
         .controls {
             display: flex;
-            gap: 8px;
+            gap: var(--s2);
             justify-content: center;
-            border-top: 1px solid var(--secondary-color);
-            padding-top: 16px;
+            border-top: 1px solid var(--muted);
+            padding-top: var(--s4);
         }
 
         .artwork-container {
             text-align: center;
-            margin: 20px 0;
+            margin: var(--s5) 0;
         }
 
         .song-artwork {
             max-width: 100%;
             max-height: 300px;
-            border-radius: 4px;
+            border-radius: var(--radius);
         }
 
         .item-list {
@@ -91,19 +91,19 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 8px 0;
-            border-bottom: 1px solid var(--code-bg);
+            padding: var(--s2) 0;
+            border-bottom: 1px solid var(--wash);
             cursor: pointer;
         }
 
         .item:hover {
-            background-color: var(--code-bg);
-            margin: 0 -10px;
-            padding: 8px 10px;
+            background-color: var(--wash);
+            margin: 0 calc(-1 * var(--s3));
+            padding: var(--s2) var(--s3);
         }
 
         .item.current {
-            color: var(--link-color);
+            color: var(--link);
             font-weight: bold;
         }
 
@@ -111,24 +111,24 @@
             display: flex;
             align-items: center;
             flex-grow: 1;
-            gap: 15px;
+            gap: var(--s4);
         }
 
         .item-title {
             flex: 1;
-            font-size: 13px;
+            font-size: var(--t-meta);
         }
 
         .item-duration {
-            color: var(--secondary-color);
-            font-size: 13px;
+            color: var(--muted);
+            font-size: var(--t-meta);
         }
 
         @media (max-width: 600px) {
 
             .control-btn {
-                padding: 14px;
-                font-size: 26px;
+                padding: var(--s4);
+                font-size: var(--t-title);
                 min-height: 52px;
                 min-width: 52px;
                 display: flex;
@@ -140,44 +140,44 @@
                 min-width: 60px;
                 min-height: 60px;
                 font-size: 32px;
-                padding-left: 16px;
+                padding-left: var(--s4);
             }
             
             .controls {
-                gap: 10px;
+                gap: var(--s3);
                 justify-content: center;
             }
             
             .progress-bar {
                 height: 12px;
-                margin: 20px 0 8px 0;
+                margin: var(--s5) 0 var(--s2) 0;
             }
             
             .section-header {
-                padding: 15px;
-                font-size: 16px;
+                padding: var(--s4);
+                font-size: var(--t-body);
             }
             
             .item { 
-                padding: 15px 0;
+                padding: var(--s4) 0;
                 min-height: 44px;
             }
             
             .item:hover {
-                padding: 15px 10px;
+                padding: var(--s4) var(--s3);
             }
             
             .item-title, .item-duration {
-                font-size: 14px;
+                font-size: var(--t-ui);
             }
             
             .now-playing {
-                font-size: 18px;
+                font-size: var(--t-lead);
             }
             
             .time-display {
-                font-size: 16px;
-                margin-bottom: 20px;
+                font-size: var(--t-body);
+                margin-bottom: var(--s5);
             }
         }
     </style>

@@ -23,30 +23,30 @@
     <link rel="stylesheet" href="/css/base.css?v=2">
     <style>
 
-        .writing-info { margin-bottom: 40px; }
-        .writing-header { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+        .writing-info { margin-bottom: var(--s7); }
+        .writing-header { display: flex; align-items: center; gap: var(--s4); margin-bottom: var(--s5); }
         .writing-header h2 { margin: 0; font-weight: bold; }
-        .writing-meta { color: var(--secondary-color); font-size: 14px; }
+        .writing-meta { color: var(--muted); font-size: var(--t-ui); }
 
-        .artwork-container { text-align: center; margin: 30px 0; }
+        .artwork-container { text-align: center; margin: var(--s6) 0; }
         .writing-artwork { max-width: 100%; max-height: 400px; cursor: pointer; }
 
         .writing-text {
             white-space: pre-line;
-            line-height: 1.8;
+            line-height: var(--leading);
             font-family: var(--mono);
         }
 
-        .metadata-grid { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; }
-        .metadata-grid dt { color: var(--secondary-color); font-weight: normal; }
+        .metadata-grid { display: grid; grid-template-columns: auto 1fr; gap: var(--s2) var(--s4); }
+        .metadata-grid dt { color: var(--muted); font-weight: normal; }
         .metadata-grid dd { margin: 0; }
 
-        .loading { text-align: center; padding: 40px; color: var(--secondary-color); }
-        .error { text-align: center; padding: 40px; color: #c00; }
+        .loading { text-align: center; padding: var(--s7); color: var(--muted); }
+        .error { text-align: center; padding: var(--s7); color: #c00; }
 
         @media (max-width: 600px) {
-            .metadata-grid { grid-template-columns: 1fr; gap: 4px; }
-            .metadata-grid dt { margin-top: 12px; }
+            .metadata-grid { grid-template-columns: 1fr; gap: var(--s1); }
+            .metadata-grid dt { margin-top: var(--s3); }
             .metadata-grid dt:first-child { margin-top: 0; }
         }
     </style>

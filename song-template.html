@@ -23,51 +23,51 @@
     <link rel="stylesheet" href="/css/base.css?v=2">
     <style>
 
-        .album-info { margin-bottom: 40px; }
-        .album-header { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+        .album-info { margin-bottom: var(--s7); }
+        .album-header { display: flex; align-items: center; gap: var(--s4); margin-bottom: var(--s5); }
         .album-header h2 { margin: 0; font-weight: bold; }
-        .album-meta { color: var(--secondary-color); font-size: 14px; }
+        .album-meta { color: var(--muted); font-size: var(--t-ui); }
 
-        .artwork-container { text-align: center; margin: 30px 0; }
+        .artwork-container { text-align: center; margin: var(--s6) 0; }
         .song-artwork { max-width: 100%; max-height: 400px; cursor: pointer; }
 
-        .player-container { margin: 30px 0; }
+        .player-container { margin: var(--s6) 0; }
         audio { width: 100%; }
 
-        .lyrics { white-space: pre-line; line-height: 1.8; }
-        .lyrics-credit { margin-top: 1.5em; font-size: 0.85em; opacity: 0.7; }
+        .lyrics { white-space: pre-line; line-height: var(--leading); }
+        .lyrics-credit { margin-top: 1.5em; font-size: var(--t-meta); opacity: 0.7; }
         .lyrics-credit a { color: inherit; }
         .chords {
             white-space: pre;
-            line-height: 1.5;
+            line-height: var(--leading);
             font-family: var(--mono);
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
             tab-size: 4;
         }
-        .chords .chord-name { color: var(--link-color); font-weight: bold; }
-        @media (max-width: 600px) { .chords { font-size: 12px; } }
+        .chords .chord-name { color: var(--link); font-weight: bold; }
+        @media (max-width: 600px) { .chords { font-size: var(--t-meta); } }
 
-        .button-nav { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .button-nav { display: flex; gap: var(--s3); margin-bottom: var(--s5); flex-wrap: wrap; }
 
         .details-content { min-height: 150px; }
-        .metadata-grid { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; }
-        .metadata-grid dt { color: var(--secondary-color); font-weight: normal; }
+        .metadata-grid { display: grid; grid-template-columns: auto 1fr; gap: var(--s2) var(--s4); }
+        .metadata-grid dt { color: var(--muted); font-weight: normal; }
         .metadata-grid dd { margin: 0; }
 
-        .equipment-list { margin-left: 20px; margin-bottom: 15px; }
-        .equipment-category { font-weight: normal; margin: 15px 0 8px 0; color: var(--secondary-color); }
+        .equipment-list { margin-left: var(--s5); margin-bottom: var(--s4); }
+        .equipment-category { font-weight: normal; margin: var(--s4) 0 var(--s2) 0; color: var(--muted); }
 
-        .resource-link { display: block; margin: 5px 0; color: var(--link-color); }
-        .resource-link:before { content: "• "; color: var(--text-color); }
+        .resource-link { display: block; margin: var(--s1) 0; color: var(--link); }
+        .resource-link:before { content: "• "; color: var(--ink); }
 
-        .error-message { text-align: center; padding: 60px 20px; color: var(--secondary-color); }
+        .error-message { text-align: center; padding: var(--s8) var(--s5); color: var(--muted); }
 
         @media (max-width: 600px) {
-            .button-nav { gap: 6px; margin-bottom: 15px; }
-            .nav-button { padding: 6px 8px; font-size: 12px; border-radius: 2px; }
-            .metadata-grid { grid-template-columns: 1fr; gap: 4px; }
-            .metadata-grid dt { margin-top: 12px; }
+            .button-nav { gap: var(--s2); margin-bottom: var(--s4); }
+            .nav-button { padding: var(--s2) var(--s2); font-size: var(--t-meta); border-radius: var(--radius); }
+            .metadata-grid { grid-template-columns: 1fr; gap: var(--s1); }
+            .metadata-grid dt { margin-top: var(--s3); }
             .metadata-grid dt:first-child { margin-top: 0; }
         }
     </style>

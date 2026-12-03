@@ -17,39 +17,39 @@
     <link rel="stylesheet" href="/css/base.css?v=2">
     <style>
 
-        .summary { margin: 0 0 24px 0; padding: 12px 14px; border: 1px solid var(--secondary-color); border-radius: 4px; font-size: 13px; }
-        .summary dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; }
-        .summary dt { color: var(--secondary-color); }
+        .summary { margin: 0 0 var(--s5) 0; padding: var(--s3) var(--s4); border: 1px solid var(--muted); border-radius: var(--radius); font-size: var(--t-meta); }
+        .summary dl { display: grid; grid-template-columns: auto 1fr; gap: var(--s1) var(--s4); margin: 0; }
+        .summary dt { color: var(--muted); }
         .summary dd { margin: 0; }
 
 .player-bar {
             position: sticky; top: 0; z-index: 5;
-            background: var(--bg-color);
-            border: 1px solid var(--secondary-color); border-radius: 4px;
-            padding: 10px 12px; margin-bottom: 16px;
-            display: flex; align-items: center; gap: 10px;
-            font-size: 13px;
+            background: var(--paper);
+            border: 1px solid var(--muted); border-radius: var(--radius);
+            padding: var(--s3) var(--s3); margin-bottom: var(--s4);
+            display: flex; align-items: center; gap: var(--s3);
+            font-size: var(--t-meta);
         }
-        .player-bar .now { color: var(--secondary-color); flex-shrink: 0; }
-        .player-bar .now strong { color: var(--text-color); font-weight: normal; }
+        .player-bar .now { color: var(--muted); flex-shrink: 0; }
+        .player-bar .now strong { color: var(--ink); font-weight: normal; }
         .player-bar audio { flex: 1; min-width: 0; height: 32px; }
 
-        table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        th, td { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--surface-color); vertical-align: top; }
+        table { width: 100%; border-collapse: collapse; font-size: var(--t-meta); }
+        th, td { padding: var(--s2) var(--s2); text-align: left; border-bottom: 1px solid var(--wash); vertical-align: top; }
         th {
-            background: var(--surface-color);
+            background: var(--wash);
             font-weight: normal;
-            color: var(--secondary-color);
+            color: var(--muted);
             cursor: pointer; user-select: none;
             white-space: nowrap;
             position: sticky; top: 0;
         }
-        th:hover { color: var(--text-color); }
-        th .arrow { color: var(--text-color); margin-left: 4px; }
+        th:hover { color: var(--ink); }
+        th .arrow { color: var(--ink); margin-left: var(--s1); }
         td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
         td.file { word-break: break-all; }
         tr.row { cursor: pointer; }
-        tr.row:hover td { background: var(--surface-color); }
+        tr.row:hover td { background: var(--wash); }
         tr.row.playing td { background: #fffbcc; }
         tr.test-master td { background: #fff8e6; border-left: 3px solid #d97706; }
         tr.test-master td:not(:first-child) { border-left: 0; }
@@ -57,16 +57,16 @@
         tr.test-master.playing td { background: #ffe9a8; }
 
         .flag { color: #c00; font-weight: bold; }
-        .err { color: #c00; padding: 20px; }
+        .err { color: #c00; padding: var(--s5); }
 
-        .key { margin: 0 0 24px 0; font-size: 13px; }
-        .key dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; }
-        .key dt { color: var(--secondary-color); white-space: nowrap; }
+        .key { margin: 0 0 var(--s5) 0; font-size: var(--t-meta); }
+        .key dl { display: grid; grid-template-columns: auto 1fr; gap: var(--s2) var(--s4); margin: 0; }
+        .key dt { color: var(--muted); white-space: nowrap; }
         .key dd { margin: 0; }
 
         @media (max-width: 600px) {
-            table { font-size: 12px; }
-            th, td { padding: 5px 4px; }
+            table { font-size: var(--t-meta); }
+            th, td { padding: var(--s1) var(--s1); }
             .player-bar { flex-direction: column; align-items: stretch; }
         }
     </style>
