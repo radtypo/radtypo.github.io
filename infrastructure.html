@@ -284,7 +284,7 @@
     </div>
 
     <div class="intro-text">
-        rad.typo runs on a single-board computer connected to a home internet connection in derry. no cloud, no data centers, no build pipeline. songs, poems, and releases are stored as flat JSON files and rendered client-side by a single template per content type. at times the site may go down or get slow...
+        rad.typo runs on a single-board computer on a home internet connection in derry. no build pipeline, no cloud servers running the site. every page comes straight from the pi. the home line has no public address, so visitors reach it through cloudflare, which also keeps copies of images, audio and stylesheets closer to you so the pi doesn't have to send them every time. a backup copy of the site lives on github pages. songs, poems, and releases are stored as flat JSON files and rendered client-side by a single template per content type. at times the site may go down or get slow...
     </div>
 
     <div class="server-image">
@@ -309,7 +309,7 @@
                 <dt>storage</dt>
                 <dd>64GB microSD (SanDisk Ultra)</dd>
                 <dt>network</dt>
-                <dd>10/100 Ethernet (eth0)</dd>
+                <dd>Gigabit Ethernet over USB 2.0 (~300Mbps max, eth0)</dd>
                 <dt>power consumption</dt>
                 <dd>~2.4W idle • ~3.0–3.8W under load</dd>
             </dl>
@@ -328,13 +328,13 @@
                 <dt>web server</dt>
                 <dd>Apache 2.4.62 with mod_rewrite</dd>
                 <dt>server-side</dt>
-                <dd>PHP (email subscriptions only)</dd>
+                <dd>PHP 8.2 (email subscriptions only)</dd>
                 <dt>frontend</dt>
                 <dd>vanilla HTML/CSS/JS — no frameworks, no build step</dd>
                 <dt>content layer</dt>
-                <dd>flat JSON files (songs.json, poems.json) rendered client-side by a single template per type</dd>
+                <dd>flat JSON files (songs.json, poems.json, releases.json) rendered client-side by a single template per type</dd>
                 <dt>url routing</dt>
-                <dd>.htaccess rewrite rules map /songs/*.html and /poems/*.html to their respective templates</dd>
+                <dd>.htaccess rewrite rules map /songs/*.html, /poems/*.html and /releases/*.html to their respective templates</dd>
                 <dt>audio</dt>
                 <dd>MP3 served directly by Apache — HTML5 audio element, no proprietary codecs</dd>
                 <dt>radio</dt>
@@ -343,12 +343,12 @@
                 <dd>Stripe hosted checkout — no card data touches the server</dd>
                 <dt>ssl certificate</dt>
                 <dd>Let's Encrypt (auto-renewing)</dd>
-                <dt>dns</dt>
-                <dd>DuckDNS dynamic DNS</dd>
+                <dt>dns + tunnel</dt>
+                <dd>Cloudflare DNS + Cloudflare Tunnel (cloudflared) — the Pi dials out to Cloudflare, so no ports are open to the internet. Needed because the home broadband uses carrier-grade NAT (no public IP). Cloudflare decrypts traffic at its edge and caches images, audio, fonts and CSS; pages and data always come from the Pi</dd>
                 <dt>security</dt>
-                <dd>UFW firewall + fail2ban + SSH key auth</dd>
+                <dd>UFW firewall + fail2ban + key-only SSH, reached over Tailscale · no inbound ports thanks to the tunnel · .htaccess hides folder listings, git history, tooling and private data</dd>
                 <dt>monitoring</dt>
-                <dd>bash scripts on a cron, writing to /api/stats.json every 60 seconds</dd>
+                <dd>bash scripts on a cron, writing to /api/stats.json every 60 seconds · a Python script (stdlib only) every 5 minutes reads the Apache logs, sensors and sky data into /data/telemetry.json — visitors are counted by a salted hash that is never stored, and no IP address is ever written</dd>
                 <dt>status bar caching</dt>
                 <dd>sessionStorage IIFE restores weather, KP, and CPU values instantly on every page load</dd>
             </dl>
@@ -388,14 +388,14 @@
 
             <div class="decision-item">
                 <div class="decision-title">Flat JSON over a Database</div>
-                <div class="decision-choice"><strong>Choice:</strong> songs.json + poems.json as the content layer</div>
+                <div class="decision-choice"><strong>Choice:</strong> songs.json + poems.json + releases.json as the content layer</div>
                 <div class="decision-rationale"><strong>Rationale:</strong> Eliminating a database removes the largest attack surface entirely. JSON files are readable, diffable, and version-controlled alongside the rest of the site. No query overhead, no connection pooling, no migrations. A bash script generates /api/stats.json for server telemetry — the same philosophy applied to monitoring.</div>
             </div>
 
             <div class="decision-item">
                 <div class="decision-title">Single Template per Content Type</div>
-                <div class="decision-choice"><strong>Choice:</strong> song-template.html and poems-template.html, routed via .htaccess</div>
-                <div class="decision-rationale"><strong>Rationale:</strong> Adding a new song or poem means editing one JSON file. No HTML file is created per piece of content. Apache rewrites /songs/bad-fortune.html to /song-template.html?id=bad-fortune — the template fetches the JSON, finds the entry by key, and renders the page client-side. 301 redirects handle legacy URL paths.</div>
+                <div class="decision-choice"><strong>Choice:</strong> song-template.html, poems-template.html and release-template.html, routed via .htaccess</div>
+                <div class="decision-rationale"><strong>Rationale:</strong> Adding a new song, poem or release means adding one JSON entry. No HTML file is created per piece of content. Apache rewrites /songs/bad-fortune.html to /song-template.html?id=bad-fortune — the template fetches the JSON, finds the entry by key, and renders the page client-side. 301 redirects handle legacy URL paths.</div>
             </div>
 
             <div class="decision-item">
@@ -413,13 +413,13 @@
             <div class="decision-item">
                 <div class="decision-title">Real-time Telemetry Polling</div>
                 <div class="decision-choice"><strong>Choice:</strong> 30-second client polling of 60-second server updates (CPU) · 5-minute polling for weather and KP index</div>
-                <div class="decision-rationale"><strong>Rationale:</strong> CPU temperature changes meaningfully over 30–60 seconds under varying load. Weather and geomagnetic activity move slowly — 5-minute polling is honest. More frequent calls would waste Pi cycles and NOAA bandwidth without surfacing meaningful change. The telemetry page extends this with 24-hour rolling charts stored in localStorage.</div>
+                <div class="decision-rationale"><strong>Rationale:</strong> CPU temperature changes meaningfully over 30–60 seconds under varying load. Weather and geomagnetic activity move slowly — 5-minute polling is honest. More frequent calls would waste Pi cycles and NOAA bandwidth without surfacing meaningful change. The telemetry page goes further: a script on the Pi keeps a rolling 24-hour history and a record of every day in /data/telemetry-history.json, so every visitor sees the same charts.</div>
             </div>
 
             <div class="decision-item">
                 <div class="decision-title">Stripe for Payments</div>
                 <div class="decision-choice"><strong>Choice:</strong> Hosted checkout links, no Stripe SDK loaded on-site</div>
-                <div class="decision-rationale"><strong>Rationale:</strong> A Pi on a home connection should not be processing card data. Stripe's hosted checkout handles PCI compliance entirely off-server. The implementation is three URL constants and a window.open() call — no client-side library, no webhook surface, no card data ever touches Derry.</div>
+                <div class="decision-rationale"><strong>Rationale:</strong> A Pi on a home connection should not be processing card data. Stripe's hosted checkout handles PCI compliance entirely off-server. The implementation is a set of hosted checkout links per release in releases.json and a window.open() call — no client-side library, no webhook surface, no card data ever touches Derry.</div>
             </div>
         </div>
     </div>
@@ -444,7 +444,37 @@
             </div>
             <div class="philosophy-item">
                 <div class="philosophy-term">local infrastructure:</div>
-                <div>Home internet connection, no CDN, no cloud abstraction. The latency you experience is the latency of Derry.</div>
+                <div>Home internet connection, no cloud servers running the site. Every page and data file comes from the Pi in Derry. Cloudflare sits in between because the home line has no public address: it carries the connection and keeps copies of images, audio and stylesheets so the Pi sends them less often. Pages still carry the latency of Derry. See the roadmap for taking Cloudflare out.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-header" role="button" tabindex="0" onclick="toggleSection('roadmap')">
+            <span>roadmap</span>
+            <span class="toggle" id="roadmap-toggle">[ + ]</span>
+        </div>
+        <div class="section-content" id="roadmap">
+            <div>To remove further dependencies on corporate providers, we plan to:</div>
+            <div class="philosophy-item">
+                <div class="philosophy-term">1. take cloudflare out:</div>
+                <div>Get a public IP address for the home line, then point the domain straight at the Pi and retire the Cloudflare Tunnel. Visitors would connect directly to Derry, HTTPS would end on the Pi with its Let's Encrypt certificate (from a non-profit), and no one in between would decrypt traffic or keep copies.</div>
+            </div>
+            <div class="philosophy-item">
+                <div class="philosophy-term">2. move DNS to a non-profit:</div>
+                <div>Move the domain's DNS from Cloudflare to deSEC, a free, non-profit DNS host in Berlin.</div>
+            </div>
+            <div class="philosophy-item">
+                <div class="philosophy-term">3. move the code and backup mirror to Codeberg:</div>
+                <div>Move the git repository and the backup copy of the site from GitHub (owned by Microsoft) to Codeberg, run by a non-profit association in Berlin.</div>
+            </div>
+            <div class="philosophy-item">
+                <div class="philosophy-term">4. keep visitors' browsers on the Pi:</div>
+                <div>The Pi already fetches weather and Kp index for the telemetry page. The status bar will read those values from the Pi too, so a visit never makes your browser contact anyone else.</div>
+            </div>
+            <div class="philosophy-item">
+                <div class="philosophy-term">still corporate, for now:</div>
+                <div>Payments go through Stripe's hosted checkout. We haven't found a non-corporate way to take card payments safely, so it stays for now.</div>
             </div>
         </div>
     </div>
