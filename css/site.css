@@ -1,4 +1,4 @@
-/* site.css — shared components for every rad.typo page. (DRAFT: not linked yet)
+/* site.css — shared components for every rad.typo page.
    Load order: fonts.css → tokens.css → site.css → the page's own <style>.
    Components read only tokens; pages keep only what is truly theirs.
 
@@ -40,6 +40,9 @@ h2 { font-size: var(--t-body); font-weight: var(--w-bold); margin-bottom: var(--
 
 /* ── header: wordmark, back link, status bar ─────────────────────────── */
 .header { position: relative; margin-bottom: var(--s6); }
+
+/* the wordmark: a link that reads as a heading */
+.site-title, .site-title:hover { color: inherit; text-decoration: none; }
 
 .back {
     position: absolute; top: 0; right: 0;

@@ -32,7 +32,7 @@ URL routing for templates is handled via `.htaccess` Apache rewrite rules (`/rel
 
 **New release:** Add an entry to `data/releases.json` (use `hard-hitter` as the reference for field shapes), put artwork in `images/`, and add a `data-type="releases"` item to `index.html`. Do not create a standalone page in `releases/`: `release-template.html` renders `/releases/<id>.html` via the `.htaccess` rewrite. Buy buttons appear only once `stripeLinks` are non-null. Stock lives only in `stock.remaining` in `releases.json`: the release page and the homepage (`<span data-stock="<id>">`, filled by JS; its text is just a no-JS fallback) both read it, and 0 shows as "sold out". After a sale, update `stock.remaining` (optionally the fallback text too). Tracks link to `/songs/<slug>.html` by default; add `"link": false` to a track to show it as plain text (e.g. unpublished songs). Then add it to `sitemap.html` manually (tree view + chrono list + stats line). To preview locally (no Apache rewrite), open `/release-template.html?id=<id>`.
 
-After adding content, update `sitemap.html` (tree view, chrono list, stats count/date), then run `python3 scripts/build_sitemap.py` to regenerate `sitemap.xml` (what robots.txt points search engines at; it lists whatever index.html and sitemap.html link to).
+After adding content, update `sitemap.html` (tree view, chrono list, stats count/date), then run `python3 scripts/build_sitemap.py` to regenerate `sitemap.xml` (what robots.txt points search engines at; it lists whatever index.html and sitemap.html link to) and `feed.xml` (the RSS feed, built from the homepage list: entries with a full date on or before today, newest first; rerun it on a new entry's release day if it was added early).
 
 ## Released vs Unreleased (date convention)
 
@@ -62,15 +62,17 @@ All content pages share the same head/header/footer/status-bar pattern:
 ```html
 <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/fonts.css">
-<link rel="stylesheet" href="/css/tokens.css">   <!-- design tokens: colour, type scale, spacing -->
-<link rel="stylesheet" href="/css/site.css">     <!-- shared components: header, rows, sections, buttons, footer -->
-<link rel="stylesheet" href="/css/status-bar.css">  <!-- pages with the status bar: breathing-dots CSS lives only here -->
+<link rel="stylesheet" href="/css/tokens.css">      <!-- design tokens: colour, type scale, spacing -->
+<link rel="stylesheet" href="/css/site.css?v=2">  <!-- shared components: header, status bar, rows, sections, buttons, footer -->
+<link rel="alternate" type="application/rss+xml" title="rad.typo" href="/feed.xml">
 <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 ```
 
-**Design system:** `css/tokens.css` holds every colour, size and space (type scale 12/14/16/18/21/24px, ratio 8:7; spacing 4/8/12/16/24/32/48/64px; colours ink/paper/muted/rule/wash/link). `css/site.css` styles the shared components by their existing class names. A page's own `<style>` keeps only what is unique to it, using `var(--…)` tokens rather than raw px or hex. Change a component in `site.css`, never by copying it into a page. `styleguide.html` (noindex) shows every component.
+**Design system:** `css/tokens.css` holds every colour, size and space (type scale 12/14/16/18/21/24px, ratio 8:7; spacing 4/8/12/16/24/32/48/64px; colours ink/paper/muted/rule/wash/link). `css/site.css` styles the shared components by their existing class names. A page's own `<style>` keeps only what is unique to it, using `var(--…)` tokens rather than raw px or hex. Change a component in `site.css`, never by copying it into a page. `styleguide.html` (noindex) shows every component. Load order is fonts.css → tokens.css → site.css → the page's own `<style>`, so a page can override a component when it truly must. Phones (one breakpoint, `max-width: 600px`) change spacing and layout, never the type scale.
+
+**Cache-busting:** CSS and JS are cached for 4 hours by browsers and Cloudflare, so whenever you change `css/site.css`, `css/tokens.css` or `js/status.js`, bump the `?v=N` on its link in every page (including `styleguide.html`) and in the snippet above. Pages themselves (HTML) and `data/*.json` are always served fresh.
 
 **Typography:** IBM Plex Mono, self-hosted in `fonts/` (latin subset: 400, 400 italic, 700; OFL in `fonts/OFL.txt`). `css/fonts.css` defines the `@font-face` rules and `--mono`. Always use `font-family: var(--mono)`, never bare `monospace` (it bypasses the font). Sole exception: the "rad.typo" wordmark (`.site-title, .header h1` in `fonts.css`) deliberately stays system `monospace`. The latin subset has no arrows, box drawing, □■ or █░ glyphs; those fall back per character to the system monospace font. Fonts and favicons are cached for a year (`.htaccess`): to change a favicon, redraw it with `python3 scripts/make_icons.py` (edit the drawing there; it keeps the grid at ~70% of the canvas so Google's circular crop doesn't clip it, and also draws `images/og-card.png`, the link-preview card), keep the filename and bump the `?v=N` on its three `<link>` hrefs in every page (and here); to change a font, give it a new filename.
 
@@ -90,7 +92,7 @@ All content pages share the same head/header/footer/status-bar pattern:
 **Footer:**
 ```html
 <footer class="footer">
-    └─ <a href="/infrastructure.html">infrastructure</a> | <a href="/telemetry.html">telemetry</a>
+    └─ <a href="/infrastructure.html">infrastructure</a> | <a href="/telemetry.html">telemetry</a> | <a href="/sitemap.html">sitemap</a> | <a href="/feed.xml">rss</a>
 </footer>
 ```
 
@@ -141,9 +143,12 @@ It reads `other_vhosts_access.log` and `.1` (and `.2.gz` only while yesterday is
 | `scripts/telemetry_stats.py` | Pi cron script: logs + sensors + sky → `data/telemetry.json` (see Live Telemetry) |
 | `telemetry.html` | "a day in derry" live page, reads `data/telemetry.json` |
 | `css/fonts.css` + `fonts/` | Self-hosted IBM Plex Mono and `--mono` |
+| `css/tokens.css` | Design tokens: colours, type scale, spacing, lines, widths |
+| `css/site.css` | Shared components (header, status bar, rows, sections, buttons, tables, footer) |
+| `styleguide.html` | Component specimen (noindex): check here after changing `site.css` |
 | `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` | Catalogue-grid tab icon (ICO/PNG drawn pixel-exact from the SVG design), all generated by `scripts/make_icons.py` |
 | `images/og-card.png` | 1200×630 link-preview card (`og:image` on the main pages), generated by `scripts/make_icons.py` |
-| `scripts/build_sitemap.py` → `sitemap.xml` | Search-engine sitemap (what `robots.txt` points at); rerun after adding content |
+| `scripts/build_sitemap.py` → `sitemap.xml`, `feed.xml` | Search-engine sitemap (what `robots.txt` points at) and RSS feed; rerun after adding content |
 
 ## Design Constraints (Intentional)
 

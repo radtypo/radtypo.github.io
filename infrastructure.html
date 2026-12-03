@@ -17,8 +17,8 @@
     <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/fonts.css">
     <link rel="stylesheet" href="/css/tokens.css">
-    <link rel="stylesheet" href="/css/site.css">
-    <link rel="stylesheet" href="/css/status-bar.css">
+    <link rel="stylesheet" href="/css/site.css?v=2">
+    <link rel="alternate" type="application/rss+xml" title="rad.typo" href="/feed.xml">
     <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
     <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
@@ -184,6 +184,8 @@
                 <dd>Gigabit Ethernet over USB 2.0 (~300Mbps max, eth0)</dd>
                 <dt>power consumption</dt>
                 <dd>~2.4W idle • ~3.0–3.8W under load</dd>
+                <dt>power</dt>
+                <dd>Solar panel charging a battery • battery sensor coming, so charge isn't measured yet</dd>
             </dl>
         </div>
     </div>
@@ -318,6 +320,10 @@
                 <div class="philosophy-term">local infrastructure:</div>
                 <div>Home internet connection, no cloud servers running the site. Every page and data file comes from the Pi in Derry. Cloudflare sits in between because the home line has no public address: it carries the connection and keeps copies of images, audio and stylesheets so the Pi sends them less often. Pages still carry the latency of Derry. See the roadmap for taking Cloudflare out.</div>
             </div>
+            <div class="philosophy-item">
+                <div class="philosophy-term">one design system:</div>
+                <div>Every colour, type size and space on the site comes from one small file of tokens: six colours, six type sizes on an 8:7 ratio, eight spaces on a 4px grid. Shared components live in one stylesheet, so changing one changes every page. See the <a href="/styleguide.html">components</a>.</div>
+            </div>
         </div>
     </div>
 
@@ -365,7 +371,7 @@
     </div>
 
     <footer class="footer">
-        └─ <a href="/telemetry.html">telemetry</a>
+        └─ <a href="/infrastructure.html">infrastructure</a> | <a href="/telemetry.html">telemetry</a> | <a href="/sitemap.html">sitemap</a> | <a href="/feed.xml">rss</a>
     </footer>
 
     <script src="/js/status.js?v=2"></script>

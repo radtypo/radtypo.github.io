@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
-"""Write sitemap.xml for search engines (stdlib only).
+"""Write sitemap.xml for search engines and feed.xml for feed readers (stdlib only).
 
 Lists every page that index.html or sitemap.html links to, so it follows the
 same rule as the site: unreleased songs aren't linked, so they aren't listed.
 <lastmod> comes from the song/poem/release date when it is a full YYYY-MM-DD.
 
+feed.xml (RSS 2.0) lists the homepage entries in homepage order, newest first:
+songs, poems and releases with a full date on or before today. Entries marked
+"upcoming" or dated in the future are left out until the script is run again.
+
 Run from anywhere after adding content:  python3 scripts/build_sitemap.py
 """
 import json
 import re
+from datetime import date, datetime, timezone
+from email.utils import format_datetime
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -56,3 +62,44 @@ for p in urls:
 lines.append("</urlset>")
 (ROOT / "sitemap.xml").write_text("\n".join(lines) + "\n", encoding="utf-8")
 print(f"sitemap.xml: {len(urls)} urls")
+
+
+# ── feed.xml ─────────────────────────────────────────────────────────────
+KIND = {"songs": "song", "poems": "poem", "releases": "release", "essays": "essay"}
+index = (ROOT / "index.html").read_text(encoding="utf-8")
+today = date.today().isoformat()
+items = []
+for li in re.finditer(r'<li class="([^"]*)" data-type="(\w+)" data-date="([^"]*)">(.*?)</li>', index, re.S):
+    classes, kind, d, body = li.groups()
+    if "upcoming" in classes or not FULL_DATE.match(d) or d > today:
+        continue
+    a = re.search(r'<span class="item-title"><a href="([^"]+)">(.*?)</a>', body, re.S)
+    if not a:
+        continue
+    href, title = a.group(1), re.sub(r"<[^>]+>", "", a.group(2)).strip()
+    details = re.search(r'<div class="album-details">(.*?)</div>', body, re.S)
+    summary = KIND.get(kind, kind)
+    if details:
+        text = re.sub(r'\s*•?\s*<span data-stock[^>]*>.*?</span>', "", details.group(1))  # stock goes stale in readers
+        summary += " · " + re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", text)).strip()
+    when = format_datetime(datetime.fromisoformat(d).replace(hour=12, tzinfo=timezone.utc))
+    link = escape(BASE + href)
+    items.append(f"    <item><title>{escape(title)}</title><link>{link}</link><guid>{link}</guid>"
+                 f"<pubDate>{when}</pubDate><category>{KIND.get(kind, kind)}</category>"
+                 f"<description>{escape(summary)}</description></item>")
+
+newest = items and re.search(r"<pubDate>(.*?)</pubDate>", items[0]).group(1)
+feed = ['<?xml version="1.0" encoding="UTF-8"?>',
+        '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+        "  <channel>",
+        "    <title>rad.typo</title>",
+        f"    <link>{BASE}/</link>",
+        "    <description>songs, poems and releases from derry, served by a solar-powered raspberry pi</description>",
+        "    <language>en-gb</language>",
+        f'    <atom:link href="{BASE}/feed.xml" rel="self" type="application/rss+xml"/>',
+        f"    <lastBuildDate>{newest}</lastBuildDate>" if newest else "",
+        *items,
+        "  </channel>",
+        "</rss>"]
+(ROOT / "feed.xml").write_text("\n".join(l for l in feed if l) + "\n", encoding="utf-8")
+print(f"feed.xml: {len(items)} items")

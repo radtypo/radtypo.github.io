@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="404 — page not found on rad.typo">
+    <meta name="description" content="what does an unplayed song cost? an essay on streaming, money and energy, served from a solar-powered raspberry pi in derry.">
     <title>404: song not found (but still emitting co₂) - rad.typo</title>
     <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/fonts.css">
     <link rel="stylesheet" href="/css/tokens.css">
-    <link rel="stylesheet" href="/css/site.css">
-    <link rel="stylesheet" href="/css/status-bar.css">
+    <link rel="stylesheet" href="/css/site.css?v=2">
+    <link rel="alternate" type="application/rss+xml" title="rad.typo" href="/feed.xml">
     <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
     <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
@@ -17,9 +17,21 @@
 
         h3 {
             font-size: var(--t-body);
-            margin: var(--s6) 0 var(--s4) 0;
+            margin: var(--s7) 0 var(--s4) 0;
             font-weight: bold;
         }
+
+        h2 + h3 { margin-top: var(--s5); }
+
+        h4 {
+            font-size: var(--t-ui);
+            margin: var(--s5) 0 var(--s2) 0;
+            font-weight: bold;
+        }
+
+        td.n { white-space: nowrap; }
+
+        .closing { margin-top: var(--s7); font-style: italic; color: var(--muted); }
 
         p {
             margin: 0 0 var(--s5) 0;
@@ -59,9 +71,9 @@
             font-size: var(--t-ui);
         }
 
-        .references h2 {
+        .references h3 {
             font-size: var(--t-body);
-            margin-bottom: var(--s4);
+            margin: 0 0 var(--s4) 0;
         }
 
         .references ul {
@@ -88,161 +100,102 @@
 <body>
     <header class="header">
         <a href="/" class="back">← back</a>
-        <div class="site-title" style="font-size: 18px; margin-bottom: 8px;">rad.typo</div>
-        <div class="status">derry: <span id="weather-temp">15</span>°C <span id="weather-icon">☁️</span> | cpu: <span id="cpu-temp">54</span>°C<span class="breathing-dots"></span></div>
+        <h1><a href="/" class="site-title">rad.typo</a></h1>
+        <div class="status">
+            derry: <span id="weather-temp">-</span>°C <span id="weather-icon">⛅</span> |
+            kp: <span class="kp-circle"></span><span id="kp-value">-</span> |
+            cpu: <span id="cpu-temp">-</span>°C<span class="breathing-dots"></span>
+        </div>
     </header>
 
     <article>
-        <h1>404: song not found (but still emitting co₂)</h1>
+        <h2>404: song not found (but still emitting co₂)</h2>
 
-        <h2>how i got here</h2>
-        <p>I landed on <a href="https://web.archive.org/web/20230628151949/https://forgotify.com/">Forgotify</a>—a site that surfaces songs on Spotify that have never been played—and clicked on one. That moment gave it its first and possibly only stream: mine.</p>
+        <h3>how i got here</h3>
+        <p>I landed on <a href="https://web.archive.org/web/20230628151949/https://forgotify.com/">Forgotify</a>, a site that surfaced songs on Spotify that had never been played, and clicked on one. That moment gave it its first and possibly only stream: mine.</p>
 
-        <p>The scale of this digital graveyard is staggering. The <a href="https://www.forbes.com/sites/billrosenblatt/2025/03/06/4-out-of-5-songs-sent-to-music-services-are-never-played-what-this-means-for-the-industry/">music industry uploads around 55 million tracks per year</a>, yet 78% of them will never be played by anyone.</p>
+        <p>The scale of this digital graveyard is staggering. According to <a href="https://www.hypebot.com/luminate-reports-music-streaming-saturation-2025-2026/">Luminate</a>, about 106,000 new tracks reached streaming services every day in 2025, nearly 39 million in the year. Of the 253 million tracks now on audio streaming services, 88% were played 1,000 times or fewer last year. In 2023, <a href="https://www.side-line.com/86-2-of-tracks-receive-1000-or-fewer-plays-on-streaming-services-25-not-played-at-all">45.6 million tracks, about a quarter of the catalogue, were not played once</a>.</p>
 
-        <p>I've spent years releasing music—tracking streams, optimizing metadata, chasing listener stats. The economics remain stark: according to the <a href="https://musiciansunion.org.uk/working-performing/recording-and-broadcasting/musician-royalties/music-streaming-royalties">UK Musicians' Union</a>, artists typically earn around £0.003 per stream. But Spotify no longer pays royalties on tracks with fewer than 1,000 plays per year, meaning most artists earn nothing.</p>
+        <p>I've spent years releasing music: tracking streams, optimising metadata, chasing listener stats. The economics remain stark. MPs were told that Spotify pays <a href="https://mixmag.net/read/mps-streaming-services-musicians-royalites-spotify-youtube-apple-news">between £0.002 and £0.0038 per stream</a>, and since April 2024 a track has to reach <a href="https://support.spotify.com/ie/artists/article/track-monetization-eligibility/">1,000 streams in the previous twelve months</a> before it earns anything at all. Spotify <a href="https://artists.spotify.com/en/blog/modernizing-our-royalty-system">said those tracks were earning about $0.03 a month on average</a>, and now pays that money to the tracks above the line. Most tracks earn nothing.</p>
 
-        <p>That Forgotify track I played? Just one of the 117,000 songs uploaded today that'll likely never be heard—yet it still warms servers around the globe.</p>
+        <h3>what one stream costs</h3>
+        <p>For a typical 3.5-minute song at Spotify's "very high" quality of 320 kbps:</p>
 
-        <h2>the invisible weight of streaming</h2>
-        <p>Globally, <a href="https://www.iea.org/reports/energy-and-ai/energy-demand-from-ai">data centres consume between 240–340 TWh of electricity annually</a>—comparable to the UK's total national consumption—and contribute 2–4% of global CO₂ emissions. In Ireland, <a href="https://www.ft.com/content/21cbc670-9db0-4f94-9832-7e06b880f944">data centres already consume 18% of national electricity</a>, with projections showing a rise to 28% by 2031.</p>
-
-        <p>There's also water consumption: <a href="https://www.researchgate.net/publication/281719759_The_Water_Footprint_of_Data_Centers">each gigabyte of data stored uses around 10 litres of water</a> just for cooling. Streaming a single 50 MB song once requires roughly 0.5 litres of water. Multiply that by the millions of unplayed songs stored indefinitely, and you begin to grasp the ongoing waste.</p>
-
-        <h2>my stream calculations</h2>
-        <p>For a typical 3.5-minute Spotify stream at "very high" 320 kbps quality:</p>
-
-        <h3>financial breakdown</h3>
+        <h4>money</h4>
         <table>
-            <thead>
-                <tr>
-                    <th>metric</th>
-                    <th>value per stream</th>
-                    <th>explanation</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>gross payout</td>
-                    <td>0.02p – 0.04p</td>
-                    <td>platform rate</td>
-                </tr>
-                <tr>
-                    <td>after distributor cut</td>
-                    <td>~0.017p – 0.034p</td>
-                    <td>10–15% distributor fee</td>
-                </tr>
-                <tr>
-                    <td>after label cut</td>
-                    <td>~0.0025p – 0.017p</td>
-                    <td>50–85% label fee</td>
-                </tr>
-                <tr class="highlight">
-                    <td><strong>artist receives</strong></td>
-                    <td><strong>~0.01p (average)</strong></td>
-                    <td>final artist payout</td>
-                </tr>
-            </tbody>
+            <tr><th>who gets what</th><th>per stream</th></tr>
+            <tr><td>Spotify pays the rights holder</td><td class="n">£0.002 – £0.0038</td></tr>
+            <tr><td>self-released, after a 0–15% distributor fee</td><td class="n">~£0.0017 – £0.0038</td></tr>
+            <tr><td>signed, after a 50–85% label share</td><td class="n">~£0.0003 – £0.0019</td></tr>
+            <tr><td>a track under 1,000 plays a year</td><td class="n">£0</td></tr>
         </table>
 
-        <h3>environmental cost</h3>
+        <h4>energy</h4>
         <table>
-            <thead>
-                <tr>
-                    <th>metric</th>
-                    <th>per stream</th>
-                    <th>estimated cost</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>energy</td>
-                    <td>~0.0045 kWh</td>
-                    <td>~0.09p (at £0.19/kWh)</td>
-                </tr>
-                <tr>
-                    <td>emissions</td>
-                    <td>~2g CO₂</td>
-                    <td>~0.02p (at £100/tonne CO₂)</td>
-                </tr>
-                <tr>
-                    <td>water use</td>
-                    <td>~0.5L</td>
-                    <td>~0.0005p (at £1/1,000L)</td>
-                </tr>
-                <tr class="highlight">
-                    <td><strong>total impact</strong></td>
-                    <td></td>
-                    <td><strong>~0.11p</strong></td>
-                </tr>
-            </tbody>
+            <tr><th>step</th><th>per stream</th><th>how</th></tr>
+            <tr><td>size of the file</td><td class="n">8.4 MB</td><td>320,000 bits × 210 seconds ÷ 8</td></tr>
+            <tr><td>moving it across the internet</td><td class="n">up to ~0.5 Wh</td><td>0.06 kWh per GB, <a href="https://ideas.repec.org/a/bla/inecol/v22y2018i4p785-798.html">the 2015 figure</a>; lower since</td></tr>
+            <tr><td>playing it on a phone</td><td class="n">~0.06 – 0.12 Wh</td><td>1–2 W for 3.5 minutes (my estimate)</td></tr>
+            <tr><td>total</td><td class="n">under ~0.6 Wh</td><td>at most 0.3 g of co₂, even on a grid at 500 g per kWh</td></tr>
         </table>
 
-        <p style="margin-left: 40px; font-style: italic;">The environmental cost per stream—around 0.11p—is at least ten times greater than what artists actually earn.</p>
+        <p>The 0.06 kWh per GB comes from a 2018 study, which found that the energy needed to move a gigabyte had roughly halved every two years since 2000. Later work warns against stretching per-gigabyte figures that far, so I've used the old number as a ceiling. The energy used by Spotify's own servers isn't included: I couldn't find a published figure for it.</p>
 
-        <p>Spotify has pledged to reach net-zero emissions by 2030. Yet <a href="https://www.newstatesman.com/culture/tv/2023/10/how-streaming-ate-itself">independent analyses highlight transparency issues</a>, noting most of Spotify's claimed reductions rely on carbon offsets rather than fundamental shifts in streaming technology.</p>
+        <p>Measured one stream at a time, then, the footprint is tiny: well under a watt-hour, a fraction of a gram of co₂. The problem isn't the stream. It's the scale.</p>
 
-        <h2>building something different</h2>
-        <p>I wanted to test an alternative model.</p>
+        <h3>the invisible weight of streaming</h3>
+        <p>Data centres used around <a href="https://www.iea.org/reports/energy-and-ai/executive-summary">415 TWh of electricity in 2024, about 1.5% of the world's total</a>, and the IEA expects that to roughly double by 2030. Together with the networks that carry their data, they accounted for <a href="https://iea.org/energy-system/buildings/data-centres-and-data-transmission-networks">about 1% of energy-related greenhouse gas emissions in 2020</a>. In Ireland, data centres used <a href="https://www.cso.ie/en/releasesandpublications/ep/p-dcmec/datacentresmeteredelectricityconsumption2024/keyfindings">22% of all metered electricity in 2024, up from 5% in 2015</a>.</p>
 
-        <p>You're reading this on a solar-powered server: a £25 Raspberry Pi, a £50 solar panel, and a £25 battery. It holds 64 tracks and supports 25 listeners. When the sun shines, it works; when it doesn't, it doesn't.</p>
+        <p>Spotify reported total emissions of <a href="https://www.sec.gov/Archives/edgar/data/1639920/000162828026006874/ck0001639920-20251231.htm">195,027 tonnes of co₂ equivalent for 2024</a>. It pledged to reach net zero by 2030; its latest annual report says it is now re-evaluating that goal, including its scope and timing.</p>
 
-        <p>The setup has its own footprint—embodied energy in the hardware—but these are largely one-off costs. Unlike constant streaming, this setup doesn't waste energy or water continuously.</p>
+        <p>And every one of those 253 million tracks is stored, copied and backed up, whether anyone plays it or not. The unplayed song costs almost nothing once. It costs a little forever.</p>
 
-        <h2>solar server stream calculations</h2>
-        <p>Assuming 25 users each stream a track 10 times:</p>
+        <h3>building something different</h3>
+        <p>I wanted to test another model. You're reading this on a Raspberry Pi 3B+ in Derry, powered by a solar panel charging a battery.</p>
 
-        <ul>
-            <li>total streams: 250</li>
-            <li>energy per stream: ~0.000175 kWh (Pi at 3W for 3.5 mins)</li>
-            <li>emissions per stream: near-zero operational emissions</li>
-            <li>water per stream: 0 litres</li>
-        </ul>
+        <p>To be honest about it: this is not more efficient than a data centre. The Pi draws about 3.4 W around the clock, roughly 80 Wh a day, whether anyone visits or not. Spread over a few dozen visitors, <a href="/telemetry.html">today's figure</a> is around a watt-hour per visit, more than the network energy of a Spotify stream. Images, audio and stylesheets are cached by Cloudflare, and your connection and your device use the same energy as they would for any other site. Nothing measures the Pi's power yet (the battery sensor is still to come), so those watts are an estimate, and the telemetry page says so.</p>
 
-        <h3>solar impact</h3>
-        <ul>
-            <li>energy: ~£0.000033 per stream</li>
-            <li>emissions: near-zero</li>
-            <li>water use: none</li>
-            <li>total impact: ~£0.000033</li>
-        </ul>
+        <p>What's different is that it's bounded. The energy comes from the sky above Derry, and there's only so much of it. The whole site fits on a 64 GB card, so every song here was chosen to stay. Nothing is uploaded and forgotten, and nothing grows without anyone noticing.</p>
 
-        <p>That's 99% lower environmental impact per stream than traditional streaming.</p>
+        <h3>what i learned</h3>
+        <p>Streaming platforms are built for infinite discovery, and that creates scarcity of a different kind: attention. A small server with a sunlight budget makes the opposite trade. It's slower, it might go down, and it can only hold what I decide is worth keeping.</p>
 
-        <h2>what i learned</h2>
-        <p>Building rad.typo revealed unexpected insights. Streaming platforms optimize for infinite discovery, but that creates attention scarcity. A limited server means intentional listening, deeper engagement, and fewer skipped tracks.</p>
+        <p>When the battery runs low, you notice how much instant availability has shaped our habits. There's something poetic, and deeply human, about music that follows the rhythms of sunlight and weather.</p>
 
-        <p>And when the sun sets, you appreciate that instant availability has shaped our habits deeply. There's something poetic—and deeply human—about music that follows the rhythms of sunlight and weather.</p>
+        <h3>why this matters</h3>
+        <p>This isn't a call to end streaming. Most people just want music that works instantly, and that's fair.</p>
 
-        <h2>why this matters</h2>
-        <p>This isn't a call to end streaming. Most people just want music that works instantly—and that's fair.</p>
+        <p>But rad.typo asks: what is the true cost of digital convenience? What if we designed digital infrastructure to acknowledge its limits instead of hiding them? Could a little intentional scarcity lead to richer experiences?</p>
 
-        <p>But rad.typo asks: what is the true cost of digital convenience? What if we designed digital infrastructure to acknowledge constraints instead of hiding them? Could intentional scarcity lead to richer experiences?</p>
+        <p>We might not need infinite music libraries, just better relationships with the music we already have.</p>
 
-        <p>We might not need infinite music libraries—just better relationships with the music we already have.</p>
-
-        <p>rad.typo isn't a solution—it's an invitation.</p>
+        <p>rad.typo isn't a solution. It's an invitation.</p>
 
         <div class="references">
-            <h2>references</h2>
+            <h3>references</h3>
             <ul>
-                <li><a href="https://web.archive.org/web/20230628151949/https://forgotify.com/">Forgotify</a></li>
-                <li><a href="https://www.forbes.com/sites/billrosenblatt/2025/03/06/4-out-of-5-songs-sent-to-music-services-are-never-played-what-this-means-for-the-industry/">Forbes: 4 out of 5 songs sent to music services are never played</a></li>
-                <li><a href="https://musiciansunion.org.uk/working-performing/recording-and-broadcasting/musician-royalties/music-streaming-royalties">UK Musicians' Union: Music streaming royalties</a></li>
-                <li><a href="https://www.iea.org/reports/energy-and-ai/energy-demand-from-ai">IEA: Energy demand from AI and data centres</a></li>
-                <li><a href="https://www.ft.com/content/21cbc670-9db0-4f94-9832-7e06b880f944">Financial Times: Ireland data centre energy consumption</a></li>
-                <li><a href="https://www.researchgate.net/publication/281719759_The_Water_Footprint_of_Data_Centers">ResearchGate: The water footprint of data centres</a></li>
-                <li><a href="https://www.newstatesman.com/culture/tv/2023/10/how-streaming-ate-itself">New Statesman: How streaming ate itself</a></li>
+                <li><a href="https://web.archive.org/web/20230628151949/https://forgotify.com/">Forgotify (Internet Archive copy, 2023)</a></li>
+                <li><a href="https://www.hypebot.com/luminate-reports-music-streaming-saturation-2025-2026/">Hypebot: Luminate reports music streaming saturation, 2025</a></li>
+                <li><a href="https://luminatedata.com/wp-content/uploads/2025/01/Luminate_Year-End_Report_2024.pdf">Luminate: Year-End Report 2024</a></li>
+                <li><a href="https://www.side-line.com/86-2-of-tracks-receive-1000-or-fewer-plays-on-streaming-services-25-not-played-at-all">Side-Line: 86.2% of tracks receive 1,000 or fewer plays, 25% not played at all (Luminate 2023)</a></li>
+                <li><a href="https://mixmag.net/read/mps-streaming-services-musicians-royalites-spotify-youtube-apple-news">Mixmag: MPs on streaming royalties (evidence to the DCMS committee)</a></li>
+                <li><a href="https://support.spotify.com/ie/artists/article/track-monetization-eligibility/">Spotify: track monetization eligibility</a></li>
+                <li><a href="https://artists.spotify.com/en/blog/modernizing-our-royalty-system">Spotify: modernizing our royalty system</a></li>
+                <li><a href="https://ideas.repec.org/a/bla/inecol/v22y2018i4p785-798.html">Aslan et al. (2018), Electricity intensity of internet data transmission, Journal of Industrial Ecology 22(4)</a></li>
+                <li><a href="https://www.iea.org/reports/energy-and-ai/executive-summary">IEA: Energy and AI (2025)</a></li>
+                <li><a href="https://iea.org/energy-system/buildings/data-centres-and-data-transmission-networks">IEA: Data centres and data transmission networks</a></li>
+                <li><a href="https://www.cso.ie/en/releasesandpublications/ep/p-dcmec/datacentresmeteredelectricityconsumption2024/keyfindings">CSO: Data centres metered electricity consumption 2024</a></li>
+                <li><a href="https://www.sec.gov/Archives/edgar/data/1639920/000162828026006874/ck0001639920-20251231.htm">Spotify Technology S.A.: Form 20-F, 2025</a></li>
                 <li><a href="https://solar.lowtechmagazine.com">Low-Tech Magazine</a></li>
                 <li><a href="https://solarprotocol.net">Solar Protocol</a></li>
             </ul>
         </div>
 
-        <p style="margin-top: 40px; font-style: italic; color: var(--secondary-color);">This server runs right now, somewhere in Derry—as long as the sun allows.</p>
+        <p class="closing">This server is running right now, somewhere in Derry, on whatever the sun has put in its battery. If that runs out, the Pi goes dark, though copies cached elsewhere may linger.</p>
     </article>
 
     <footer class="footer">
-        └─ <a href="https://radtypo.com/infrastructure.html">infrastructure</a> | <a href="https://radtypo.com/telemetry.html">telemetry</a>
+        └─ <a href="/infrastructure.html">infrastructure</a> | <a href="/telemetry.html">telemetry</a> | <a href="/sitemap.html">sitemap</a> | <a href="/feed.xml">rss</a>
     </footer>
 
     <script src="/js/status.js?v=2"></script>
