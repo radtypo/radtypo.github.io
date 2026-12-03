@@ -21,7 +21,12 @@
             font-weight: bold;
         }
 
-        h2 + h3 { margin-top: var(--s5); }
+        /* release header: catalogue code, title, details line (as on release pages) */
+        .release-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2) var(--s4); margin-bottom: var(--s5); }
+        .release-head h2 { margin: 0; }
+        .binary-indicator { font-size: var(--t-body); letter-spacing: 2px; }
+        .release-meta { color: var(--muted); font-size: var(--t-ui); }
+        .release-meta + h3 { margin-top: var(--s7); }
 
         h4 {
             font-size: var(--t-ui);
@@ -109,7 +114,11 @@
     </header>
 
     <article class="prose">
-        <h2>404: song not found (but still emitting co₂)</h2>
+        <div class="release-head">
+            <span class="binary-indicator">□□□□■□□□</span>
+            <h2>404: song not found (but still emitting co₂)</h2>
+        </div>
+        <div class="release-meta">essay · html</div>
 
         <h3>how i got here</h3>
         <p>I landed on <a href="https://web.archive.org/web/20230628151949/https://forgotify.com/">Forgotify</a>, a site that surfaced songs on Spotify that had never been played, and clicked on one. That moment gave it its first and possibly only stream: mine.</p>
