@@ -16,6 +16,7 @@
     <title>telemetry - rad.typo</title>
     <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/fonts.css">
+    <link rel="stylesheet" href="/css/status-bar.css">
     <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
     <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
@@ -60,13 +61,6 @@
             width: 12px; height: 12px; border-radius: 50%;
             background: var(--kp-color, #2ecc71); transition: background 0.5s; display: inline-block;
         }
-        .breathing-dots { display: inline-block; width: 3ch; flex-shrink: 0; text-align: left; }
-        @media (max-width: 600px) { .breathing-dots { display: none; } }
-        .breathing-dots::after { content: ''; animation: breathe 4s infinite; }
-        @keyframes breathe {
-            0%, 100% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; }
-        }
-
         h2 { font-size: 16px; font-weight: bold; margin-bottom: 14px; }
         .label { font-size: 12px; color: var(--secondary-color); margin: 40px 0 10px; }
         .muted { color: var(--secondary-color); }
