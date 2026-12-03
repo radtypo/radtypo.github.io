@@ -14,13 +14,14 @@
     <link rel="canonical" href="">
     <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/fonts.css">
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/site.css">
     <link rel="stylesheet" href="/css/status-bar.css">
     <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
     <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
-    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/base.css?v=2">
     <style>
-        h2 { font-size: 16px; margin-bottom: 15px; font-weight: normal; }
 
         .album-info { margin-bottom: 40px; }
         .album-header { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
@@ -32,16 +33,6 @@
 
         .player-container { margin: 30px 0; }
         audio { width: 100%; }
-
-        .section { margin: 20px 0; border: 1px solid var(--secondary-color); border-radius: 4px; }
-        .section-header {
-            padding: 10px; cursor: pointer;
-            display: flex; justify-content: space-between; align-items: center;
-            border-bottom: 1px solid transparent;
-        }
-        .section-header:hover { background-color: var(--secondary-color); color: var(--bg-color); }
-        .section-content { padding: 15px; display: none; }
-        .section-content.open { display: block; border-top: 1px solid var(--secondary-color); }
 
         .lyrics { white-space: pre-line; line-height: 1.8; }
         .lyrics-credit { margin-top: 1.5em; font-size: 0.85em; opacity: 0.7; }
@@ -58,13 +49,6 @@
         @media (max-width: 600px) { .chords { font-size: 12px; } }
 
         .button-nav { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-        .nav-button {
-            background: none; border: 1px solid var(--secondary-color);
-            color: var(--text-color); padding: 8px 12px; cursor: pointer;
-            font-family: var(--mono); font-size: 14px;
-        }
-        .nav-button:hover { background-color: var(--secondary-color); color: var(--bg-color); }
-        .nav-button.active { background-color: var(--text-color); color: var(--bg-color); }
 
         .details-content { min-height: 150px; }
         .metadata-grid { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; }

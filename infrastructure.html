@@ -16,85 +16,16 @@
     <title>infrastructure - rad.typo</title>
     <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/fonts.css">
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/site.css">
     <link rel="stylesheet" href="/css/status-bar.css">
     <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
     <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
     <style>
-        :root {
-            --bg-color: #fff;
-            --text-color: #000;
-            --link-color: #0000FF;
-            --secondary-color: #666;
-            --code-bg: #f5f5f5;
-        }
-
-        body {
-            font-family: var(--mono);
-            max-width: 800px;
-            margin: 48px auto;
-            padding: 24px;
-            line-height: 1.6;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-        }
-
-        h1, h2 {
-            margin: 0;
-            padding: 0;
-        }
-
-        h1 {
-            font-size: 24px;
-            margin-bottom: 24px;
-        }
-
-        h2 {
-            font-size: 16px;
-            margin-bottom: 15px;
-            font-weight: normal;
-        }
-
-        a {
-            color: var(--link-color);
-            text-decoration: none;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-
-        .header {
-            margin-bottom: 30px;
-            position: relative;
-        }
-
-        .back {
-            position: absolute;
-            top: 0;
-            right: 0;
-            font-size: 14px;
-        }
 
         .site-title { color: inherit; text-decoration: none; }
         .site-title:hover { text-decoration: none; }
-
-        .status {
-            color: var(--secondary-color);
-            font-size: 14px;
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .kp-circle {
-            width: 12px; height: 12px; border-radius: 50%;
-            background: var(--kp-color, #2ecc71);
-            transition: background 0.5s ease;
-            display: inline-block;
-        }
 
         .album-info {
             margin-bottom: 40px;
@@ -129,36 +60,6 @@
             max-width: 100%;
             max-height: 400px;
             cursor: pointer;
-        }
-
-        .section {
-            margin: 20px 0;
-            border: 1px solid var(--secondary-color);
-            border-radius: 4px;
-        }
-
-        .section-header {
-            padding: 10px;
-            cursor: pointer;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid transparent;
-        }
-
-        .section-header:hover {
-            background-color: var(--secondary-color);
-            color: var(--bg-color);
-        }
-
-        .section-content {
-            padding: 15px;
-            display: none;
-        }
-
-        .section-content.open {
-            display: block;
-            border-top: 1px solid var(--secondary-color);
         }
 
         .specs-grid {
@@ -220,23 +121,7 @@
             color: var(--link-color);
         }
 
-        .footer {
-            margin-top: 60px;
-            padding-top: 20px;
-            border-top: 1px solid var(--secondary-color);
-            font-size: 14px;
-            color: var(--secondary-color);
-        }
-
-        .footer a {
-            color: var(--secondary-color);
-        }
-
         @media (max-width: 600px) {
-            body {
-                margin: 20px auto;
-                padding: 15px;
-            }
 
             .specs-grid {
                 grid-template-columns: 1fr;

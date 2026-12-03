@@ -16,70 +16,13 @@
     <title>rad.typo</title>
     <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/fonts.css">
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/site.css">
     <link rel="stylesheet" href="/css/status-bar.css">
     <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
     <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
     <style>
-        :root {
-            --bg-color: #fff;
-            --text-color: #000;
-            --link-color: #0000FF;
-            --secondary-color: #666;
-            --code-bg: #f5f5f5;
-        }
-
-        body {
-            font-family: var(--mono);
-            max-width: 800px;
-            margin: 48px auto;
-            padding: 24px;
-            line-height: 1.6;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-        }
-
-        h1, h2 {
-            margin: 0 0 24px 0;
-            font-size: 24px;
-        }
-
-        h2 {
-            font-size: 16px;
-            margin-bottom: 15px;
-            font-weight: normal;
-        }
-
-        a {
-            color: var(--link-color);
-            text-decoration: none;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-
-        .header {
-            margin-bottom: 30px;
-            position: relative;
-        }
-
-        .back {
-            position: absolute;
-            top: 0;
-            right: 0;
-            font-size: 14px;
-        }
-
-        .status {
-            color: var(--secondary-color);
-            font-size: 14px;
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
 
         .player {
             border: 1px solid var(--secondary-color);
@@ -126,56 +69,6 @@
             justify-content: center;
             border-top: 1px solid var(--secondary-color);
             padding-top: 16px;
-        }
-
-        .control-btn {
-            background: none;
-            border: 1px solid var(--secondary-color);
-            color: var(--text-color);
-            font-family: var(--mono);
-            padding: 8px 16px;
-            cursor: pointer;
-            border-radius: 4px;
-            font-size: 14px;
-        }
-
-        .control-btn:hover {
-            background-color: var(--code-bg);
-        }
-
-        .control-btn.active {
-            background-color: var(--text-color);
-            color: var(--bg-color);
-            border-color: var(--text-color);
-        }
-
-        .section {
-            margin: 20px 0;
-            border: 1px solid var(--secondary-color);
-            border-radius: 4px;
-        }
-
-        .section-header {
-            padding: 10px;
-            cursor: pointer;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .section-header:hover {
-            background-color: var(--secondary-color);
-            color: var(--bg-color);
-        }
-
-        .section-content {
-            padding: 15px;
-            display: none;
-        }
-
-        .section-content.open {
-            display: block;
-            border-top: 1px solid var(--secondary-color);
         }
 
         .artwork-container {
@@ -231,24 +124,8 @@
             font-size: 13px;
         }
 
-        .footer {
-            margin-top: 60px;
-            padding-top: 20px;
-            border-top: 1px solid var(--secondary-color);
-            font-size: 14px;
-            color: var(--secondary-color);
-        }
-
-        .footer a {
-            color: var(--secondary-color);
-        }
-
         @media (max-width: 600px) {
-            body { 
-                margin: 20px auto;
-                padding: 15px;
-            }
-            
+
             .control-btn {
                 padding: 14px;
                 font-size: 26px;

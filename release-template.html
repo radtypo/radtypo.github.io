@@ -14,13 +14,14 @@
     <link rel="canonical" href="">
     <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/fonts.css">
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/site.css">
     <link rel="stylesheet" href="/css/status-bar.css">
     <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
     <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
-    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/base.css?v=2">
     <style>
-        h2 { font-size: 16px; margin-bottom: 15px; font-weight: normal; }
 
         .album-info { margin-bottom: 40px; }
 
@@ -92,22 +93,6 @@
             margin-top: 15px;
         }
 
-        .carousel-btn {
-            background: none;
-            border: 1px solid var(--secondary-color);
-            color: var(--secondary-color);
-            font-family: var(--mono);
-            font-size: 14px;
-            padding: 8px 16px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .carousel-btn:hover {
-            background: var(--text-color);
-            color: var(--bg-color);
-        }
-
         .carousel-indicators {
             display: flex;
             justify-content: center;
@@ -164,23 +149,6 @@
 
         .track-title { flex-grow: 1; }
 
-        .download-all-btn {
-            display: inline-block;
-            font-size: 14px;
-            padding: 8px 16px;
-            border: 1px solid var(--secondary-color);
-            background: var(--bg-color);
-            color: var(--text-color);
-            text-decoration: none;
-            transition: all 0.2s ease;
-        }
-
-        .download-all-btn:hover {
-            background: var(--text-color);
-            color: var(--bg-color);
-            text-decoration: none;
-        }
-
         /* Painting artwork */
         .release-artwork { margin: 30px 0; }
 
@@ -219,17 +187,6 @@
             max-height: 95vh;
             object-fit: contain;
         }
-
-        /* Section containers (matches song/poem collapsible style) */
-        .section { margin: 20px 0; border: 1px solid var(--secondary-color); border-radius: 4px; }
-        .section-header {
-            padding: 10px; font-size: 16px; font-weight: normal; cursor: pointer;
-            display: flex; justify-content: space-between; align-items: center;
-            border-bottom: 1px solid transparent;
-        }
-        .section-header:hover { background-color: var(--secondary-color); color: var(--bg-color); }
-        .section-content { padding: 15px; display: none; }
-        .section-content.open { display: block; border-top: 1px solid var(--secondary-color); }
 
         /* Painting details */
         .details-description {
@@ -293,34 +250,6 @@
             padding: 12px 0;
             border-top: 1px solid var(--surface-color);
             margin-top: 10px;
-        }
-
-        .buy-now-button {
-            font-family: var(--mono);
-            font-size: 14px;
-            padding: 12px 24px;
-            border: 1px solid var(--secondary-color);
-            background: var(--bg-color);
-            color: var(--text-color);
-            cursor: pointer;
-            transition: all 0.2s ease;
-            width: 100%;
-            margin-top: 15px;
-        }
-
-        .buy-now-button:hover {
-            background: var(--text-color);
-            color: var(--bg-color);
-        }
-
-        .buy-now-button.disabled {
-            opacity: 0.4;
-            cursor: default;
-        }
-
-        .buy-now-button.disabled:hover {
-            background: var(--bg-color);
-            color: var(--text-color);
         }
 
         .error-message { text-align: center; padding: 60px 20px; color: var(--secondary-color); }

@@ -1,0 +1,167 @@
+/* site.css — shared components for every rad.typo page. (DRAFT: not linked yet)
+   Load order: fonts.css → tokens.css → site.css → the page's own <style>.
+   Components read only tokens; pages keep only what is truly theirs.
+
+   Two rules hold the whole thing together:
+   1. containers wear a muted edge (--line-box); controls wear an ink edge (--line-edge)
+   2. rows wash on hover; controls invert on hover (ink ground, paper text)
+*/
+
+/* ── page ─────────────────────────────────────────────────────────────── */
+html { overflow-y: scroll; }
+
+body {
+    max-width: var(--measure);
+    margin: var(--page-top) auto;
+    padding: var(--page-pad);
+    font-size: var(--t-body);
+    line-height: var(--leading);
+    color: var(--ink);
+    background: var(--paper);
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+h1, h2 { line-height: var(--leading-tight); margin: 0; }
+h1 { font-size: var(--t-title); font-weight: var(--w-bold); margin-bottom: var(--s5); }
+h2 { font-size: var(--t-body); font-weight: var(--w-bold); margin-bottom: var(--s4); }
+/* a heading after running content starts a new section */
+:is(p, ul, ol, table, pre, blockquote) + h2 { margin-top: var(--s7); }
+
+
+/* quiet text: dates, details lines, captions */
+.meta, .item-date, .album-details, .lyrics-credit, .chrono-item .type {
+    font-size: var(--t-meta);
+    color: var(--muted);
+}
+
+/* ── header: wordmark, back link, status bar ─────────────────────────── */
+.header { position: relative; margin-bottom: var(--s6); }
+
+.back {
+    position: absolute; top: 0; right: 0;
+    font-size: var(--t-ui);
+}
+
+.status {
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2);
+    margin-bottom: var(--s5);
+    font-size: var(--t-ui);
+    color: var(--muted);
+}
+
+.kp-circle {
+    display: inline-block;
+    width: var(--s3); height: var(--s3);
+    border-radius: 50%;
+    background: var(--kp-color, #2ecc71);
+    transition: background 0.5s ease;
+}
+
+.breathing-dots { display: inline-block; width: 3ch; flex-shrink: 0; text-align: left; }
+.breathing-dots::after { content: ''; animation: breathe 4s infinite; }
+@keyframes breathe {
+    0%, 100% { content: ''; }
+    25% { content: '.'; }
+    50% { content: '..'; }
+    75% { content: '...'; }
+}
+
+/* ── filter nav ───────────────────────────────────────────────────────── */
+.filter-nav { font-size: var(--t-body); margin-bottom: var(--s4); }
+.filter-link { color: var(--muted); cursor: pointer; }
+.filter-link.active { color: var(--ink); }
+
+/* ── list rows (homepage feed, tracklists, playlists) ────────────────── */
+.item-list { list-style: none; padding: 0; margin: 0; }
+
+.item {
+    display: flex; justify-content: space-between; align-items: center; gap: var(--s3);
+    padding: var(--s3) 0;
+    border-bottom: var(--line-rule);
+}
+.item:hover { background: var(--wash); margin: 0 calc(-1 * var(--s3)); padding-inline: var(--s3); }
+.item.upcoming { opacity: 0.4; }
+.item.upcoming:hover { background: none; margin: 0; padding-inline: 0; }
+
+.item-info { display: flex; align-items: center; gap: var(--s4); flex-grow: 1; }
+.item-date { width: 11ch; flex-shrink: 0; white-space: nowrap; }
+.item-binary {
+    display: inline-flex; justify-content: space-between;
+    width: 10ch; margin-right: 1ch;
+}
+.item-title { flex-grow: 1; }
+.album-details { white-space: nowrap; align-self: flex-start; }
+
+/* ── section: the collapsible box (lyrics, details, hardware…) ───────── */
+.section { border: var(--line-box); border-radius: var(--radius); margin-bottom: var(--s4); }
+
+.section-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: var(--s3) var(--s4);
+    font-size: var(--t-body); font-weight: var(--w-regular);
+    cursor: pointer;
+}
+.section-header:hover { background: var(--wash); }
+
+.section-content { display: none; padding: var(--s4); }
+.section-content.open { display: block; border-top: var(--line-box); }
+
+/* ── button: one control, many names ─────────────────────────────────── */
+.btn, .buy-now-button, .download-all-btn, .carousel-btn, .nav-button,
+.control-btn, .access-button, .toggle button {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+    padding: var(--s2) var(--s4);
+    font: inherit; font-size: var(--t-ui); line-height: var(--leading-tight);
+    color: var(--ink); background: var(--paper);
+    border: var(--line-edge); border-radius: var(--radius);
+    cursor: pointer; text-decoration: none;
+}
+.btn:hover, .buy-now-button:hover, .download-all-btn:hover, .carousel-btn:hover,
+.nav-button:hover, .control-btn:hover, .access-button:hover, .toggle button:hover,
+.btn.active, .nav-button.active, .control-btn.active, .toggle button.active {
+    color: var(--paper); background: var(--ink); text-decoration: none;
+}
+.btn[disabled], .btn.disabled, .buy-now-button.disabled {
+    color: var(--muted); border-color: var(--muted); background: var(--paper); cursor: default;
+}
+
+/* ── tile: a boxed figure (telemetry) ────────────────────────────────── */
+.tile { border: var(--line-box); border-radius: var(--radius); padding: var(--s3) var(--s4); }
+.tile .k { font-size: var(--t-meta); color: var(--muted); }
+.tile .v { font-size: var(--t-display); line-height: var(--leading-tight); font-variant-numeric: tabular-nums; }
+
+/* ── table ────────────────────────────────────────────────────────────── */
+table { border-collapse: collapse; width: 100%; font-size: var(--t-ui); }
+th, td { padding: var(--s2) var(--s3); text-align: left; border-bottom: var(--line-rule); }
+th { font-weight: var(--w-bold); background: var(--wash); }
+
+/* ── inline highlight ──────────────────────────────────────────── */
+.highlight { background: var(--wash); padding: 0 var(--s1); }
+
+/* ── footer ───────────────────────────────────────────────────────────── */
+.footer {
+    margin-top: var(--s7);
+    padding-top: var(--s4);
+    border-top: var(--line-box);
+    font-size: var(--t-ui);
+    color: var(--muted);
+}
+.footer a { color: var(--muted); }
+
+/* ── phones: spacing tokens shrink in tokens.css; layout changes here ── */
+@media (max-width: 600px) {
+    .breathing-dots { display: none; }
+    .filter-nav { font-size: var(--t-ui); }
+    .item { flex-direction: column; align-items: flex-start; gap: var(--s2); padding: var(--s2) 0; }
+    .item-info { width: 100%; }
+    .album-details { white-space: normal; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .breathing-dots::after { animation: none; content: '...'; }
+    .kp-circle { transition: none; }
+}

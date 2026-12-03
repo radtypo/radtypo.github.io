@@ -14,13 +14,14 @@
     <link rel="canonical" href="">
     <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/fonts.css">
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/site.css">
     <link rel="stylesheet" href="/css/status-bar.css">
     <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
     <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
-    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/base.css?v=2">
     <style>
-        h2 { font-size: 16px; margin-bottom: 15px; font-weight: normal; }
 
         .writing-info { margin-bottom: 40px; }
         .writing-header { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
@@ -29,16 +30,6 @@
 
         .artwork-container { text-align: center; margin: 30px 0; }
         .writing-artwork { max-width: 100%; max-height: 400px; cursor: pointer; }
-
-        .section { margin: 20px 0; border: 1px solid var(--secondary-color); border-radius: 4px; }
-        .section-header {
-            padding: 10px; cursor: pointer;
-            display: flex; justify-content: space-between; align-items: center;
-            border-bottom: 1px solid transparent;
-        }
-        .section-header:hover { background-color: var(--secondary-color); color: var(--bg-color); }
-        .section-content { padding: 15px; display: none; }
-        .section-content.open { display: block; border-top: 1px solid var(--secondary-color); }
 
         .writing-text {
             white-space: pre-line;

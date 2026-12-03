@@ -62,11 +62,15 @@ All content pages share the same head/header/footer/status-bar pattern:
 ```html
 <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/tokens.css">   <!-- design tokens: colour, type scale, spacing -->
+<link rel="stylesheet" href="/css/site.css">     <!-- shared components: header, rows, sections, buttons, footer -->
 <link rel="stylesheet" href="/css/status-bar.css">  <!-- pages with the status bar: breathing-dots CSS lives only here -->
 <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 ```
+
+**Design system:** `css/tokens.css` holds every colour, size and space (type scale 12/14/16/18/21/24px, ratio 8:7; spacing 4/8/12/16/24/32/48/64px; colours ink/paper/muted/rule/wash/link). `css/site.css` styles the shared components by their existing class names. A page's own `<style>` keeps only what is unique to it, using `var(--…)` tokens rather than raw px or hex. Change a component in `site.css`, never by copying it into a page. `styleguide.html` (noindex) shows every component.
 
 **Typography:** IBM Plex Mono, self-hosted in `fonts/` (latin subset: 400, 400 italic, 700; OFL in `fonts/OFL.txt`). `css/fonts.css` defines the `@font-face` rules and `--mono`. Always use `font-family: var(--mono)`, never bare `monospace` (it bypasses the font). Sole exception: the "rad.typo" wordmark (`.site-title, .header h1` in `fonts.css`) deliberately stays system `monospace`. The latin subset has no arrows, box drawing, □■ or █░ glyphs; those fall back per character to the system monospace font. Fonts and favicons are cached for a year (`.htaccess`): to change a favicon, redraw it with `python3 scripts/make_icons.py` (edit the drawing there; it keeps the grid at ~70% of the canvas so Google's circular crop doesn't clip it, and also draws `images/og-card.png`, the link-preview card), keep the filename and bump the `?v=N` on its three `<link>` hrefs in every page (and here); to change a font, give it a new filename.
 

@@ -1,0 +1,71 @@
+/* tokens.css — rad.typo's design language in one place. (DRAFT: not linked yet)
+   Change a value here and every component that uses it changes with it.
+
+   type   one geometric scale with ratio 8:7 (a septimal whole tone, about 231 cents),
+          anchored at 14px and rounded to whole pixels:
+          14 ÷ 8/7 = 12.25 · 14 · ×8/7 = 16 · 18.3 · 20.9 · 23.9
+   space  a 4px grid; from 8 up, neighbours alternate ×3/2 and ×4/3 (fifth, fourth),
+          so every second step doubles (octave): 4 · 8 12 16 24 32 48 64
+   colour ink and paper, one grey for quiet text and box edges, one for hairlines,
+          one for fills, and the link blue. Semantic colours (kp, charts) stay
+          with their own components.
+*/
+
+:root {
+    /* colour */
+    --ink: #000;
+    --paper: #fff;
+    --muted: #595959;          /* quiet text + container edges; 7.0:1 on paper */
+    --rule: #e8e8e8;           /* hairlines between rows */
+    --wash: #f5f5f5;           /* hover + quiet fills */
+    --link: #0000ff;
+
+    /* type */
+    --t-meta: 12px;            /* dates, details lines, captions, labels */
+    --t-ui: 14px;              /* status bar, buttons, footer, tables */
+    --t-body: 16px;            /* reading text, list titles, section titles */
+    --t-lead: 18px;            /* prices, sub-headings */
+    --t-display: 21px;         /* deck titles, big numbers */
+    --t-title: 24px;           /* page title, wordmark */
+    --leading: 1.6;            /* running text */
+    --leading-tight: 1.3;      /* headings, controls, numbers */
+    --w-regular: 400;
+    --w-bold: 700;
+
+    /* space */
+    --s1: 4px;
+    --s2: 8px;
+    --s3: 12px;
+    --s4: 16px;
+    --s5: 24px;
+    --s6: 32px;
+    --s7: 48px;
+    --s8: 64px;
+
+    /* shape */
+    --radius: 0;                           /* square corners everywhere */
+    --line-rule: 1px solid var(--rule);    /* between rows */
+    --line-box: 1px solid var(--muted);    /* around containers */
+    --line-edge: 1px solid var(--ink);     /* around controls */
+
+    /* layout */
+    --measure: 800px;          /* 752px of text = 78 characters of Plex Mono at 16px */
+    --page-top: var(--s7);
+    --page-pad: var(--s5);
+    --breakpoint: 600px;       /* documentation only: media queries can't read variables */
+
+    /* old names, kept so existing page CSS works during the move */
+    --text-color: var(--ink);
+    --bg-color: var(--paper);
+    --secondary-color: var(--muted);
+    --surface-color: var(--wash);
+    --code-bg: var(--wash);
+    --link-color: var(--link);
+}
+
+@media (max-width: 600px) {
+    :root {
+        --page-top: var(--s5);
+        --page-pad: var(--s4);
+    }
+}

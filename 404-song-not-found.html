@@ -7,41 +7,13 @@
     <title>404: song not found (but still emitting co₂) - rad.typo</title>
     <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/fonts.css">
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/site.css">
     <link rel="stylesheet" href="/css/status-bar.css">
     <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
     <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
     <style>
-        :root {
-            --bg-color: #fff;
-            --text-color: #000;
-            --link-color: #0000FF;
-            --secondary-color: #666;
-            --code-bg: #f5f5f5;
-        }
-
-        body {
-            font-family: var(--mono);
-            max-width: 700px;
-            margin: 48px auto;
-            padding: 24px;
-            line-height: 1.8;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-        }
-
-        h1 {
-            font-size: 24px;
-            margin: 0 0 40px 0;
-            font-weight: bold;
-            line-height: 1.4;
-        }
-
-        h2 {
-            font-size: 18px;
-            margin: 40px 0 20px 0;
-            font-weight: bold;
-        }
 
         h3 {
             font-size: 16px;
@@ -51,37 +23,6 @@
 
         p {
             margin: 0 0 20px 0;
-        }
-
-        a {
-            color: var(--link-color);
-            text-decoration: none;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-
-        .header {
-            margin-bottom: 40px;
-            position: relative;
-        }
-
-        .back {
-            position: absolute;
-            top: 0;
-            right: 0;
-            font-size: 14px;
-        }
-
-        .status {
-            color: var(--secondary-color);
-            font-size: 14px;
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
         }
 
         table {
@@ -100,11 +41,6 @@
         th {
             background-color: var(--code-bg);
             font-weight: bold;
-        }
-
-        .highlight {
-            background-color: var(--code-bg);
-            padding: 2px 4px;
         }
 
         ul {
@@ -137,27 +73,7 @@
             margin: 5px 0;
         }
 
-        .footer {
-            margin-top: 60px;
-            padding-top: 20px;
-            border-top: 1px solid var(--secondary-color);
-            font-size: 14px;
-            color: var(--secondary-color);
-        }
-
-        .footer a {
-            color: var(--secondary-color);
-        }
-
         @media (max-width: 600px) {
-            body { 
-                margin: 20px auto;
-                padding: 15px;
-            }
-
-            h1 {
-                font-size: 20px;
-            }
 
             table {
                 font-size: 12px;

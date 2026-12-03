@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>components - rad.typo</title>
+    <link rel="stylesheet" href="/css/fonts.css">
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/site.css">
+    <style>
+        /* specimen-only helpers: labels between components, token strips */
+        .spec { margin: var(--s7) 0 var(--s3); font-size: var(--t-meta); color: var(--muted); }
+        .spec:first-of-type { margin-top: 0; }
+        .row { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+        .scale div { line-height: var(--leading-tight); margin-bottom: var(--s2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .scale span, .space span { font-size: var(--t-meta); font-weight: var(--w-regular); color: var(--muted); display: inline-block; width: 11ch; }
+        .space div { display: flex; align-items: center; margin-bottom: var(--s1); }
+        .space i { display: inline-block; height: var(--s3); background: var(--ink); }
+        .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--s2); }
+        .swatches div { font-size: var(--t-meta); color: var(--muted); }
+        .swatches b { display: block; height: var(--s7); border: var(--line-rule); margin-bottom: var(--s1); }
+        .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+        .lyrics { white-space: pre-line; }
+        .is-hover { color: var(--paper) !important; background: var(--ink) !important; }
+        .row-hover { background: var(--wash); margin: 0 calc(-1 * var(--s3)); padding-inline: var(--s3); }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <a href="/" class="back">← back</a>
+        <h1><a href="/" class="site-title" style="color: inherit">rad.typo</a></h1>
+        <div class="status">
+            derry: <span>1</span>°C <span>☀️</span> |
+            kp: <span class="kp-circle"></span><span>1.3</span> |
+            cpu: <span>47</span>°C<span class="breathing-dots"></span>
+        </div>
+    </header>
+
+    <p class="spec">type · ratio 8:7</p>
+    <div class="scale">
+        <div style="font-size: var(--t-title); font-weight: 700"><span>24 title</span>liminal depths</div>
+        <div style="font-size: var(--t-display)"><span>21 display</span>liminal depths</div>
+        <div style="font-size: var(--t-lead)"><span>18 lead</span>£50 · liminal depths</div>
+        <div style="font-size: var(--t-body)"><span>16 body</span>i'm happy to go where the algorithm takes us</div>
+        <div style="font-size: var(--t-ui)"><span>14 ui</span>download all • 68MB</div>
+        <div style="font-size: var(--t-meta)"><span>12 meta</span>12" • lathe cut • 8 songs • 8 of 10</div>
+    </div>
+
+    <p class="spec">space · 4px grid, fifths and fourths</p>
+    <div class="space">
+        <div><span>4  s1</span><i style="width: var(--s1)"></i></div>
+        <div><span>8  s2</span><i style="width: var(--s2)"></i></div>
+        <div><span>12 s3</span><i style="width: var(--s3)"></i></div>
+        <div><span>16 s4</span><i style="width: var(--s4)"></i></div>
+        <div><span>24 s5</span><i style="width: var(--s5)"></i></div>
+        <div><span>32 s6</span><i style="width: var(--s6)"></i></div>
+        <div><span>48 s7</span><i style="width: var(--s7)"></i></div>
+        <div><span>64 s8</span><i style="width: var(--s8)"></i></div>
+    </div>
+
+    <p class="spec">colour</p>
+    <div class="swatches">
+        <div><b style="background: var(--ink)"></b>ink #000</div>
+        <div><b style="background: var(--paper)"></b>paper #fff</div>
+        <div><b style="background: var(--muted)"></b>muted #595959</div>
+        <div><b style="background: var(--rule)"></b>rule #e8e8e8</div>
+        <div><b style="background: var(--wash)"></b>wash #f5f5f5</div>
+        <div><b style="background: var(--link)"></b>link #00f</div>
+    </div>
+
+    <p class="spec">filter nav</p>
+    <h2 class="filter-nav"><span class="filter-link active">all</span> |&nbsp;<span class="filter-link">songs</span> |&nbsp;<span class="filter-link">poems</span> |&nbsp;<span class="filter-link">releases</span> |&nbsp;<a href="/radio.html">rad.io</a></h2>
+
+    <p class="spec">list rows · second row shows hover</p>
+    <ul class="item-list">
+        <li class="item"><div class="item-info"><span class="item-date">2026-11-27</span><span class="item-title"><a href="#">think of a colour</a></span></div></li>
+        <li class="item row-hover"><div class="item-info"><span class="item-date">2026-11-20</span><span class="item-title"><a href="#">liminal depths</a></span></div></li>
+        <li class="item"><div class="item-info"><span class="item-date item-binary"><span>□</span><span>□</span><span>□</span><span>□</span><span>□</span><span>■</span><span>■</span><span>□</span></span><span class="item-title"><a href="#">liminal depths</a></span></div><div class="album-details">12" • lathe cut • 8 songs • 8 of 10</div></li>
+        <li class="item"><div class="item-info"><span class="item-date">2026-04-15</span><span class="item-title"><a href="#">leave your personal belongings</a></span></div></li>
+    </ul>
+
+    <p class="spec">section · open and closed</p>
+    <div class="section">
+        <div class="section-header"><span>lyrics</span><span>[ - ]</span></div>
+        <div class="section-content open lyrics">i'm happy to go
+where the algorithm takes us
+and get told off
+by vegan-baiting waitress</div>
+    </div>
+    <div class="section">
+        <div class="section-header"><span>details</span><span>[ + ]</span></div>
+    </div>
+
+    <p class="spec">buttons · rest, hover/selected, disabled</p>
+    <div class="row">
+        <a class="btn" href="#">download all • 68MB</a>
+        <span class="btn is-hover">buy now • £50</span>
+        <span class="btn disabled">available soon</span>
+    </div>
+    <div class="row" style="margin-top: var(--s2)">
+        <span class="btn active">track</span><span class="btn">equipment</span><span class="btn">technical</span><span class="btn">credits</span>
+    </div>
+
+    <p class="spec">tiles</p>
+    <div class="tiles">
+        <div class="tile"><div class="k">visitors today</div><div class="v">35</div></div>
+        <div class="tile"><div class="k">data sent</div><div class="v">34MB</div></div>
+        <div class="tile"><div class="k">cpu</div><div class="v">47°C</div></div>
+    </div>
+
+    <p class="spec">table</p>
+    <table>
+        <tr><th>key</th><th>bpm</th><th>time</th><th>tuning</th></tr>
+        <tr><td>d major</td><td>116</td><td>4/4</td><td>eadgbe</td></tr>
+    </table>
+
+    <p class="spec">meta text</p>
+    <p class="meta">composed january 24, 2020 · released august 6, 2025 · isrc gxdwy2500001</p>
+
+    <footer class="footer">
+        └─ <a href="/infrastructure.html">infrastructure</a> | <a href="/telemetry.html">telemetry</a>
+    </footer>
+</body>
+</html>

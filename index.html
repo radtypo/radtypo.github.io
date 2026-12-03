@@ -16,199 +16,21 @@
     <title>rad.typo</title>
     <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/fonts.css">
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/site.css">
     <link rel="stylesheet" href="/css/status-bar.css">
     <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
     <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
     <style>
-        html {
-            overflow-y: scroll;
-        }
-
-        :root {
-            --bg-color: #fff;
-            --text-color: #000;
-            --link-color: #0000FF;
-            --secondary-color: #666;
-            --surface-color: #f5f5f5;
-        }
-
-        body {
-            font-family: var(--mono);
-            max-width: 800px;
-            margin: 48px auto;
-            padding: 24px;
-            line-height: 1.6;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-        }
-
-        h1 {
-            font-size: 24px;
-            margin: 0 0 24px 0;
-        }
-
-        h2 {
-            font-size: 16px;
-            margin: 0 0 15px 0;
-        }
-
-        a {
-            color: var(--link-color);
-            text-decoration: none;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-
-        .header {
-            margin-bottom: 30px;
-        }
-
-        .status {
-            color: var(--secondary-color);
-            font-size: 14px;
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
 
         /* filter row: fit one line on phones; each | sticks to the next word so a wrap never strands one */
         @media (max-width: 600px) { .filter-nav { font-size: 15px; } }
-        .kp-circle {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: var(--kp-color, #2ecc71);
-            transition: background 0.5s ease;
-            display: inline-block;
-        }
-
-        .item-list {
-            list-style: none;
-            padding: 0;
-        }
-
-        .item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 0;
-            border-bottom: 1px solid var(--surface-color);
-        }
-
-        .item:hover {
-            background-color: var(--surface-color);
-            margin: 0 -10px;
-            padding: 12px 10px;
-        }
-
-        .item-info {
-            display: flex;
-            align-items: center;
-            flex-grow: 1;
-            gap: 15px;
-        }
-
-        .item-date {
-            color: var(--secondary-color);
-            font-size: 13px;
-            width: 11ch;
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
-
-        .item-binary {
-            /* 8 squares spread across exactly a date's width (10ch); JS wraps each in a span */
-            display: inline-flex;
-            justify-content: space-between;
-            width: 10ch;
-            margin-right: 1ch;
-        }
-
-        .item-title {
-            flex-grow: 1;
-        }
-
-        .album-details {
-            color: var(--secondary-color);
-            font-size: 12px;
-            flex-shrink: 0;
-            white-space: nowrap;
-            align-self: flex-start;
-        }
-
-        .item.upcoming {
-            opacity: 0.4;
-        }
-
-        .item.upcoming:hover {
-            background-color: transparent;
-            margin: 0;
-            padding: 12px 0;
-        }
-
-        .footer {
-            margin-top: 30px;
-            padding-top: 15px;
-            border-top: 1px solid var(--secondary-color);
-            font-size: 14px;
-            color: var(--secondary-color);
-        }
-
-        .footer a {
-            color: var(--secondary-color);
-        }
-
-        .filter-link {
-            cursor: pointer;
-            color: var(--secondary-color);
-            text-decoration: none;
-        }
 
         .filter-link:hover {
             text-decoration: underline;
         }
 
-        .filter-link.active {
-            color: var(--text-color);
-            font-weight: bold;
-        }
-
-        @media (max-width: 600px) {
-            body { 
-                margin: 20px auto;
-                padding: 15px;
-            }
-            
-            .item {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 8px;
-                padding: 8px 0;
-            }
-
-            .item:hover {
-                padding: 8px 10px;
-            }
-
-            .item.upcoming:hover {
-                padding: 8px 0;
-            }
-            
-            .item-info {
-                flex-direction: row;
-                gap: 15px;
-                width: 100%;
-            }
-
-            .album-details {
-                white-space: normal;
-            }
-        }
     </style>
 </head>
 <body>
@@ -221,7 +43,7 @@
         </div>
     </header>
 
-    <section class="section">
+    <section>
 
 <h2 class="filter-nav"><span class="filter-link active" data-filter="all">all</span> |&nbsp;<span class="filter-link" data-filter="songs">songs</span> |&nbsp;<span class="filter-link" data-filter="poems">poems</span> |&nbsp;<span class="filter-link" data-filter="releases">releases</span> |&nbsp;<a href="/radio.html" class="external-link">rad.io</a></h2>
 
