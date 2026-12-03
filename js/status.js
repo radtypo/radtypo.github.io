@@ -1,4 +1,4 @@
-// Shared status bar: KP colors, weather, KP index, CPU temp, sessionStorage cache
+// Shared status bar: KP colors, weather + KP index (from the Pi), CPU temp, sessionStorage cache
 
 // "Don't count me": ?me=1 sets cookie rt_me=1 (1 year), ?me=0 clears it.
 // Apache (SetEnvIf Cookie "rt_me=1" rt_me) then logs those requests separately.
@@ -43,48 +43,39 @@ async function updateCpuTemp() {
     } catch (_) {}
 }
 
-async function updateWeather() {
+// Weather + Kp come from the Pi's own telemetry file (scripts/telemetry_stats.py fetches
+// Open-Meteo and NOAA every 15 minutes), so a visit never makes the browser contact anyone else.
+function weatherIcon(code) {
+    if (code === 0)  return '☀️';
+    if (code <= 3)   return '⛅';
+    if (code <= 48)  return '🌫️';
+    if (code <= 67)  return '🌧️';
+    if (code <= 77)  return '🌨️';
+    if (code <= 82)  return '🌦️';
+    if (code >= 95)  return '⛈️';
+    return '⛅';
+}
+
+async function updateSky() {
     try {
-        const response = await Promise.race([
-            fetch('https://api.open-meteo.com/v1/forecast?latitude=55.014662&longitude=-7.302903&current=temperature_2m,weather_code&timezone=Europe%2FLondon'),
-            new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 5000))
-        ]);
-        const data = await response.json();
-        if (data.current) {
-            const temp = Math.round(data.current.temperature_2m);
-            const code = data.current.weather_code;
-            let icon = '\u26c5';
-            if (code === 0)       icon = '\u2600\ufe0f';
-            else if (code <= 3)   icon = '\u26c5';
-            else if (code <= 48)  icon = '\ud83c\udf2b\ufe0f';
-            else if (code <= 67)  icon = '\ud83c\udf27\ufe0f';
-            else if (code <= 77)  icon = '\ud83c\udf28\ufe0f';
-            else if (code <= 82)  icon = '\ud83c\udf26\ufe0f';
-            else if (code >= 95)  icon = '\u26c8\ufe0f';
+        const response = await fetch('/data/telemetry.json', { cache: 'no-store' });
+        const sky = (await response.json()).sky || {};
+        if (typeof sky.temp === 'number') {
+            const temp = Math.round(sky.temp);
+            const icon = weatherIcon(sky.weather_code);
             document.getElementById('weather-temp').textContent = temp;
             document.getElementById('weather-icon').textContent = icon;
             try { sessionStorage.setItem('rt_weather', JSON.stringify({ temp: String(temp), icon })); } catch(e) {}
         }
-    } catch (_) {}
-}
-
-async function updateKPIndex() {
-    try {
-        const response = await Promise.race([
-            fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json'),
-            new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 5000))
-        ]);
-        const data = await response.json();
-        const last = data[data.length - 1];
-        const kpValue = parseFloat(last.Kp ?? last[1]);
-        const kpClamped = Math.min(9, Math.max(0, kpValue));
-        const kpRounded = Math.round(kpClamped);
-        const colorData = KP_COLORS[kpRounded];
-        const circle = document.querySelector('.kp-circle');
-        if (circle) circle.style.setProperty('--kp-color', colorData.color);
-        const kpEl = document.getElementById('kp-value');
-        if (kpEl) kpEl.textContent = kpClamped.toFixed(1);
-        try { sessionStorage.setItem('rt_kp', JSON.stringify({ value: kpClamped.toFixed(1), color: colorData.color, label: colorData.label })); } catch(e) {}
+        if (typeof sky.kp_now === 'number') {
+            const kpClamped = Math.min(9, Math.max(0, sky.kp_now));
+            const colorData = KP_COLORS[Math.round(kpClamped)];
+            const circle = document.querySelector('.kp-circle');
+            if (circle) circle.style.setProperty('--kp-color', colorData.color);
+            const kpEl = document.getElementById('kp-value');
+            if (kpEl) kpEl.textContent = kpClamped.toFixed(1);
+            try { sessionStorage.setItem('rt_kp', JSON.stringify({ value: kpClamped.toFixed(1), color: colorData.color, label: colorData.label })); } catch(e) {}
+        }
     } catch (_) {}
 }
 
@@ -101,8 +92,6 @@ async function updateKPIndex() {
 })();
 
 updateCpuTemp();
-updateWeather();
-updateKPIndex();
+updateSky();
 setInterval(updateCpuTemp, 30000);
-setInterval(updateWeather, 300000);
-setInterval(updateKPIndex, 300000);
+setInterval(updateSky, 300000);
