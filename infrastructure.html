@@ -16,8 +16,8 @@
     <title>infrastructure - rad.typo</title>
     <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/fonts.css">
-    <link rel="stylesheet" href="/css/tokens.css">
-    <link rel="stylesheet" href="/css/site.css?v=2">
+    <link rel="stylesheet" href="/css/tokens.css?v=2">
+    <link rel="stylesheet" href="/css/site.css?v=3">
     <link rel="alternate" type="application/rss+xml" title="rad.typo" href="/feed.xml">
     <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
     <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
@@ -309,8 +309,8 @@
                 <div>The Pi's CPU temperature appears in the header of every page. Visitors see the physical reality of the server they're reading from — warm, constrained, real.</div>
             </div>
             <div class="philosophy-item">
-                <div class="philosophy-term">sustainable computing:</div>
-                <div>~3W continuous vs 50–200W for a typical cloud instance. ~0.2kg CO₂/month vs ~12kg for equivalent traditional hosting. A single LED bulb uses more power than the entire server.</div>
+                <div class="philosophy-term">a sunlight budget:</div>
+                <div>The Pi draws about 2.4W idle and 3–4W under load: roughly 80Wh a day, or 2.4kWh a month, whether anyone visits or not. That power comes from a solar panel charging a battery. This isn't more efficient than a large data centre, which serves far more people per watt. The difference is that it's bounded: the site can only use the sunlight it gets, so it stays small. Nothing measures the power directly yet (the battery sensor is still to come), so these figures are estimates. <a href="/telemetry.html">Telemetry</a> shows today's numbers, and the essay <a href="/404-song-not-found.html">404: song not found</a> makes the longer argument.</div>
             </div>
             <div class="philosophy-item">
                 <div class="philosophy-term">no dependencies:</div>

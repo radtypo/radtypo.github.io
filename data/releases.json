@@ -218,5 +218,14 @@
       "rest-of-world": null
     },
     "ships": null
+  },
+  "404-song-not-found": {
+    "title": "404: song not found (but still emitting co₂)",
+    "visible": true,
+    "type": "page",
+    "date": "2026-12-03",
+    "format": { "type": "essay", "date": "html" },
+    "binary": "□□□□■□□□",
+    "link": "/404-song-not-found.html"
   }
 }

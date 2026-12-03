@@ -49,7 +49,8 @@
     --line-edge: 1px solid var(--ink);     /* around controls */
 
     /* layout */
-    --measure: 800px;          /* 752px of text = 78 characters of Plex Mono at 16px */
+    --measure: 800px;          /* 800px of text = 83 characters of Plex Mono at 16px */
+    --measure-prose: 66ch;     /* long-form reading line: ~634px at 16px; tables and images keep the full width */
     --page-top: var(--s7);
     --page-pad: var(--s5);
     --breakpoint: 600px;       /* documentation only: media queries can't read variables */

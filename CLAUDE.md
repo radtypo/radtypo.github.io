@@ -62,8 +62,8 @@ All content pages share the same head/header/footer/status-bar pattern:
 ```html
 <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/fonts.css">
-<link rel="stylesheet" href="/css/tokens.css">      <!-- design tokens: colour, type scale, spacing -->
-<link rel="stylesheet" href="/css/site.css?v=2">  <!-- shared components: header, status bar, rows, sections, buttons, footer -->
+<link rel="stylesheet" href="/css/tokens.css?v=2">      <!-- design tokens: colour, type scale, spacing -->
+<link rel="stylesheet" href="/css/site.css?v=3">  <!-- shared components: header, status bar, rows, sections, buttons, footer -->
 <link rel="alternate" type="application/rss+xml" title="rad.typo" href="/feed.xml">
 <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">

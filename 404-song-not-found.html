@@ -7,8 +7,8 @@
     <title>404: song not found (but still emitting co₂) - rad.typo</title>
     <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/fonts.css">
-    <link rel="stylesheet" href="/css/tokens.css">
-    <link rel="stylesheet" href="/css/site.css?v=2">
+    <link rel="stylesheet" href="/css/tokens.css?v=2">
+    <link rel="stylesheet" href="/css/site.css?v=3">
     <link rel="alternate" type="application/rss+xml" title="rad.typo" href="/feed.xml">
     <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
     <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
@@ -108,7 +108,7 @@
         </div>
     </header>
 
-    <article>
+    <article class="prose">
         <h2>404: song not found (but still emitting co₂)</h2>
 
         <h3>how i got here</h3>
@@ -143,12 +143,27 @@
 
         <p>Measured one stream at a time, then, the footprint is tiny: well under a watt-hour, a fraction of a gram of co₂. The problem isn't the stream. It's the scale.</p>
 
+        <div class="tiles">
+            <div class="tile"><div class="k">one stream</div><div class="v">&lt;0.6 Wh</div><div class="s">network + phone</div></div>
+            <div class="tile"><div class="k">tracks stored</div><div class="v">253m</div><div class="s">streaming services, 2025</div></div>
+            <div class="tile"><div class="k">barely played</div><div class="v">88%</div><div class="s">1,000 plays or fewer</div></div>
+        </div>
+
         <h3>the invisible weight of streaming</h3>
         <p>Data centres used around <a href="https://www.iea.org/reports/energy-and-ai/executive-summary">415 TWh of electricity in 2024, about 1.5% of the world's total</a>, and the IEA expects that to roughly double by 2030. Together with the networks that carry their data, they accounted for <a href="https://iea.org/energy-system/buildings/data-centres-and-data-transmission-networks">about 1% of energy-related greenhouse gas emissions in 2020</a>. In Ireland, data centres used <a href="https://www.cso.ie/en/releasesandpublications/ep/p-dcmec/datacentresmeteredelectricityconsumption2024/keyfindings">22% of all metered electricity in 2024, up from 5% in 2015</a>.</p>
 
         <p>Spotify reported total emissions of <a href="https://www.sec.gov/Archives/edgar/data/1639920/000162828026006874/ck0001639920-20251231.htm">195,027 tonnes of co₂ equivalent for 2024</a>. It pledged to reach net zero by 2030; its latest annual report says it is now re-evaluating that goal, including its scope and timing.</p>
 
         <p>And every one of those 253 million tracks is stored, copied and backed up, whether anyone plays it or not. The unplayed song costs almost nothing once. It costs a little forever.</p>
+
+        <figure>
+            <a class="swap" href="/images/kettled-artwork.jpg" aria-label="load the full-colour original (97 KB)"
+               data-after="You loaded the full-colour original: 40 KB more.">
+                <img src="/images/kettled-dither.png" width="800" height="800" loading="lazy"
+                     alt="A large sheet of blue chiffon floats in mid-air in an empty white gallery, held up by a small oscillating fan on the wooden floor beneath it.">
+            </a>
+            <figcaption>Hans Haacke, <a href="https://www.sfmoma.org/artwork/2005.185.A-B/"><i>Blue Sail</i></a>, 1964–65: chiffon, oscillating fan, fishing weights and thread. San Francisco Museum of Modern Art. <span class="swap-note">Dithered to 57 KB to save energy; tap it to load the 97 KB original.</span></figcaption>
+        </figure>
 
         <h3>building something different</h3>
         <p>I wanted to test another model. You're reading this on a Raspberry Pi 3B+ in Derry, powered by a solar panel charging a battery.</p>
@@ -186,6 +201,7 @@
                 <li><a href="https://iea.org/energy-system/buildings/data-centres-and-data-transmission-networks">IEA: Data centres and data transmission networks</a></li>
                 <li><a href="https://www.cso.ie/en/releasesandpublications/ep/p-dcmec/datacentresmeteredelectricityconsumption2024/keyfindings">CSO: Data centres metered electricity consumption 2024</a></li>
                 <li><a href="https://www.sec.gov/Archives/edgar/data/1639920/000162828026006874/ck0001639920-20251231.htm">Spotify Technology S.A.: Form 20-F, 2025</a></li>
+                <li><a href="https://www.sfmoma.org/artwork/2005.185.A-B/">SFMOMA: Hans Haacke, Blue Sail (1964–65)</a></li>
                 <li><a href="https://solar.lowtechmagazine.com">Low-Tech Magazine</a></li>
                 <li><a href="https://solarprotocol.net">Solar Protocol</a></li>
             </ul>
@@ -198,6 +214,20 @@
         └─ <a href="/infrastructure.html">infrastructure</a> | <a href="/telemetry.html">telemetry</a> | <a href="/sitemap.html">sitemap</a> | <a href="/feed.xml">rss</a>
     </footer>
 
+    <script>
+        // dithered images: the first tap swaps in the full-colour original, in place
+        document.querySelectorAll('.swap').forEach(function (link) {
+            link.addEventListener('click', function (e) {
+                e.preventDefault();
+                if (link.classList.contains('loaded')) return;
+                link.classList.add('loaded');
+                link.removeAttribute('aria-label');
+                link.querySelector('img').src = link.href;
+                var note = link.closest('figure').querySelector('.swap-note');
+                if (note) note.textContent = link.dataset.after;
+            });
+        });
+    </script>
     <script src="/js/status.js?v=2"></script>
 </body>
 </html>
