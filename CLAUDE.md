@@ -89,7 +89,7 @@ All content pages share the same head/header/footer/status-bar pattern:
 </footer>
 ```
 
-**Status bar JS** — all pages include `KP_COLORS`, `updateCpuTemp()` (reads `/api/stats.json`), `updateSky()` (weather + Kp, read from the Pi's own `/data/telemetry.json`, never from Open-Meteo/NOAA directly), a sessionStorage restore IIFE (runs immediately, keys: `rt_weather`, `rt_kp`, `rt_cpu`), and polling intervals (CPU: 30s, weather/KP: 5min). The IIFE restores cached values synchronously on load for smooth transitions between pages.
+**Status bar JS** (`js/status.js`, loaded as `/js/status.js?v=N`: JS/CSS are cached for 4 hours by browsers and Cloudflare, so bump `?v=N` in every page whenever you change it) — all pages include `KP_COLORS`, `updateCpuTemp()` (reads `/api/stats.json`), `updateSky()` (weather + Kp, read from the Pi's own `/data/telemetry.json`, never from Open-Meteo/NOAA directly), a sessionStorage restore IIFE (runs immediately, keys: `rt_weather`, `rt_kp`, `rt_cpu`), and polling intervals (CPU: 30s, weather/KP: 5min). The IIFE restores cached values synchronously on load for smooth transitions between pages.
 
 When adding or auditing a page, verify it matches this structure exactly — use `poems-template.html` as the reference.
 
