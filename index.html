@@ -51,9 +51,15 @@
         .image-grid a:hover img.c[src] { opacity: 1; }
         .image-grid .text-tile { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: var(--s3); border: var(--line-box); background: var(--paper); font-size: var(--t-meta); line-height: var(--leading-tight); }
         .image-grid .cap { margin-top: var(--s2); font-size: var(--t-ui); line-height: var(--leading-tight); }
+        .image-grid .cap .nw { white-space: nowrap; }   /* "8 songs" never splits across lines */
         .image-grid .cap .d { display: block; margin-bottom: var(--s1); font-size: var(--t-meta); color: var(--muted); }
         .image-grid a:hover .t { color: var(--link); text-decoration: underline; }
-        @media (max-width: 600px) { .image-grid { grid-template-columns: repeat(2, 1fr); gap: var(--s4) var(--s3); } }
+        @media (max-width: 600px) {
+            .image-grid { grid-template-columns: repeat(2, 1fr); gap: var(--s4) var(--s3); }
+            /* phones: the format gets its own line under the date instead of breaking mid-phrase */
+            .image-grid .cap .sep { display: none; }
+            .image-grid .cap .k { display: block; }
+        }
         @media (prefers-reduced-motion: reduce) { .image-grid img.c { transition: none; } }
 
     </style>
@@ -506,11 +512,16 @@
                     if (!a || li.dataset.pending === 'true') return '';
                     const href = a.getAttribute('href'), title = esc(a.textContent.trim()), t = thumbs[href];
                     const binary = li.querySelector('.item-binary')?.textContent.trim() || '';
+                    // releases show their format ("essay · html", "acrylic on paper"); stock stays in the list
+                    const details = li.querySelector('.album-details')?.cloneNode(true);
+                    details?.querySelectorAll('[data-stock]').forEach(el => el.remove());
+                    const format = details?.textContent.replace(/\s*[•·]\s*/g, ' · ').replace(/[\s·]+$/, '').trim();
+                    const kind = format || KIND[li.dataset.type] || li.dataset.type;
                     const pic = t
                         ? `<img src="${t.d}" alt="" loading="lazy" width="256" height="256"><img class="c" data-src="${t.c}" alt="">`
                         : `<span class="text-tile"><span>${binary}</span><span>${title}</span></span>`;
                     return `<li data-type="${li.dataset.type}"><a href="${href}"><div class="pic">${pic}</div>` +
-                        `<div class="cap"><span class="d">${li.dataset.date} · ${KIND[li.dataset.type] || li.dataset.type}</span><span class="t">${title}</span></div></a></li>`;
+                        `<div class="cap"><span class="d">${li.dataset.date}<span class="sep"> · </span><span class="k">${kind.split(' · ').map(part => `<span class="nw">${esc(part)}</span>`).join(' · ')}</span></span><span class="t">${title}</span></div></a></li>`;
                 }).join('');
                 // colour only where there is a mouse to hover with, and only when it does
                 if (matchMedia('(hover: hover)').matches) {
