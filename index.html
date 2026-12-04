@@ -17,33 +17,39 @@
     <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/fonts.css">
     <link rel="stylesheet" href="/css/tokens.css?v=2">
-    <link rel="stylesheet" href="/css/site.css?v=3">
+    <link rel="stylesheet" href="/css/site.css?v=4">
     <link rel="alternate" type="application/rss+xml" title="rad.typo" href="/feed.xml">
     <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
     <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+    <link rel="preload" href="/data/thumbs.json" as="fetch" crossorigin>
+    <script>
+        // images is the default view; list only if this visitor chose it (localStorage rt_view)
+        try { document.documentElement.dataset.view = localStorage.getItem('rt_view') === 'list' ? 'list' : 'images'; }
+        catch (e) { document.documentElement.dataset.view = 'images'; }
+    </script>
     <style>
 
         /* filter row: fit one line on phones; each | sticks to the next word so a wrap never strands one */
         @media (max-width: 600px) { .filter-nav { font-size: var(--t-ui); } }
 
-        .filter-link:hover {
-            text-decoration: underline;
-        }
+        [hidden] { display: none !important; }
 
-        [hidden] { display: none !important; }   /* the grid and switch set their own display */
+        /* images · list. The view is chosen in <head> (images unless the visitor picked list), so the
+           first paint is already the right one. Without JS there is only the list, and no switch. */
+        .view-switch, #image-grid { display: none; }
+        html[data-view] .view-switch { display: block; }
+        html[data-view="images"] #image-grid { display: grid; }
+        html[data-view="images"] #items-list { display: none; }
 
-        /* list · images: sits at the right of the filter row; drops under it on phones */
+        /* the switch sits at the right of the filter row; drops under it on phones */
         .nav-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: var(--s4); margin-bottom: var(--s4); }
         .nav-row .filter-nav { margin-bottom: 0; }
         .view-switch { font-size: var(--t-body); font-weight: var(--w-bold); }
-        .view-link { color: var(--muted); cursor: pointer; }
-        .view-link.active { color: var(--ink); }
-        .view-link:hover { text-decoration: underline; }
         @media (max-width: 600px) { .view-switch { font-size: var(--t-ui); margin-top: var(--s1); } }
 
         /* image view: colour thumbnails with captions */
-        .image-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s5) var(--s4); list-style: none; padding: 0; margin: var(--s2) 0 0; }
+        .image-grid { grid-template-columns: repeat(3, 1fr); gap: var(--s5) var(--s4); list-style: none; padding: 0; margin: var(--s2) 0 0; }
         .image-grid a { display: block; color: inherit; text-decoration: none; }
         .image-grid .pic { position: relative; aspect-ratio: 1; background: var(--wash); overflow: hidden; }
         .image-grid img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -75,7 +81,8 @@
 
 <div class="nav-row">
 <h2 class="filter-nav"><span class="filter-link active" data-filter="all">all</span> |&nbsp;<span class="filter-link" data-filter="songs">songs</span> |&nbsp;<span class="filter-link" data-filter="poems">poems</span> |&nbsp;<span class="filter-link" data-filter="releases">releases</span> |&nbsp;<a href="/radio.html" class="external-link">rad.io</a></h2>
-<div class="view-switch" hidden><span class="view-link active" data-view="list">list</span> · <span class="view-link" data-view="images">images</span></div>
+<div class="view-switch"><span class="view-link" data-view="images">images</span> · <span class="view-link" data-view="list">list</span></div>
+<script>document.querySelector(`.view-link[data-view="${document.documentElement.dataset.view}"]`).classList.add('active');</script>
 </div>
 
         <ul class="item-list" id="items-list">
@@ -431,7 +438,7 @@
 </li>
 
         </ul>
-        <ul class="image-grid" id="image-grid" hidden></ul>
+        <ul class="image-grid" id="image-grid"></ul>
     </section>
 
     <footer class="footer">
@@ -497,7 +504,6 @@
         // written by scripts/build_thumbs.py), the first time someone asks for it
         const list = document.getElementById('items-list');
         const grid = document.getElementById('image-grid');
-        const viewSwitch = document.querySelector('.view-switch');
         const KIND = { songs: 'song', poems: 'poem', releases: 'release' };
         let gridBuilt = null;
 
@@ -526,14 +532,15 @@
 
         function setView(view) {
             document.querySelectorAll('.view-link').forEach(l => l.classList.toggle('active', l.dataset.view === view));
-            const show = () => { list.hidden = view === 'images'; grid.hidden = view !== 'images'; };
+            const show = () => { document.documentElement.dataset.view = view; };
             if (view === 'images') buildGrid().then(show); else show();
-            try { localStorage.setItem('rt_view', view); } catch (e) {}
+            try { localStorage.setItem('rt_view', view); } catch (e) {}   // only a choice is stored
         }
 
-        viewSwitch.hidden = false;   // without JS there is only the list, so no switch either
-        document.querySelectorAll('.view-link').forEach(l => l.addEventListener('click', () => setView(l.dataset.view)));
-        try { if (localStorage.getItem('rt_view') === 'images') setView('images'); } catch (e) {}
+        document.querySelectorAll('.view-link').forEach(l => l.addEventListener('click', () => {
+            if (!l.classList.contains('active')) setView(l.dataset.view);
+        }));
+        if (document.documentElement.dataset.view === 'images') buildGrid();
 
         // Activate filter from URL hash (e.g. index.html#songs)
         const hashFilter = location.hash.slice(1);

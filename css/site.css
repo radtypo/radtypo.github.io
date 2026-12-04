@@ -73,10 +73,16 @@ h2 { font-size: var(--t-body); font-weight: var(--w-bold); margin-bottom: var(--
     75% { content: '...'; }
 }
 
-/* ── filter nav ───────────────────────────────────────────────────────── */
+/* ── filter nav + view switch: the selected item is ink and underlined ──
+   In these control rows an underline means only "this is on": hovering an
+   unselected item turns it ink instead (links elsewhere keep their hover underline). */
 .filter-nav { font-size: var(--t-body); margin-bottom: var(--s4); }
-.filter-link { color: var(--muted); cursor: pointer; }
-.filter-link.active { color: var(--ink); }
+.filter-link, .view-link {
+    color: var(--muted); cursor: pointer;
+    text-decoration-thickness: 2px; text-underline-offset: 0.3em;
+}
+.filter-link:hover, .view-link:hover { color: var(--ink); text-decoration: none; }
+.filter-link.active, .view-link.active { color: var(--ink); text-decoration: underline; cursor: default; }
 
 /* ── list rows (homepage feed, tracklists, playlists) ────────────────── */
 .item-list { list-style: none; padding: 0; margin: 0; }
