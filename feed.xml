@@ -6,7 +6,8 @@
     <description>songs, poems and releases from derry, served by a solar-powered raspberry pi</description>
     <language>en-gb</language>
     <atom:link href="https://radtypo.com/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Thu, 03 Dec 2026 12:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 04 Dec 2026 12:00:00 +0000</lastBuildDate>
+    <item><title>unholy communion</title><link>https://radtypo.com/songs/unholy-communion.html</link><guid>https://radtypo.com/songs/unholy-communion.html</guid><pubDate>Fri, 04 Dec 2026 12:00:00 +0000</pubDate><category>song</category><description>song</description></item>
     <item><title>404: song not found (but still emitting co₂)</title><link>https://radtypo.com/404-song-not-found.html</link><guid>https://radtypo.com/404-song-not-found.html</guid><pubDate>Thu, 03 Dec 2026 12:00:00 +0000</pubDate><category>release</category><description>release · essay · html</description></item>
     <item><title>think of a colour</title><link>https://radtypo.com/songs/think-of-a-colour.html</link><guid>https://radtypo.com/songs/think-of-a-colour.html</guid><pubDate>Fri, 27 Nov 2026 12:00:00 +0000</pubDate><category>song</category><description>song</description></item>
     <item><title>liminal depths</title><link>https://radtypo.com/songs/liminal-depths.html</link><guid>https://radtypo.com/songs/liminal-depths.html</guid><pubDate>Fri, 20 Nov 2026 12:00:00 +0000</pubDate><category>song</category><description>song</description></item>
