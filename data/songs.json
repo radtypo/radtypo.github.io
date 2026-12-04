@@ -101,6 +101,10 @@
         "url": "../audio/bad-fortune.mp3"
       },
       {
+        "name": "wav download (16-bit / 44.1 kHz)",
+        "url": "../audio/bad-fortune.wav"
+      },
+      {
         "name": "recording information",
         "url": "../resources/bad-fortune-recording-information.txt"
       }
@@ -180,7 +184,7 @@
         "recording_chain": "audient asp8024 > m audio profire 2626 > pro tools"
       },
       "credits": {
-        "engineering_production": "all composers",
+        "engineering_production": "rad.typo",
         "mixed_mastered": "caolán austin"
       }
     },
@@ -188,6 +192,10 @@
       {
         "name": "mp3 download",
         "url": "../audio/birthday-cake.mp3"
+      },
+      {
+        "name": "wav download (16-bit / 44.1 kHz)",
+        "url": "../audio/birthday-cake.wav"
       },
       {
         "name": "recording information",
@@ -278,7 +286,7 @@
         "recording_chain": "audient asp8024 > avid hd i/o > pro tools"
       },
       "credits": {
-        "engineering_production": "all composers",
+        "engineering_production": "rad.typo",
         "mixed_mastered": "caolán austin"
       }
     },
@@ -286,6 +294,10 @@
       {
         "name": "mp3 download",
         "url": "../audio/frontal-lobe-fritz.mp3"
+      },
+      {
+        "name": "wav download (16-bit / 44.1 kHz)",
+        "url": "../audio/frontal-lobe-fritz.wav"
       },
       {
         "name": "recording information",
@@ -376,7 +388,7 @@
         "recording_chain": "audient asp8024 > avid hd i/o > pro tools"
       },
       "credits": {
-        "engineering_production": "all composers",
+        "engineering_production": "rad.typo",
         "mixed_mastered": "caolán austin"
       }
     },
@@ -384,6 +396,10 @@
       {
         "name": "mp3 download",
         "url": "../audio/hard-hitter.mp3"
+      },
+      {
+        "name": "wav download (16-bit / 44.1 kHz)",
+        "url": "../audio/hard-hitter.wav"
       },
       {
         "name": "recording information",
@@ -399,7 +415,7 @@
     "lyrics": "breathe and push, push and breathe\nno it ain't pretty\nhere's a warning i could heed\nit ain't pretty\n\nlesson learned\ndon't wanna be an alternate\ni wanna be an awkward fit\nget left outside in the cold\nsilent spring\nthere are no songbirds here\nfog truck killed them off\nand got away with it all\n\nthis could be my sole talent\nto wreak complete havoc\ndeniers to the left of me\nand posers to the right\nchildren listen all\nyou don't have to fall\ncos' what we thought as gospel\nturned out to be lies\n\nbreathe and push, push and breathe\nno it ain't pretty\nhere's a warning i could heed\nbut it ain't pretty\n\nlesson learned\ndon't wanna be an also ran\ndon't wanna a be a postscript man\nwho keeps his mouth in control\ndirty plays\nspraying suburban kids\nwith man made pathogens\ngetting away with it all\nwhat will be my sole challenge\nwhat causes most damage\nthe virus quelled the protests\nbut just for a time\nchildren listen all\nyou don't have to fall\nwhat we thought was gospel\nturned out to be lies\n\nbreathe and push, push and breathe\nno it ain't pretty\nhere's a warning i could heed\nbut it ain't pretty\nbreathe and push, push and breathe\nno it ain't pretty\nno excuses i can plead\nno it ain't pretty\nyeah",
     "details": {
       "track": {
-        "composition_date": "february 13, 2021",
+        "composition_date": "october 17, 2020",
         "release_date": "september 10, 2025",
         "key": "a major",
         "bpm": "84",
@@ -457,7 +473,7 @@
         "recording_chain": "audient asp8024 > m audio profire 2626 > pro tools"
       },
       "credits": {
-        "engineering_production": "all composers",
+        "engineering_production": "rad.typo",
         "mixed_mastered": "caolán austin"
       }
     },
@@ -465,6 +481,10 @@
       {
         "name": "mp3 download",
         "url": "../audio/it-aint-pretty.mp3"
+      },
+      {
+        "name": "wav download (16-bit / 44.1 kHz)",
+        "url": "../audio/it-aint-pretty.wav"
       },
       {
         "name": "video download",
@@ -543,13 +563,18 @@
         "recording_chain": "audient asp8024 > m audio profire 2626 > pro tools"
       },
       "credits": {
-        "engineering_production": "all composers"
+        "engineering_production": "rad.typo",
+        "mixed_mastered": "caolán austin"
       }
     },
     "resources": [
       {
         "name": "mp3 download",
         "url": "../audio/muriel.mp3"
+      },
+      {
+        "name": "wav download (16-bit / 44.1 kHz)",
+        "url": "../audio/muriel.wav"
       },
       {
         "name": "recording information",
@@ -625,7 +650,7 @@
         "recording_chain": "audient asp8024 > m audio profire 2626 > pro tools"
       },
       "credits": {
-        "engineering_production": "all composers",
+        "engineering_production": "rad.typo",
         "mixed_mastered": "caolán austin"
       }
     },
@@ -633,6 +658,10 @@
       {
         "name": "mp3 download",
         "url": "../audio/rad-typo.mp3"
+      },
+      {
+        "name": "wav download (16-bit / 44.1 kHz)",
+        "url": "../audio/rad-typo.wav"
       },
       {
         "name": "recording information",
@@ -703,7 +732,7 @@
         "recording_chain": "audient asp8024 > avid hd i/o > pro tools"
       },
       "credits": {
-        "engineering_production": "all composers",
+        "engineering_production": "rad.typo",
         "mixed_mastered": "caolán austin"
       }
     },
@@ -711,6 +740,10 @@
       {
         "name": "mp3 download",
         "url": "../audio/straight-and-narrow.mp3"
+      },
+      {
+        "name": "wav download (16-bit / 44.1 kHz)",
+        "url": "../audio/straight-and-narrow.wav"
       },
       {
         "name": "recording information",
@@ -789,7 +822,7 @@
         "recording_chain": "audient asp8024 > avid hd i/o > pro tools"
       },
       "credits": {
-        "engineering_production": "all composers",
+        "engineering_production": "rad.typo",
         "mixed_mastered": "caolán austin"
       }
     },
@@ -797,6 +830,10 @@
       {
         "name": "mp3 download",
         "url": "../audio/the-one-we-didnt-get-to-record-with-steve-albini.mp3"
+      },
+      {
+        "name": "wav download (16-bit / 44.1 kHz)",
+        "url": "../audio/the-one-we-didnt-get-to-record-with-steve-albini.wav"
       },
       {
         "name": "recording information",
@@ -948,7 +985,7 @@
         "recording_chain": "audient asp8024 > m audio profire 2626 > pro tools"
       },
       "credits": {
-        "engineering_production": "all composers",
+        "engineering_production": "rad.typo",
         "mixed_mastered": "caolán austin"
       }
     },
@@ -956,6 +993,10 @@
       {
         "name": "mp3 download",
         "url": "../audio/vulture-in-the-snow.mp3"
+      },
+      {
+        "name": "wav download (16-bit / 44.1 kHz)",
+        "url": "../audio/vulture-in-the-snow.wav"
       },
       {
         "name": "recording information",
@@ -1049,7 +1090,7 @@
         "recording_chain": "audient asp8024 > avid hd i/o > pro tools"
       },
       "credits": {
-        "engineering_production": "all composers",
+        "engineering_production": "rad.typo",
         "mixed_mastered": "caolán austin"
       }
     },
@@ -1057,6 +1098,10 @@
       {
         "name": "mp3 download",
         "url": "../audio/what-now.mp3"
+      },
+      {
+        "name": "wav download (16-bit / 44.1 kHz)",
+        "url": "../audio/what-now.wav"
       },
       {
         "name": "recording information",
@@ -1131,13 +1176,18 @@
         "recording_chain": "audient asp8024 > m audio profire 2626 > pro tools"
       },
       "credits": {
-        "engineering_production": "all composers"
+        "engineering_production": "rad.typo",
+        "mixed_mastered": "caolán austin"
       }
     },
     "resources": [
       {
         "name": "mp3 download",
         "url": "../audio/whats-not-to-like.mp3"
+      },
+      {
+        "name": "wav download (16-bit / 44.1 kHz)",
+        "url": "../audio/whats-not-to-like.wav"
       },
       {
         "name": "recording information",
@@ -1154,10 +1204,14 @@
     "chords": "key: e minor\n\n[intro]\nEm7  Em  G  Em  E  G  E  Em  G  Em\nG  Am  Em  C\n\n         G\nthere's a method to her madness\n D            C\na logic i cannot shake\n              G\na stillness in her sadness\n D               C\na smile that never breaks\n                G              D                  Am\nshe tied me to an oak tree and left me there to die\n     C            Bm        G                Am\nthree wolves feasted upon me and left my bones to dry\n\n[break]  Em  G  Gmaj7  G  C\n\n           G\nthe laws are drawn in silence\n     D            C\nthese towers bought in blood\n              G\nshe counts the coins of conquest\n     D        C Cmaj7\nwhile bodies sink in mud\nC            G              D                  Am\nshe tied me to an oak tree and left me there to die\nC            Bm             D              Am\nthe wolves feasted upon me and kept my will denied\n\n[break]  Em  Em7  Em  G  Gmaj7  Am  Em  Em7  Em  G\n         Gmaj7  G  Cmaj7  C  Cmaj7  C\n\n               G\nthey stripped the soil to nothing\n D            C\nturned solace into war\n            G\nshe hums an old police song\n D           C\nand always asks for more\n                G              D                  Am\nshe tied me to an oak tree and left me there to die\n     C            Bm         D                Am\nthe wolves feasted upon me and kept my name alive\n     C            Bm         D            C\nthe wolves feasted upon me and kept my name alive",
     "details": {
       "track": {
+        "release_date": "november 13, 2026",
         "isrc": "gxdwy2600002"
+      },
+      "credits": {
+        "engineering_production": "rad.typo",
+        "mixed_mastered": "caolán austin"
       }
     },
-    "hideDetails": true,
     "resources": [
       {
         "name": "mp3 download",
@@ -1184,10 +1238,15 @@
     ],
     "details": {
       "track": {
+        "composition_date": "october 6, 2023",
+        "release_date": "november 20, 2026",
         "isrc": "gxdwy2600003"
+      },
+      "credits": {
+        "engineering_production": "rad.typo",
+        "mixed_mastered": "caolán austin"
       }
     },
-    "hideDetails": true,
     "resources": [
       {
         "name": "mp3 download",
@@ -1207,10 +1266,16 @@
     "lyrics": "think of a new colour\nbetter black\nor beetlebutter red\nthink of a new feeling\nthat you never thought you'd ever have\ni am interested only if you say you're interested too\n\nlet's get out of here\ngo somewhere we can hide\npush past these alco-popping kids\n\nwhen there are no secrets left\nsome songs just write themselves\ncan you feel my melancholy?\n\nthink of a new colour\nsilver from a spider's single thread\nthink of a new life\nextending from beginning to its bitter end\nthink of two new children falling from the fire of our fearless hands\n\nyou have work tomorrow\nand i have lots to do\nlike spending all my saturday\njust thinking of you\n\nwhen there are no secrets left\nsome songs just write themselves\ncan you feel my melancholy?\ndon't be scared\n\nwhen there are no secrets left\nsome songs just write themselves\ncan you feel my melancholy?\n\nthere is glass on the ground\ncrunching under our boots\nin a space where we found\nwhere no one can look\nbetween the old people's home\nand new pilot's row\ni am heels over head for you\n\nthere is glass on the ground\ncrunching under our boots\nin the space where we found\nwhere no one can look\nbetween the old people's home\nand new pilot's row\ni am heels over head for you\n\nlet's get out of here\ngo somewhere we can hide\npush past these alco-popping kids\n\nwhen there are no secrets left\nsome songs just write themselves\ncan you feel my melancholy?\ndon't be scared\n\nwhen there are no secrets left\nsome songs just write themselves\ncan you feel my melancholy?\ncan you feel this melancholy?\n\nlet's get out of here",
     "details": {
       "track": {
+        "composition_date": "september 27, 2023",
+        "release_date": "november 27, 2026",
         "isrc": "gxdwy2600004"
+      },
+      "credits": {
+        "engineering_production": "rad.typo",
+        "mixed_mastered": "caolán austin",
+        "additional_guitars": "brendan austin"
       }
     },
-    "hideDetails": true,
     "resources": [
       {
         "name": "mp3 download",
@@ -1230,10 +1295,15 @@
     "lyrics": "just throw me a lifeline\nyou've knocked me off my feet\ni need you to know this\nyou've made me incomplete\n\nlike miraculous medals\nthat are thrown in the garden\ni'm a boxer who's beaten\nthere's no way of knowing\nwhich way i've landed\n\nthings i wish i'd said\nnot so fast\nhead down in the river\nthings i wish i'd said\nnot so fast\ndivine retribution\nthings i wish i'd said\nnot so fast unholy communion\nkeep him away from me\ni'm not most men\n\nin mass pigeon-chested\nin line for enriched bread\nslapped my ass after gaelic\ndidn't feel so molested on my own\ngo dtaga do ríocht\ni bet that line chokes you\ni'm a boxer who's beaten\nthere's no way of knowing\njust how i'm spinning\n\nthings i wish i'd said\nnot so fast\nhead down in the river\nthings i wish i'd said\nnot so fast\ndivine retribution\nthings i wish i'd said\nnot so fast unholy communion\nkeep him away from me\ni'm not most men\n\nthings i wish i'd said\nnot so fast\nhead down in the river\nthings i wish i'd said\nnot so fast\ndivine retribution\n(i know him too well)\nthings i wish i'd said\n(i know him too well)\nnot so fast unholy communion\n(i know him too well)\nkeep him away from me\n(i know him too well)\ni'm not most men",
     "details": {
       "track": {
+        "composition_date": "march 3, 2021",
+        "release_date": "december 4, 2026",
         "isrc": "gxdwy2600005"
+      },
+      "credits": {
+        "engineering_production": "rad.typo",
+        "mixed_mastered": "caolán austin"
       }
     },
-    "hideDetails": true,
     "resources": [
       {
         "name": "mp3 download",

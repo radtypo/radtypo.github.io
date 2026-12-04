@@ -26,7 +26,7 @@ URL routing for templates is handled via `.htaccess` Apache rewrite rules (`/rel
 
 ## Adding Content
 
-**New song:** Add an entry to `data/songs.json`, place the audio file in `audio/`, and place artwork in `images/`. Add a `data-type="songs"` item to `index.html` by hand (the homepage list is static and not re-sorted, so source order is display order). `radio.html` picks the song up automatically once its `date` is a full `YYYY-MM-DD` on or before today. Add an `"mp3 download"` entry to `resources` (`../audio/<slug>.mp3`). Set `"hideDetails": true` to hide the details box until it's populated.
+**New song:** Add an entry to `data/songs.json`, place the audio file in `audio/` (media is not in git: run `scripts/sync_media.sh` to copy it to the Pi, then commit the updated `media-manifest.json`), and place artwork in `images/`. Add a `data-type="songs"` item to `index.html` by hand (the homepage list is static and not re-sorted, so source order is display order). `radio.html` picks the song up automatically once its `date` is a full `YYYY-MM-DD` on or before today. Add an `"mp3 download"` entry to `resources` (`../audio/<slug>.mp3`). Set `"hideDetails": true` to hide the details box until it's populated. Every released song carries the same credits: `"credits": {"engineering_production": "rad.typo", "mixed_mastered": "caolán austin"}`, plus `track.release_date` (e.g. `"december 4, 2026"`) and `track.isrc`. ISRCs run in publication order within each year (`gxdwy25000NN`, `gxdwy26000NN`; the unreleased liminal depths tracks already hold theirs) and never change once assigned. Extra credits go in the same object and render from their key (e.g. `"additional_guitars": "brendan austin"` shows as "additional guitars"). Every released song offers its master as `audio/<slug>.wav` ("wav download (16-bit / 44.1 kHz)") straight after the mp3.
 
 **New poem:** Same pattern using `data/poems.json`.
 
@@ -48,7 +48,7 @@ To release a song, set its real `YYYY-MM-DD` date, add its homepage/sitemap entr
 
 Note: `data/songs.json` itself is public, so unreleased lyrics/chords there are readable by anyone who fetches the file — only the audio is actually protected (by not being on the server, or by `.htaccess`).
 
-**Test demos:** mark a song `"demo": true` in `songs.json` (currently `the-most-generic-experience-ever`, `old-enough-to-handle-it`, `late-stage-capitalismz`). The entry stays, but it is never listed or linked; `song-template.html` shows it as "not found" (same as a nonexistent slug) and `radio.html` skips it. Its audio must also be blocked with `Require all denied` in `.htaccess` (as is all of `/audio/jets-to-oblivia/` until that album is out) — the flag hides pages, `.htaccess` protects the file. The files stay in git.
+**Test demos:** mark a song `"demo": true` in `songs.json` (currently `the-most-generic-experience-ever`, `old-enough-to-handle-it`, `late-stage-capitalismz`). The entry stays, but it is never listed or linked; `song-template.html` shows it as "not found" (same as a nonexistent slug) and `radio.html` skips it. Its audio must also be blocked with `Require all denied` in `.htaccess` (as is all of `/audio/jets-to-oblivia/` until that album is out) — the flag hides pages, `.htaccess` protects the file. The files stay out of git like all media.
 
 ## "Don't Count Me" Cookie
 
@@ -137,6 +137,7 @@ It reads `other_vhosts_access.log` and `.1` (and `.2.gz` only while yesterday is
 | `radio.html` | Minimal shuffle player |
 | `radio-archive.html` | Full-featured player (legacy) |
 | `releases/` | Release media assets only (zips, videos, stills); pages come from `release-template.html` |
+| `media-manifest.json` | Every media file the Pi serves but git doesn't hold (`audio/`, `videos/`, `releases/*.zip|*.mp4`, `downloads/*.pdf`): size + sha256. Written by `scripts/sync_media.sh`, which rsyncs media to the Pi (never deletes; `--dry-run`, `--verify`). Masters also live in Google Drive. |
 | `releases.html` | Changelog page rendered from generated `data/commits.json` (not a release list) |
 | `.htaccess` | Apache routing/rewrites + 301 redirects |
 | `api/stats.json` | Raspberry Pi server stats (CPU temp, uptime, etc.) |

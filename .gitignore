@@ -37,3 +37,11 @@ data/telemetry-history.json
 data/power.json
 # my own IPs (kept off GitHub; create on the Pi)
 scripts/telemetry_exclude.txt
+
+# Media lives outside git: copied to the Pi by scripts/sync_media.sh,
+# recorded (name, size, checksum) in media-manifest.json, which IS committed.
+audio/
+videos/
+releases/*.zip
+releases/*.mp4
+downloads/*.pdf

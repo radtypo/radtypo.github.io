@@ -320,6 +320,10 @@
             let html = '<dl class="metadata-grid">';
             if (credits.engineering_production) html += `<dt>engineering & production</dt><dd>${credits.engineering_production}</dd>`;
             if (credits.mixed_mastered) html += `<dt>mixed & mastered by</dt><dd>${credits.mixed_mastered}</dd>`;
+            // any further credit (e.g. additional_guitars) renders from its key: "additional guitars"
+            Object.entries(credits).forEach(([k, v]) => {
+                if (!['engineering_production', 'mixed_mastered'].includes(k)) html += `<dt>${k.replace(/_/g, ' ')}</dt><dd>${v}</dd>`;
+            });
             return html + '</dl>';
         }
 

@@ -1,0 +1,225 @@
+{
+ "note": "media served from the Pi but kept out of git; see scripts/sync_media.sh",
+ "files": {
+  "audio/bad-fortune.mp3": {
+   "bytes": 8900528,
+   "sha256": "f77368d130a4d12401e7b1dc4c772dc3352824f86c61d59df9e393530beeb9ae",
+   "mtime": 1772261952
+  },
+  "audio/bad-fortune.wav": {
+   "bytes": 39550514,
+   "sha256": "94fd9eb9f308e5ef3f3df796c5df6f9aa42cdf02ec805a9e531323d7d75ec526",
+   "mtime": 1796370946
+  },
+  "audio/birthday-cake.mp3": {
+   "bytes": 8087472,
+   "sha256": "7cc2601ef1a0fcf24694efdfcd72b0d2ad2e81c16660d37ed2209a52253628c1",
+   "mtime": 1772261952
+  },
+  "audio/birthday-cake.wav": {
+   "bytes": 41436730,
+   "sha256": "fe22aa7d937a5f95400a665f6257a4f745466bc7d34ba188ba786ef120bb9f98",
+   "mtime": 1796370947
+  },
+  "audio/frontal-lobe-fritz.mp3": {
+   "bytes": 8672618,
+   "sha256": "83cd3879f13f1c0ffd6e3a3e1e1a765b05923ea5bd61823a12a59b1840b9d9fc",
+   "mtime": 1772261952
+  },
+  "audio/frontal-lobe-fritz.wav": {
+   "bytes": 43793994,
+   "sha256": "e845c8b7ecd2c67b7f56c7d62e9255d598d009f6abcc49bfeaffca2f04392767",
+   "mtime": 1796370948
+  },
+  "audio/hard-hitter.mp3": {
+   "bytes": 10566823,
+   "sha256": "a8939d3067bab606da039a4ff330c13d07efca27cd4d6c0287986e584a18aa4a",
+   "mtime": 1772261952
+  },
+  "audio/hard-hitter.wav": {
+   "bytes": 52192978,
+   "sha256": "76272590d71bf1a1df34092bf0484eb4f0d2d8ba60c85de3cc285b6d0baaf301",
+   "mtime": 1796370947
+  },
+  "audio/it-aint-pretty.mp3": {
+   "bytes": 10411289,
+   "sha256": "398bff9989048739847fd2ffed4afc1c066657eeac711ccc8f1ef8f0fed84b60",
+   "mtime": 1772261952
+  },
+  "audio/it-aint-pretty.wav": {
+   "bytes": 52874370,
+   "sha256": "d5921cff49bc844616341441510d1e79ef486b0a9876de62fce43dac28b08859",
+   "mtime": 1796370947
+  },
+  "audio/jets-to-oblivia/late-stage-capitalismz.mp3": {
+   "bytes": 8106827,
+   "sha256": "abd69afb0cf954be03103c133727d2827e97aba2e4275281b22d1394b0aa7fe9",
+   "mtime": 1774121727
+  },
+  "audio/liminal-depths.mp3": {
+   "bytes": 10113656,
+   "sha256": "b902299550353cc82dea44958939ec005ba7ab107ec6b3315c7228688189310b",
+   "mtime": 1795127009
+  },
+  "audio/liminal-depths.wav": {
+   "bytes": 44946358,
+   "sha256": "45083914f3094dc5bbf7a5fb0415f0fc5bff491a5588ce9e67993e08ebf710e9",
+   "mtime": 1795127009
+  },
+  "audio/method-to-her-madness.mp3": {
+   "bytes": 7603818,
+   "sha256": "40f579293bc02461eb83c586b8a957d062aeb0191195ec72d68ea3e0e8d9610b",
+   "mtime": 1795127399
+  },
+  "audio/method-to-her-madness.wav": {
+   "bytes": 33789426,
+   "sha256": "86ab1df9612f1d77ff2bf31d441e0032c16555ff798b605df797fd9a0a442ed1",
+   "mtime": 1795127399
+  },
+  "audio/muriel.mp3": {
+   "bytes": 8417674,
+   "sha256": "67f0b8a56f903b13da8c2aeed9a7010c3270101cc08954b622106ba31074967e",
+   "mtime": 1772261952
+  },
+  "audio/muriel.wav": {
+   "bytes": 42905616,
+   "sha256": "355c38d88185a4db73a43eaaa2a23520ec7871f55123d5d0a7c5432e1854cc75",
+   "mtime": 1796370947
+  },
+  "audio/old-enough-to-handle-it.mp3": {
+   "bytes": 5905377,
+   "sha256": "4fcf1c49340cab02d0d89e9eac67cba3674473bcd95232ad0f8508ddb04690ff",
+   "mtime": 1772261952
+  },
+  "audio/rad-typo.mp3": {
+   "bytes": 8738985,
+   "sha256": "a8f77047b9489e6da09a7d68d72737650fa3dc3f7a7c3f76a797f370eb3ae1fe",
+   "mtime": 1772261952
+  },
+  "audio/rad-typo.wav": {
+   "bytes": 46195338,
+   "sha256": "ac0db42f009077f1131981297155ca2d085cda38c978f4a53eeb7630d30feddb",
+   "mtime": 1796370947
+  },
+  "audio/straight-and-narrow.mp3": {
+   "bytes": 9011226,
+   "sha256": "803e269307f0b603d4bcf98d9339e631d393f5abe0db1ac33ccfc473c25cce43",
+   "mtime": 1772261952
+  },
+  "audio/straight-and-narrow.wav": {
+   "bytes": 42377522,
+   "sha256": "c0385b3d99740be66663c6a9a20e3177340083d47d44d151640431306da4c266",
+   "mtime": 1796370948
+  },
+  "audio/the-most-generic-experience-ever.mp3": {
+   "bytes": 6976314,
+   "sha256": "a7550f2a9550341ca1e211b21df7e1b087d598ce48636c7621e21ce9be05f0e0",
+   "mtime": 1772261952
+  },
+  "audio/the-one-we-didnt-get-to-record-with-steve-albini.mp3": {
+   "bytes": 9883030,
+   "sha256": "8e6a629486dfa283cb051f1ccd0109cda877728eb0cf28a72c962db2769d2635",
+   "mtime": 1772261952
+  },
+  "audio/the-one-we-didnt-get-to-record-with-steve-albini.wav": {
+   "bytes": 43918450,
+   "sha256": "e5d3bd44c53269ab6df80f99bcc63e355df3139d123912c7fe2c09dbae0cb570",
+   "mtime": 1796370948
+  },
+  "audio/think-of-a-colour.mp3": {
+   "bytes": 10079383,
+   "sha256": "f2ba78be0d8867f7210821ea1aa3d40ca65e65c2f195e0654d95154a4a87ca3f",
+   "mtime": 1795779124
+  },
+  "audio/think-of-a-colour.wav": {
+   "bytes": 44790782,
+   "sha256": "a6b9c572c51a327e774b48f0bbdf8a4dfa80b1674b5e10d26e94a92a0927d612",
+   "mtime": 1795779121
+  },
+  "audio/unholy-communion.mp3": {
+   "bytes": 11404139,
+   "sha256": "8b3de4897f616e2bb813011d13244633afa893e04b8dfbfed56bdce9b34aeafe",
+   "mtime": 1796368527
+  },
+  "audio/unholy-communion.wav": {
+   "bytes": 50680402,
+   "sha256": "c0bc0194e5a3a3f2d84b039ede4ff3352664de5637ff632d9ecdec002ac402b2",
+   "mtime": 1796368524
+  },
+  "audio/vulture-in-the-snow.mp3": {
+   "bytes": 10787005,
+   "sha256": "adb9ffb428d8627966f63d7881660fe588604a193b534f1ac2923f917d4b9916",
+   "mtime": 1772261952
+  },
+  "audio/vulture-in-the-snow.wav": {
+   "bytes": 54363442,
+   "sha256": "eaa2ff7a3756f57337774aea0ee30ded041e6446431b02e56c6a6afe54741543",
+   "mtime": 1796370948
+  },
+  "audio/what-now.mp3": {
+   "bytes": 8671538,
+   "sha256": "7785287772a7d9eaed6664bd28496c123c472e8020e2176fb88c5cba2742c26b",
+   "mtime": 1772261952
+  },
+  "audio/what-now.wav": {
+   "bytes": 46665178,
+   "sha256": "386bbb1af7be6537752baac8cfc3a7033309d111cf9de22e250bebd3dbc41aad",
+   "mtime": 1796370948
+  },
+  "audio/whats-not-to-like.mp3": {
+   "bytes": 6458608,
+   "sha256": "a636c4b2c4d9ff9f02bd3d5f8942b2dfa87a2c9a0024fd9212b1f3c810c0844a",
+   "mtime": 1772261952
+  },
+  "audio/whats-not-to-like.wav": {
+   "bytes": 28472064,
+   "sha256": "1605634b859ad89d2c8ce8aa8b4c34bf54f5b10cf81269928f5190a6fe8f6765",
+   "mtime": 1796370947
+  },
+  "downloads/cheap-milk-what-price.pdf": {
+   "bytes": 16193131,
+   "sha256": "2591d889ed1c39ed8bc7c67ee8485c6560790e605235518638a79620322da195",
+   "mtime": 1774707565
+  },
+  "downloads/well-be-lucky-if-i-dont-bust-out-crying.pdf": {
+   "bytes": 16196672,
+   "sha256": "f16182a2059d719c4c7d6eec8dbe32d56c4391cc1b2b7d9ea09246fa6e76d082",
+   "mtime": 1773866554
+  },
+  "releases/hard-hitter-album.zip": {
+   "bytes": 71237046,
+   "sha256": "c0ed3f58010b4a0eb5ef514ec47bb66778a0e4a8b67ff9d0178ec85734876b90",
+   "mtime": 1772261952
+  },
+  "releases/hard-hitter-balanced.mp4": {
+   "bytes": 5011213,
+   "sha256": "402af39d37386fc40e00fda609c8c4aecadf95c706894f2c22249b6a8226eaef",
+   "mtime": 1772261952
+  },
+  "releases/hard-hitter-small.mp4": {
+   "bytes": 2291835,
+   "sha256": "ec57825de060fe523eb4978d719aa4a72306da7c7b792e7dd7b73ee8b36d2f5d",
+   "mtime": 1772261952
+  },
+  "releases/liminal-depths-playback-close-balanced.mp4": {
+   "bytes": 5120377,
+   "sha256": "4ec80016b0adfa775d347451768b41720880547fb0c16a0a53b2aa3a348ec617",
+   "mtime": 1794599957
+  },
+  "releases/liminal-depths-playback-close-small.mp4": {
+   "bytes": 1018363,
+   "sha256": "c3bee7c9c25778bcdce984e570f1b51ec26af0d9008b53861bcb3a28b84138c7",
+   "mtime": 1794599957
+  },
+  "releases/liminal-depths-playback-wide-balanced.mp4": {
+   "bytes": 4709607,
+   "sha256": "7130277db4043d7929f1727a5d2645efffca242e64542c3c52bc0bd5d18b95ea",
+   "mtime": 1794599957
+  },
+  "releases/liminal-depths-playback-wide-small.mp4": {
+   "bytes": 960523,
+   "sha256": "d6e511aa561b697f51f5a2e58f27a982069604b8ef6931b42bee4b49a3c66cab",
+   "mtime": 1794599957
+  }
+ }
+}
