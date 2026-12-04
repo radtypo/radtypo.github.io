@@ -60,12 +60,14 @@ Visiting any page with `?me=1` sets cookie `rt_me=1` (1 year, `Path=/`, `SameSit
 
 All content pages share the same head/header/footer/status-bar pattern:
 
+**Title + link preview:** `<title>` and `og:title` are `x — rad.typo` (em dash; the homepage is just `rad.typo`). Every public page carries `description`, `og:title`, `og:description`, `og:image`, `og:url`, `og:type`, `og:site_name`, `twitter:card` and `canonical`; pages kept out of search add `<meta name="robots" content="noindex">`.
+
 **`<head>` (font + favicon)** — every page, before its own `<style>`/stylesheets:
 ```html
 <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/fonts.css">
 <link rel="stylesheet" href="/css/tokens.css?v=2">      <!-- design tokens: colour, type scale, spacing -->
-<link rel="stylesheet" href="/css/site.css?v=4">  <!-- shared components: header, status bar, rows, sections, buttons, footer -->
+<link rel="stylesheet" href="/css/site.css?v=5">  <!-- shared components: header, status bar, rows, sections, buttons, footer -->
 <link rel="alternate" type="application/rss+xml" title="rad.typo" href="/feed.xml">
 <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
@@ -122,7 +124,7 @@ It reads `other_vhosts_access.log` and `.1` (and `.2.gz` only while yesterday is
 
 ## Radio Player
 
-`radio.html` is a minimal shuffle-only music player (Fisher-Yates queue, play/pause + skip, no persistence). `radio-archive.html` is the original full-featured player (progress bar, playlist, artwork, shuffle/loop toggles), accessible from the radio page.
+`radio.html` is a minimal shuffle-only music player (Fisher-Yates queue, play/pause + skip, no persistence).
 
 ## Key Files
 
@@ -137,7 +139,6 @@ It reads `other_vhosts_access.log` and `.1` (and `.2.gz` only while yesterday is
 | `index.html` | Homepage (chronological feed with filters) |
 | `sitemap.html` | Full site map (tree + chrono views) — update manually when adding content |
 | `radio.html` | Minimal shuffle player |
-| `radio-archive.html` | Full-featured player (legacy) |
 | `songs/`, `poems/`, `releases/*.html` | Generated pages (`scripts/build_pages.py`); `releases/` also holds release media (zips, videos, stills) |
 | `404.html` | The not-found page Apache serves for missing (and blocked) URLs; links must be site-absolute |
 | `scripts/clean_images.py` | Keeps camera metadata (GPS above all) out of images. `--strip FILE…` removes EXIF/XMP losslessly (jpegtran; rotates pixels if the photo relied on an orientation tag). The pre-commit hook (`scripts/pre-commit`, install once per clone with `ln -sf ../../scripts/pre-commit .git/hooks/pre-commit`) refuses commits adding images with metadata, or whose generated pages are out of date. A photo already published with GPS needs a new filename after cleaning (images are cached 30 days). |

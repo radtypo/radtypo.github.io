@@ -159,6 +159,7 @@
   },
   "phonetic-rhythms": {
     "type": "page",
+    "visible": true,
     "title": "phonetic rhythms",
     "binary": "□□□□□■□■",
     "format": {

@@ -69,6 +69,11 @@ print(f"sitemap.xml: {len(urls)} urls")
 # ── feed.xml ─────────────────────────────────────────────────────────────
 KIND = {"songs": "song", "poems": "poem", "releases": "release", "essays": "essay"}
 index = (ROOT / "index.html").read_text(encoding="utf-8")
+import sys
+sys.path.insert(0, str(ROOT / "scripts"))
+import build_pages   # first_line(): the same opening line the song/poem pages quote
+
+FEED_DATA = {k: json.loads((ROOT / f"data/{k}.json").read_text(encoding="utf-8")) for k in ("songs", "poems")}
 today = date.today().isoformat()
 items = []
 rows = []   # the same entries as html, for rss.html's "latest" list
@@ -85,11 +90,22 @@ for li in re.finditer(r'<li class="([^"]*)" data-type="(\w+)" data-date="([^"]*)
     if details:
         text = re.sub(r'\s*•?\s*<span data-stock[^>]*>.*?</span>', "", details.group(1))  # stock goes stale in readers
         summary += " · " + re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", text)).strip()
+    # feed readers show the description as the entry's snippet: songs and poems open with their
+    # first line (as their pages' link previews do); rss.html's list keeps the short summary
+    feed_desc = summary
+    slug = href.rstrip("/").split("/")[-1].removesuffix(".html")
+    entry = FEED_DATA.get(kind, {}).get(slug)
+    if entry and kind in ("songs", "poems"):
+        line = build_pages.first_line(entry.get("lyrics") or entry.get("text"))
+        if kind == "songs" and slug == "rad-typo":
+            line = "no means no"
+        if line:
+            feed_desc = f"{summary} · {line}"
     when = format_datetime(datetime.fromisoformat(d).replace(hour=12, tzinfo=timezone.utc))
     link = escape(BASE + href)
     items.append(f"    <item><title>{escape(title)}</title><link>{link}</link><guid>{link}</guid>"
                  f"<pubDate>{when}</pubDate><category>{KIND.get(kind, kind)}</category>"
-                 f"<description>{escape(summary)}</description></item>")
+                 f"<description>{escape(feed_desc)}</description></item>")
     rows.append(f'            <li class="item"><div class="item-info"><span class="item-date">{d}</span>'
                 f'<span class="item-title"><a href="{escape(href)}">{escape(title)}</a></span></div>'
                 f'<div class="album-details">{escape(summary)}</div></li>')

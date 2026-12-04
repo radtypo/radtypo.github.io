@@ -36,6 +36,10 @@ AddType image/x-icon .ico
     <FilesMatch "\.(html)$">
         Header set Cache-Control "no-cache"
     </FilesMatch>
+    # browsers trust the declared file type (no guessing a script out of a text file), and other
+    # sites see only "radtypo.com" as the referrer, never the full page address
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
 </IfModule>
 
 RewriteEngine On
@@ -64,7 +68,7 @@ ErrorDocument 403 /404.html
 Options -Indexes
 RedirectMatch 404 ^/(?!\.well-known/)\.
 RedirectMatch 404 ^/(content-editor|album-generator)(/|$)
-<FilesMatch "^(CLAUDE\.md|lyrics-and-poems\.txt|.*\.sh|.*\.example)$">
+<FilesMatch "^(CLAUDE\.md|lyrics-and-poems\.txt|media-manifest\.json|.*\.sh|.*\.example)$">
     Require all denied
 </FilesMatch>
 

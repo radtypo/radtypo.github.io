@@ -17,7 +17,7 @@
     <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/fonts.css">
     <link rel="stylesheet" href="/css/tokens.css?v=2">
-    <link rel="stylesheet" href="/css/site.css?v=4">
+    <link rel="stylesheet" href="/css/site.css?v=5">
     <link rel="alternate" type="application/rss+xml" title="rad.typo" href="/feed.xml">
     <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
     <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
@@ -80,9 +80,14 @@
     <section>
 
 <div class="nav-row">
-<h2 class="filter-nav"><span class="filter-link active" data-filter="all">all</span> |&nbsp;<span class="filter-link" data-filter="songs">songs</span> |&nbsp;<span class="filter-link" data-filter="poems">poems</span> |&nbsp;<span class="filter-link" data-filter="releases">releases</span> |&nbsp;<a href="/radio.html" class="external-link">rad.io</a></h2>
-<div class="view-switch"><span class="view-link" data-view="images">images</span> · <span class="view-link" data-view="list">list</span></div>
-<script>document.querySelector(`.view-link[data-view="${document.documentElement.dataset.view}"]`).classList.add('active');</script>
+<h2 class="filter-nav"><button type="button" class="filter-link active" data-filter="all" aria-pressed="true">all</button> |&nbsp;<button type="button" class="filter-link" data-filter="songs" aria-pressed="false">songs</button> |&nbsp;<button type="button" class="filter-link" data-filter="poems" aria-pressed="false">poems</button> |&nbsp;<button type="button" class="filter-link" data-filter="releases" aria-pressed="false">releases</button> |&nbsp;<a href="/radio.html" class="external-link">rad.io</a></h2>
+<div class="view-switch" role="group" aria-label="view"><button type="button" class="view-link" data-view="images" aria-pressed="false">images</button> · <button type="button" class="view-link" data-view="list" aria-pressed="false">list</button></div>
+<script>
+    document.querySelectorAll('.view-link').forEach(b => {
+        const on = b.dataset.view === document.documentElement.dataset.view;
+        b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
+    });
+</script>
 </div>
 
         <ul class="item-list" id="items-list">
@@ -481,9 +486,10 @@
         const filterLinks = document.querySelectorAll('.filter-link');
 
         function applyFilter(filter) {
-            filterLinks.forEach(l => l.classList.remove('active'));
-            const activeLink = document.querySelector(`.filter-link[data-filter="${filter}"]`);
-            if (activeLink) activeLink.classList.add('active');
+            filterLinks.forEach(l => {
+                const on = l.dataset.filter === filter;
+                l.classList.toggle('active', on); l.setAttribute('aria-pressed', on);
+            });
             document.querySelectorAll('#items-list li, #image-grid li').forEach(item => {
                 const itemType = item.getAttribute('data-type');
                 // pending entries stay hidden until their date (see above)
@@ -531,7 +537,9 @@
         }
 
         function setView(view) {
-            document.querySelectorAll('.view-link').forEach(l => l.classList.toggle('active', l.dataset.view === view));
+            document.querySelectorAll('.view-link').forEach(l => {
+                l.classList.toggle('active', l.dataset.view === view); l.setAttribute('aria-pressed', l.dataset.view === view);
+            });
             const show = () => { document.documentElement.dataset.view = view; };
             if (view === 'images') buildGrid().then(show); else show();
             try { localStorage.setItem('rt_view', view); } catch (e) {}   // only a choice is stored
