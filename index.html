@@ -42,13 +42,11 @@
         .view-link:hover { text-decoration: underline; }
         @media (max-width: 600px) { .view-switch { font-size: var(--t-ui); margin-top: var(--s1); } }
 
-        /* image view: dithered thumbnails with captions; colour loads on desktop hover only */
+        /* image view: colour thumbnails with captions */
         .image-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s5) var(--s4); list-style: none; padding: 0; margin: var(--s2) 0 0; }
         .image-grid a { display: block; color: inherit; text-decoration: none; }
         .image-grid .pic { position: relative; aspect-ratio: 1; background: var(--wash); overflow: hidden; }
-        .image-grid img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
-        .image-grid img.c { image-rendering: auto; opacity: 0; transition: opacity 0.25s; }
-        .image-grid a:hover img.c[src] { opacity: 1; }
+        .image-grid img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
         .image-grid .text-tile { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: var(--s3); border: var(--line-box); background: var(--paper); font-size: var(--t-meta); line-height: var(--leading-tight); }
         .image-grid .cap { margin-top: var(--s2); font-size: var(--t-ui); line-height: var(--leading-tight); }
         .image-grid .cap .nw { white-space: nowrap; }   /* "8 songs" never splits across lines */
@@ -60,7 +58,6 @@
             .image-grid .cap .sep { display: none; }
             .image-grid .cap .k { display: block; }
         }
-        @media (prefers-reduced-motion: reduce) { .image-grid img.c { transition: none; } }
 
     </style>
 </head>
@@ -518,18 +515,11 @@
                     const format = details?.textContent.replace(/\s*[•·]\s*/g, ' · ').replace(/[\s·]+$/, '').trim();
                     const kind = format || KIND[li.dataset.type] || li.dataset.type;
                     const pic = t
-                        ? `<img src="${t.d}" alt="" loading="lazy" width="256" height="256"><img class="c" data-src="${t.c}" alt="">`
+                        ? `<img src="${t}" alt="" loading="lazy" width="384" height="384">`
                         : `<span class="text-tile"><span>${binary}</span><span>${title}</span></span>`;
                     return `<li data-type="${li.dataset.type}"><a href="${href}"><div class="pic">${pic}</div>` +
                         `<div class="cap"><span class="d">${li.dataset.date}<span class="sep"> · </span><span class="k">${kind.split(' · ').map(part => `<span class="nw">${esc(part)}</span>`).join(' · ')}</span></span><span class="t">${title}</span></div></a></li>`;
                 }).join('');
-                // colour only where there is a mouse to hover with, and only when it does
-                if (matchMedia('(hover: hover)').matches) {
-                    grid.querySelectorAll('a').forEach(a => a.addEventListener('mouseenter', () => {
-                        const c = a.querySelector('img.c');
-                        if (c && !c.src) c.src = c.dataset.src;
-                    }));
-                }
                 applyFilter(document.querySelector('.filter-link.active')?.dataset.filter || 'all');
             });
         }

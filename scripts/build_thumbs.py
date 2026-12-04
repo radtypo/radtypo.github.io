@@ -2,9 +2,8 @@
 """Thumbnails for the homepage's image view ("list · images").
 
 For every linked homepage entry with artwork, writes
-  images/thumbs/<kind>-<slug>.png   1-bit dithered, 256px square: what the grid shows (~8 KB)
-  images/thumbs/<kind>-<slug>.jpg   colour, 384px square: loaded only on desktop hover
-and data/thumbs.json, mapping each entry's link to its two files. Entries without
+  images/thumbs/<kind>-<slug>.jpg   colour, 384px square (~20 KB), what the grid shows
+and data/thumbs.json, mapping each entry's link to its thumbnail. Entries without
 artwork (the essay) get no thumbnail and show as a text tile instead.
 
 Run after adding content (needs Pillow):  python3 scripts/build_thumbs.py
@@ -20,7 +19,7 @@ from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "images" / "thumbs"
-DITHER_PX, COLOUR_PX = 256, 384
+COLOUR_PX = 384
 
 
 def artwork(kind, entry):
@@ -86,19 +85,16 @@ def main():
             missing.append(href)
             continue
         name = f"{kind}-{slug}"
-        d, c = OUT / f"{name}.png", OUT / f"{name}.jpg"
-        if not d.exists() or not c.exists() or src.stat().st_mtime > d.stat().st_mtime:
+        c = OUT / f"{name}.jpg"
+        if not c.exists() or src.stat().st_mtime > c.stat().st_mtime:
             sq = square(src, painting="releaseArtwork" in entry)   # paintings on paper
-            # dither at the size it is shown, so the 1-bit pattern stays crisp
-            sq.convert("L").resize((DITHER_PX, DITHER_PX), Image.LANCZOS).convert("1").save(d, optimize=True)
             sq.resize((COLOUR_PX, COLOUR_PX), Image.LANCZOS).save(c, quality=72, optimize=True, progressive=True)
             built += 1
         # ?v= changes whenever a thumbnail is rebuilt: images are cached for 30 days
-        v = int(d.stat().st_mtime)
-        thumbs[href] = {"d": f"/images/thumbs/{d.name}?v={v}", "c": f"/images/thumbs/{c.name}?v={v}"}
+        thumbs[href] = f"/images/thumbs/{c.name}?v={int(c.stat().st_mtime)}"
     (ROOT / "data/thumbs.json").write_text(json.dumps(thumbs, indent=1) + "\n", encoding="utf-8")
-    kb = sum(f.stat().st_size for f in OUT.glob("*.png")) // 1024
-    print(f"thumbs: {len(thumbs)} entries ({built} rebuilt), dithered set {kb} KB; text tiles: {missing or 'none'}")
+    kb = sum(f.stat().st_size for f in OUT.glob("*.jpg")) // 1024
+    print(f"thumbs: {len(thumbs)} entries ({built} rebuilt), {kb} KB in all; text tiles: {missing or 'none'}")
 
 
 if __name__ == "__main__":
