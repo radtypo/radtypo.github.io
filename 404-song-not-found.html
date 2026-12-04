@@ -17,8 +17,8 @@
     <title>404: song not found (but still emitting co₂) — rad.typo</title>
     <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/fonts.css">
-    <link rel="stylesheet" href="/css/tokens.css?v=2">
-    <link rel="stylesheet" href="/css/site.css?v=5">
+    <link rel="stylesheet" href="/css/tokens.css?v=3">
+    <link rel="stylesheet" href="/css/site.css?v=6">
     <link rel="alternate" type="application/rss+xml" title="rad.typo" href="/feed.xml">
     <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
     <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
@@ -52,23 +52,9 @@
             margin: 0 0 var(--s5) 0;
         }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: var(--s5) 0;
-            font-size: var(--t-ui);
-        }
-
-        th, td {
-            text-align: left;
-            padding: var(--s2);
-            border: 1px solid var(--muted);
-        }
-
-        th {
-            background-color: var(--wash);
-            font-weight: bold;
-        }
+        /* site.css table, with boxed cells for the figures */
+        table { margin: var(--s5) 0; }
+        th, td { padding: var(--s2); border: var(--line-box); }
 
         ul {
             margin: var(--s5) 0;
@@ -101,14 +87,7 @@
         }
 
         @media (max-width: 600px) {
-
-            table {
-                font-size: var(--t-meta);
-            }
-
-            th, td {
-                padding: var(--s2);
-            }
+            table { font-size: var(--t-meta); }
         }
     </style>
 </head>

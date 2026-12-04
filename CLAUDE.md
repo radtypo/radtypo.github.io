@@ -66,8 +66,8 @@ All content pages share the same head/header/footer/status-bar pattern:
 ```html
 <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/fonts.css">
-<link rel="stylesheet" href="/css/tokens.css?v=2">      <!-- design tokens: colour, type scale, spacing -->
-<link rel="stylesheet" href="/css/site.css?v=5">  <!-- shared components: header, status bar, rows, sections, buttons, footer -->
+<link rel="stylesheet" href="/css/tokens.css?v=3">      <!-- design tokens: colour, type scale, spacing -->
+<link rel="stylesheet" href="/css/site.css?v=6">  <!-- shared components: header, status bar, rows, sections, buttons, footer -->
 <link rel="alternate" type="application/rss+xml" title="rad.typo" href="/feed.xml">
 <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
@@ -76,7 +76,9 @@ All content pages share the same head/header/footer/status-bar pattern:
 
 **Design system:** `css/tokens.css` holds every colour, size and space (type scale 12/14/16/18/21/24px, ratio 8:7; spacing 4/8/12/16/24/32/48/64px; colours ink/paper/muted/rule/wash/link). `css/site.css` styles the shared components by their existing class names. A page's own `<style>` keeps only what is unique to it, using `var(--…)` tokens rather than raw px or hex. Change a component in `site.css`, never by copying it into a page. `styleguide.html` (noindex) shows every component. Load order is fonts.css → tokens.css → site.css → the page's own `<style>`, so a page can override a component when it truly must. Phones (one breakpoint, `max-width: 600px`) change spacing and layout, never the type scale.
 
-**Cache-busting:** CSS and JS are cached for 4 hours by browsers and Cloudflare, so whenever you change `css/site.css`, `css/tokens.css` or `js/status.js`, bump the `?v=N` on its link in every page (including `styleguide.html`) and in the snippet above. Pages themselves (HTML) and `data/*.json` are always served fresh.
+**Deliberate design exceptions** (keep them; the user decided 2026-12-04): (1) the one shadow, `--shadow-sheet`, on painting photos in release pages: the paintings are on white paper and without it the sheet's edge disappears into the page; (2) the essay's dithered Hans Haacke figure with tap-to-load colour (`.swap`): in an essay about what bytes cost, the light image is part of the argument, though the homepage image view is full colour. Also outside the system on purpose: `lwb/` and `machines/` (standalone works with their own design), the hidden loudness tool's warning colours, `book-builder.html` (internal tool). Fade nothing with `opacity` for text: use `--muted` (7:1), as upcoming rows do.
+
+**Cache-busting:** CSS and JS are cached for 7 days by browsers and Cloudflare (images and audio 30 days, fonts a year, HTML never: `.htaccess`, which needs the Pi's `headers` and `expires` Apache modules, enabled 2026-12-04), so whenever you change `css/site.css`, `css/tokens.css` or `js/status.js`, bump the `?v=N` on its link in every page (including `styleguide.html`) and in the snippet above. Pages themselves (HTML) and `data/*.json` are always served fresh.
 
 **Typography:** IBM Plex Mono, self-hosted in `fonts/` (latin subset: 400, 400 italic, 700; OFL in `fonts/OFL.txt`). `css/fonts.css` defines the `@font-face` rules and `--mono`. Always use `font-family: var(--mono)`, never bare `monospace` (it bypasses the font). Sole exception: the "rad.typo" wordmark (`.site-title, .header h1` in `fonts.css`) deliberately stays system `monospace`. The latin subset has no arrows, box drawing, □■ or █░ glyphs; those fall back per character to the system monospace font. Fonts and favicons are cached for a year (`.htaccess`): to change a favicon, redraw it with `python3 scripts/make_icons.py` (edit the drawing there; it keeps the grid at ~70% of the canvas so Google's circular crop doesn't clip it, and also draws `images/og-card.png`, the link-preview card), keep the filename and bump the `?v=N` on its three `<link>` hrefs in every page (and here); to change a font, give it a new filename.
 
@@ -100,7 +102,7 @@ All content pages share the same head/header/footer/status-bar pattern:
 </footer>
 ```
 
-**Status bar JS** (`js/status.js`, loaded as `/js/status.js?v=N`: JS/CSS are cached for 4 hours by browsers and Cloudflare, so bump `?v=N` in every page whenever you change it) — all pages include `KP_COLORS`, `updateCpuTemp()` (reads `/api/stats.json`), `updateSky()` (weather + Kp, read from the Pi's own `/data/telemetry.json`, never from Open-Meteo/NOAA directly), a sessionStorage restore IIFE (runs immediately, keys: `rt_weather`, `rt_kp`, `rt_cpu`), and polling intervals (CPU: 30s, weather/KP: 5min). The IIFE restores cached values synchronously on load for smooth transitions between pages.
+**Status bar JS** (`js/status.js`, loaded as `/js/status.js?v=N`: JS/CSS are cached for 7 days by browsers and Cloudflare, so bump `?v=N` in every page whenever you change it) — all pages include `KP_COLORS`, `updateCpuTemp()` (reads `/api/stats.json`), `updateSky()` (weather + Kp, read from the Pi's own `/data/telemetry.json`, never from Open-Meteo/NOAA directly), a sessionStorage restore IIFE (runs immediately, keys: `rt_weather`, `rt_kp`, `rt_cpu`), and polling intervals (CPU: 30s, weather/KP: 5min). The IIFE restores cached values synchronously on load for smooth transitions between pages.
 
 When adding or auditing a page, verify it matches this structure exactly — use `poems-template.html` as the reference.
 

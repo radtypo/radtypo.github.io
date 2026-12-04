@@ -95,7 +95,7 @@ button.filter-link, button.view-link { font: inherit; letter-spacing: inherit; b
     border-bottom: var(--line-rule);
 }
 .item:hover { background: var(--wash); margin: 0 calc(-1 * var(--s3)); padding-inline: var(--s3); }
-.item.upcoming { opacity: 0.4; }
+.item.upcoming, .item.upcoming a { color: var(--muted); }   /* not yet out: grey, still readable */
 .item.upcoming:hover { background: none; margin: 0; padding-inline: 0; }
 
 .item-info { display: flex; align-items: center; gap: var(--s4); flex-grow: 1; }

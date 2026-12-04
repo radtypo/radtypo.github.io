@@ -47,6 +47,7 @@
     --line-rule: 1px solid var(--rule);    /* between rows */
     --line-box: 1px solid var(--muted);    /* around containers */
     --line-edge: 1px solid var(--ink);     /* around controls */
+    --shadow-sheet: 0 2px 12px rgba(0, 0, 0, 0.12);   /* the one shadow: a painting's paper sheet on the white page */
 
     /* layout */
     --measure: 800px;          /* 800px of text = 83 characters of Plex Mono at 16px */
@@ -54,14 +55,6 @@
     --page-top: var(--s7);
     --page-pad: var(--s5);
     --breakpoint: 600px;       /* documentation only: media queries can't read variables */
-
-    /* old names, kept so existing page CSS works during the move */
-    --text-color: var(--ink);
-    --bg-color: var(--paper);
-    --secondary-color: var(--muted);
-    --surface-color: var(--wash);
-    --code-bg: var(--wash);
-    --link-color: var(--link);
 }
 
 @media (max-width: 600px) {
