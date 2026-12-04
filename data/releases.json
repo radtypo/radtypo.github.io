@@ -150,6 +150,7 @@
     "linkLabel": "open the page",
     "description": null,
     "carousel": [
+      { "type": "image", "src": "/images/life-without-buildings-card.png", "alt": "Every Life Without Buildings song title run together in heavy condensed capitals on black, a few in white, Juno and Lyrics in pink." },
       { "type": "image", "src": "/images/lwb-screenshot-1.png", "alt": "life without buildings — screenshot 1" },
       { "type": "image", "src": "/images/lwb-screenshot-2.png", "alt": "life without buildings — screenshot 2" },
       { "type": "image", "src": "/images/lwb-screenshot-3.png", "alt": "life without buildings — screenshot 3" },
@@ -166,6 +167,11 @@
     },
     "oneLiner": "drum machine · html",
     "carousel": [
+      {
+        "type": "image",
+        "src": "/images/phonetic-rhythms-card.png",
+        "alt": "The phrase boots and cats and so on, one letter to a black square, each labelled with its sound: plosive, vowel, sibilant, liquid or space. Vowels glow ochre."
+      },
       {
         "type": "image",
         "src": "/images/phonetic-rhythms-1.png",
@@ -226,6 +232,7 @@
     "date": "2026-12-03",
     "format": { "type": "essay", "date": "html" },
     "binary": "□□□□■□□□",
+    "artwork": "/images/wes-anderson-notebook.jpg",
     "link": "/404-song-not-found.html"
   }
 }

@@ -31,6 +31,31 @@
             text-decoration: underline;
         }
 
+        [hidden] { display: none !important; }   /* the grid and switch set their own display */
+
+        /* list · images: sits at the right of the filter row; drops under it on phones */
+        .nav-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: var(--s4); margin-bottom: var(--s4); }
+        .nav-row .filter-nav { margin-bottom: 0; }
+        .view-switch { font-size: var(--t-body); font-weight: var(--w-bold); }
+        .view-link { color: var(--muted); cursor: pointer; }
+        .view-link.active { color: var(--ink); }
+        .view-link:hover { text-decoration: underline; }
+        @media (max-width: 600px) { .view-switch { font-size: var(--t-ui); margin-top: var(--s1); } }
+
+        /* image view: dithered thumbnails with captions; colour loads on desktop hover only */
+        .image-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s5) var(--s4); list-style: none; padding: 0; margin: var(--s2) 0 0; }
+        .image-grid a { display: block; color: inherit; text-decoration: none; }
+        .image-grid .pic { position: relative; aspect-ratio: 1; background: var(--wash); overflow: hidden; }
+        .image-grid img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+        .image-grid img.c { image-rendering: auto; opacity: 0; transition: opacity 0.25s; }
+        .image-grid a:hover img.c[src] { opacity: 1; }
+        .image-grid .text-tile { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: var(--s3); border: var(--line-box); background: var(--paper); font-size: var(--t-meta); line-height: var(--leading-tight); }
+        .image-grid .cap { margin-top: var(--s2); font-size: var(--t-ui); line-height: var(--leading-tight); }
+        .image-grid .cap .d { display: block; margin-bottom: var(--s1); font-size: var(--t-meta); color: var(--muted); }
+        .image-grid a:hover .t { color: var(--link); text-decoration: underline; }
+        @media (max-width: 600px) { .image-grid { grid-template-columns: repeat(2, 1fr); gap: var(--s4) var(--s3); } }
+        @media (prefers-reduced-motion: reduce) { .image-grid img.c { transition: none; } }
+
     </style>
 </head>
 <body>
@@ -45,7 +70,10 @@
 
     <section>
 
+<div class="nav-row">
 <h2 class="filter-nav"><span class="filter-link active" data-filter="all">all</span> |&nbsp;<span class="filter-link" data-filter="songs">songs</span> |&nbsp;<span class="filter-link" data-filter="poems">poems</span> |&nbsp;<span class="filter-link" data-filter="releases">releases</span> |&nbsp;<a href="/radio.html" class="external-link">rad.io</a></h2>
+<div class="view-switch" hidden><span class="view-link active" data-view="list">list</span> · <span class="view-link" data-view="images">images</span></div>
+</div>
 
         <ul class="item-list" id="items-list">
 
@@ -400,6 +428,7 @@
 </li>
 
         </ul>
+        <ul class="image-grid" id="image-grid" hidden></ul>
     </section>
 
     <footer class="footer">
@@ -440,13 +469,12 @@
 
         // Filter functionality
         const filterLinks = document.querySelectorAll('.filter-link');
-        const items = document.querySelectorAll('#items-list li');
 
         function applyFilter(filter) {
             filterLinks.forEach(l => l.classList.remove('active'));
             const activeLink = document.querySelector(`.filter-link[data-filter="${filter}"]`);
             if (activeLink) activeLink.classList.add('active');
-            items.forEach(item => {
+            document.querySelectorAll('#items-list li, #image-grid li').forEach(item => {
                 const itemType = item.getAttribute('data-type');
                 // pending entries stay hidden until their date (see above)
                 if (item.getAttribute('data-pending') === 'true') { item.style.display = 'none'; return; }
@@ -461,6 +489,50 @@
                 applyFilter(filter);
             });
         });
+
+        // list · images: the image view is built from the list itself (plus data/thumbs.json,
+        // written by scripts/build_thumbs.py), the first time someone asks for it
+        const list = document.getElementById('items-list');
+        const grid = document.getElementById('image-grid');
+        const viewSwitch = document.querySelector('.view-switch');
+        const KIND = { songs: 'song', poems: 'poem', releases: 'release' };
+        let gridBuilt = null;
+
+        function buildGrid() {
+            return gridBuilt ??= fetch('/data/thumbs.json').then(r => r.json()).catch(() => ({})).then(thumbs => {
+                const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+                grid.innerHTML = [...list.querySelectorAll('li')].map(li => {
+                    const a = li.querySelector('.item-title a');
+                    if (!a || li.dataset.pending === 'true') return '';
+                    const href = a.getAttribute('href'), title = esc(a.textContent.trim()), t = thumbs[href];
+                    const binary = li.querySelector('.item-binary')?.textContent.trim() || '';
+                    const pic = t
+                        ? `<img src="${t.d}" alt="" loading="lazy" width="256" height="256"><img class="c" data-src="${t.c}" alt="">`
+                        : `<span class="text-tile"><span>${binary}</span><span>${title}</span></span>`;
+                    return `<li data-type="${li.dataset.type}"><a href="${href}"><div class="pic">${pic}</div>` +
+                        `<div class="cap"><span class="d">${li.dataset.date} · ${KIND[li.dataset.type] || li.dataset.type}</span><span class="t">${title}</span></div></a></li>`;
+                }).join('');
+                // colour only where there is a mouse to hover with, and only when it does
+                if (matchMedia('(hover: hover)').matches) {
+                    grid.querySelectorAll('a').forEach(a => a.addEventListener('mouseenter', () => {
+                        const c = a.querySelector('img.c');
+                        if (c && !c.src) c.src = c.dataset.src;
+                    }));
+                }
+                applyFilter(document.querySelector('.filter-link.active')?.dataset.filter || 'all');
+            });
+        }
+
+        function setView(view) {
+            document.querySelectorAll('.view-link').forEach(l => l.classList.toggle('active', l.dataset.view === view));
+            const show = () => { list.hidden = view === 'images'; grid.hidden = view !== 'images'; };
+            if (view === 'images') buildGrid().then(show); else show();
+            try { localStorage.setItem('rt_view', view); } catch (e) {}
+        }
+
+        viewSwitch.hidden = false;   // without JS there is only the list, so no switch either
+        document.querySelectorAll('.view-link').forEach(l => l.addEventListener('click', () => setView(l.dataset.view)));
+        try { if (localStorage.getItem('rt_view') === 'images') setView('images'); } catch (e) {}
 
         // Activate filter from URL hash (e.g. index.html#songs)
         const hashFilter = location.hash.slice(1);
