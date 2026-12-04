@@ -1,0 +1,4 @@
+#!/bin/sh
+# Refuse a commit that adds an image carrying camera metadata (GPS above all).
+# Install once per clone:  ln -sf ../../scripts/pre-commit .git/hooks/pre-commit
+exec python3 scripts/clean_images.py --check-staged

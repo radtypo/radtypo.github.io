@@ -137,6 +137,7 @@ It reads `other_vhosts_access.log` and `.1` (and `.2.gz` only while yesterday is
 | `radio.html` | Minimal shuffle player |
 | `radio-archive.html` | Full-featured player (legacy) |
 | `releases/` | Release media assets only (zips, videos, stills); pages come from `release-template.html` |
+| `scripts/clean_images.py` | Keeps camera metadata (GPS above all) out of images. `--strip FILE…` removes EXIF/XMP losslessly (jpegtran; rotates pixels if the photo relied on an orientation tag). The pre-commit hook (`scripts/pre-commit`, install once per clone with `ln -sf ../../scripts/pre-commit .git/hooks/pre-commit`) refuses commits adding images with metadata. A photo already published with GPS needs a new filename after cleaning (images are cached 30 days). |
 | `media-manifest.json` | Every media file the Pi serves but git doesn't hold (`audio/`, `videos/`, `releases/*.zip|*.mp4`, `downloads/*.pdf`): size + sha256. Written by `scripts/sync_media.sh`, which rsyncs media to the Pi (never deletes; `--dry-run`, `--verify`). Masters also live in Google Drive. |
 | `releases.html` | Changelog page rendered from generated `data/commits.json` (not a release list) |
 | `.htaccess` | Apache routing/rewrites + 301 redirects |

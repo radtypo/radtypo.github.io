@@ -10,9 +10,9 @@
     "binary": "□□□□□□□■",
     "ships": "within 5–7 working days",
     "carousel": [
-      { "type": "image", "src": "/images/hard-hitter-artwork.jpg", "alt": "hard hitter album artwork" },
-      { "type": "image", "src": "/images/hard-hitter-tracklist.jpg", "alt": "hard hitter tracklist" },
-      { "type": "image", "src": "/images/hard-hitter-vinyl.jpg", "alt": "hard hitter vinyl record" },
+      { "type": "image", "src": "/images/hard-hitter-artwork-2.jpg", "alt": "hard hitter album artwork" },
+      { "type": "image", "src": "/images/hard-hitter-tracklist-2.jpg", "alt": "hard hitter tracklist" },
+      { "type": "image", "src": "/images/hard-hitter-vinyl-2.jpg", "alt": "hard hitter vinyl record" },
       { "type": "video", "poster": "/releases/hard-hitter-still.jpg", "small": "/releases/hard-hitter-small.mp4", "balanced": "/releases/hard-hitter-balanced.mp4", "alt": "actual lathe cutting • bandwidth warning" }
     ],
     "tracks": [
@@ -184,7 +184,7 @@
     "format": { "size": "12\"", "type": "bio-based vinyl", "content": "11 songs" },
     "binary": "□□□□□■■■",
     "stock": { "total": 100, "remaining": 100 },
-    "releaseArtwork": "/images/jets-to-oblivia-release-artwork.jpg",
+    "releaseArtwork": "/images/jets-to-oblivia-release-artwork-2.jpg",
     "description": null,
     "tracks": [
       { "number": 1, "slug": "open-brackets", "title": "open brackets" },
@@ -200,7 +200,7 @@
       { "number": 11, "slug": "my-future-self", "title": "my future self" }
     ],
     "carousel": [
-      { "type": "image", "src": "/images/jets-to-oblivia-release-artwork.jpg", "alt": "jets to oblivia — front cover" },
+      { "type": "image", "src": "/images/jets-to-oblivia-release-artwork-2.jpg", "alt": "jets to oblivia — front cover" },
       { "type": "image", "src": "/images/jets-to-oblivia-back-cover.jpg", "alt": "jets to oblivia — back cover" },
       { "type": "image", "src": "/images/jets-to-oblivia-inner-photo.jpg", "alt": "jets to oblivia — inner sleeve" },
       { "type": "image", "src": "/images/jets-to-oblivia-product-shot.jpg", "alt": "jets to oblivia — product shot" }
