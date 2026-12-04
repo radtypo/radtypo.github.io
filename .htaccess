@@ -64,7 +64,7 @@ RewriteRule ^releases/([^/]+)\.html$ /release-template.html?id=$1 [L,QSA]
 </FilesMatch>
 
 # ── Internals: no folder listings, no git/dotfiles, no tooling or notes ──
-# (album-staging/ stays reachable by exact filename: loudness audit page plays from it)
+# album-staging/ holds unreleased mixes: blocked, except the one test master the loudness audit plays
 Options -Indexes
 RedirectMatch 404 ^/(?!\.well-known/)\.
 RedirectMatch 404 ^/(content-editor|album-generator)(/|$)
@@ -78,6 +78,10 @@ RedirectMatch 404 ^/(content-editor|album-generator)(/|$)
 </FilesMatch>
 # whole jets to oblivia folder until that album is out
 <If "%{REQUEST_URI} =~ m#^/audio/jets-to-oblivia/#">
+    Require all denied
+</If>
+# unreleased mixes in album-staging (the loudness audit's method-to-her-madness test master excepted)
+<If "%{REQUEST_URI} =~ m#^/album-staging/# && %{REQUEST_URI} !~ m#^/album-staging/method-to-her-madness-mastertest-300626\.mp3$#">
     Require all denied
 </If>
 

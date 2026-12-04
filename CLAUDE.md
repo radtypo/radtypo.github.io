@@ -48,6 +48,8 @@ To release a song, set its real `YYYY-MM-DD` date, add its homepage/sitemap entr
 
 Note: `data/songs.json` itself is public, so unreleased lyrics/chords there are readable by anyone who fetches the file — only the audio is actually protected (by not being on the server, or by `.htaccess`).
 
+**Unreleased mixes** (`album-staging/`): never in git (the repo is public) and never on the web. `.gitignore` ignores the folder and `.htaccess` blocks it, except `method-to-her-madness-mastertest-300626.mp3`, which the hidden loudness audit page plays. Keep working mixes on the Mac only; don't copy them to the Pi.
+
 **Test demos:** mark a song `"demo": true` in `songs.json` (currently `the-most-generic-experience-ever`, `old-enough-to-handle-it`, `late-stage-capitalismz`). The entry stays, but it is never listed or linked; `song-template.html` shows it as "not found" (same as a nonexistent slug) and `radio.html` skips it. Its audio must also be blocked with `Require all denied` in `.htaccess` (as is all of `/audio/jets-to-oblivia/` until that album is out) — the flag hides pages, `.htaccess` protects the file. The files stay out of git like all media.
 
 ## "Don't Count Me" Cookie

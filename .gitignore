@@ -45,3 +45,8 @@ videos/
 releases/*.zip
 releases/*.mp4
 downloads/*.pdf
+
+# Unreleased mixes: never in git (the public repo) or on the web. Only the
+# loudness audit's test master for a released song is kept.
+album-staging/*
+!album-staging/method-to-her-madness-mastertest-300626.mp3
