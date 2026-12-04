@@ -116,3 +116,8 @@ rss = re.sub(r"(<!-- feed:start[^>]*-->\n).*?(<!-- feed:end -->)",
              lambda m: m.group(1) + "".join(r + "\n" for r in rows[:12]) + m.group(2), rss, flags=re.S)
 (ROOT / "rss.html").write_text(rss, encoding="utf-8")
 print(f"rss.html: latest {min(len(rows), 12)}")
+
+# the song/poem/release pages carry the same data in their <head>: rebuild them too
+import subprocess
+import sys
+subprocess.run([sys.executable, str(ROOT / "scripts" / "build_pages.py")], check=True)

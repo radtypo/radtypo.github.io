@@ -195,7 +195,7 @@
             if (song.artwork) {
                 document.querySelector('meta[property="og:image"]').setAttribute('content', `https://radtypo.com/images/${song.artwork}`);
             }
-            document.querySelector('meta[property="og:url"]').setAttribute('content', window.location.href);
+            document.querySelector('meta[property="og:url"]').setAttribute('content', `https://radtypo.com/songs/${songId}.html`);
             document.querySelector('meta[name="description"]').setAttribute('content', description);
             document.querySelector('meta[property="og:description"]').setAttribute('content', description);
             document.querySelector('link[rel="canonical"]').setAttribute('href', `https://radtypo.com/songs/${songId}.html`);

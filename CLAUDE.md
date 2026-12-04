@@ -22,7 +22,7 @@ The site uses a **JSON + template system**:
 - **`release-template.html`** — single HTML file that serves all release pages; reads the id from `?id=` or the `/releases/<id>.html` path, fetches `releases.json`, and renders carousel, tracklist, price, shipping and buy buttons client-side
 - **`index.html`** — homepage; unified chronological list with filter buttons (songs / poems / releases). Release items are hand-written `<li data-type="releases">` entries
 
-URL routing for templates is handled via `.htaccess` Apache rewrite rules (`/releases/<id>.html` → `/release-template.html?id=<id>`). 301 redirects are in place for old paths: `/writing/` → `/poems/`, `/albums/` → `/releases/`.
+**Generated pages:** `scripts/build_pages.py` copies each template to `songs/<slug>.html`, `poems/<slug>.html` and `releases/<slug>.html` with the `<head>` filled in (title, description, artwork, canonical URL), so link previews and search engines see the real page without running JavaScript. The body is the template unchanged; its script still reads the slug from the path. Edit the templates, never the generated files, then rebuild (`build_sitemap.py` runs it; the pre-commit hook refuses a commit whose pages are out of date). Demo songs get no page; unreleased songs get title + "out soon" only. There are no rewrites: a slug with no generated page is a real 404, served by `404.html` (`ErrorDocument`; 403s show it too). 301 redirects are in place for old paths: `/writing/` → `/poems/`, `/albums/` → `/releases/`.
 
 ## Adding Content
 
@@ -30,9 +30,9 @@ URL routing for templates is handled via `.htaccess` Apache rewrite rules (`/rel
 
 **New poem:** Same pattern using `data/poems.json`.
 
-**New release:** Add an entry to `data/releases.json` (use `hard-hitter` as the reference for field shapes), put artwork in `images/`, and add a `data-type="releases"` item to `index.html`. Do not create a standalone page in `releases/`: `release-template.html` renders `/releases/<id>.html` via the `.htaccess` rewrite. Buy buttons appear only once `stripeLinks` are non-null. Stock lives only in `stock.remaining` in `releases.json`: the release page and the homepage (`<span data-stock="<id>">`, filled by JS; its text is just a no-JS fallback) both read it, and 0 shows as "sold out". After a sale, update `stock.remaining` (optionally the fallback text too). Tracks link to `/songs/<slug>.html` by default; add `"link": false` to a track to show it as plain text (e.g. unpublished songs). Then add it to `sitemap.html` manually (tree view + chrono list + stats line). To preview locally (no Apache rewrite), open `/release-template.html?id=<id>`.
+**New release:** Add an entry to `data/releases.json` (use `hard-hitter` as the reference for field shapes), put artwork in `images/`, and add a `data-type="releases"` item to `index.html`. Don't hand-write a page in `releases/`: `scripts/build_pages.py` generates `/releases/<id>.html` from `release-template.html`. Buy buttons appear only once `stripeLinks` are non-null. Stock lives only in `stock.remaining` in `releases.json`: the release page and the homepage (`<span data-stock="<id>">`, filled by JS; its text is just a no-JS fallback) both read it, and 0 shows as "sold out". After a sale, update `stock.remaining` (optionally the fallback text too). Tracks link to `/songs/<slug>.html` by default; add `"link": false` to a track to show it as plain text (e.g. unpublished songs). Then add it to `sitemap.html` manually (tree view + chrono list + stats line). To preview before rebuilding, open `/release-template.html?id=<id>`.
 
-After adding content, update `sitemap.html` (tree view, chrono list, stats count/date), then run `python3 scripts/build_sitemap.py` and `python3 scripts/build_thumbs.py` to regenerate `sitemap.xml` (what robots.txt points search engines at; it lists whatever index.html and sitemap.html link to) and `feed.xml` (the RSS feed, built from the homepage list: entries with a full date on or before today, newest first; rerun it on a new entry's release day if it was added early).
+After adding content, update `sitemap.html` (tree view, chrono list, stats count/date), then run `python3 scripts/build_sitemap.py` (also rebuilds the generated pages) and `python3 scripts/build_thumbs.py` to regenerate `sitemap.xml` (what robots.txt points search engines at; it lists whatever index.html and sitemap.html link to) and `feed.xml` (the RSS feed, built from the homepage list: entries with a full date on or before today, newest first; rerun it on a new entry's release day if it was added early).
 
 ## Released vs Unreleased (date convention)
 
@@ -138,11 +138,12 @@ It reads `other_vhosts_access.log` and `.1` (and `.2.gz` only while yesterday is
 | `sitemap.html` | Full site map (tree + chrono views) — update manually when adding content |
 | `radio.html` | Minimal shuffle player |
 | `radio-archive.html` | Full-featured player (legacy) |
-| `releases/` | Release media assets only (zips, videos, stills); pages come from `release-template.html` |
-| `scripts/clean_images.py` | Keeps camera metadata (GPS above all) out of images. `--strip FILE…` removes EXIF/XMP losslessly (jpegtran; rotates pixels if the photo relied on an orientation tag). The pre-commit hook (`scripts/pre-commit`, install once per clone with `ln -sf ../../scripts/pre-commit .git/hooks/pre-commit`) refuses commits adding images with metadata. A photo already published with GPS needs a new filename after cleaning (images are cached 30 days). |
+| `songs/`, `poems/`, `releases/*.html` | Generated pages (`scripts/build_pages.py`); `releases/` also holds release media (zips, videos, stills) |
+| `404.html` | The not-found page Apache serves for missing (and blocked) URLs; links must be site-absolute |
+| `scripts/clean_images.py` | Keeps camera metadata (GPS above all) out of images. `--strip FILE…` removes EXIF/XMP losslessly (jpegtran; rotates pixels if the photo relied on an orientation tag). The pre-commit hook (`scripts/pre-commit`, install once per clone with `ln -sf ../../scripts/pre-commit .git/hooks/pre-commit`) refuses commits adding images with metadata, or whose generated pages are out of date. A photo already published with GPS needs a new filename after cleaning (images are cached 30 days). |
 | `media-manifest.json` | Every media file the Pi serves but git doesn't hold (`audio/`, `videos/`, `releases/*.zip|*.mp4`, `downloads/*.pdf`): size + sha256. Written by `scripts/sync_media.sh`, which rsyncs media to the Pi (never deletes; `--dry-run`, `--verify`). Masters also live in Google Drive. |
 | `releases.html` | Changelog page rendered from generated `data/commits.json` (not a release list) |
-| `.htaccess` | Apache routing/rewrites + 301 redirects |
+| `.htaccess` | Caching, access blocks, 301 redirects, `ErrorDocument` |
 | `api/stats.json` | Raspberry Pi server stats (CPU temp, uptime, etc.) |
 | `scripts/telemetry_stats.py` | Pi cron script: logs + sensors + sky → `data/telemetry.json` (see Live Telemetry) |
 | `telemetry.html` | "a day in derry" live page, reads `data/telemetry.json` |
@@ -154,6 +155,7 @@ It reads `other_vhosts_access.log` and `.1` (and `.2.gz` only while yesterday is
 | `images/og-card.png` | 1200×630 link-preview card (`og:image` on the main pages), generated by `scripts/make_icons.py` |
 | `scripts/build_thumbs.py` → `images/thumbs/`, `data/thumbs.json` | Thumbnails for the homepage's "list · images" view: one 384px colour JPEG per entry (paintings cropped to their painted area), with a `?v=` build stamp in `data/thumbs.json` so rebuilt thumbnails beat the 30-day image cache. The grid is built in the browser from the homepage list itself, so it follows the same order, filters and pending rules; an entry without artwork shows as a text tile. Needs Pillow; rerun after adding content (only changed artwork is rebuilt). The choice of view is remembered in `localStorage` (`rt_view`). |
 | `scripts/build_sitemap.py` → `sitemap.xml`, `feed.xml`, `rss.html` | Search-engine sitemap (what `robots.txt` points at), RSS feed, and the "latest" list on `rss.html` (the human page the footer's rss link opens; browsers show `feed.xml` as raw code, and browser XSLT is being retired, so no feed stylesheet); rerun after adding content |
+| `scripts/build_pages.py` → `songs/`, `poems/`, `releases/*.html` | One static page per song, poem and release: its template with the `<head>` filled in for link previews and search engines. `--check` (run by the pre-commit hook) fails if any page is missing, stale or orphaned. Run by `build_sitemap.py`. |
 
 ## Design Constraints (Intentional)
 

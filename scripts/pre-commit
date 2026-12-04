@@ -1,4 +1,6 @@
 #!/bin/sh
-# Refuse a commit that adds an image carrying camera metadata (GPS above all).
+# Refuse a commit that adds an image carrying camera metadata (GPS above all), or that
+# leaves the generated song/poem/release pages out of step with the templates or data.
 # Install once per clone:  ln -sf ../../scripts/pre-commit .git/hooks/pre-commit
-exec python3 scripts/clean_images.py --check-staged
+python3 scripts/clean_images.py --check-staged || exit 1
+exec python3 scripts/build_pages.py --check

@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- generated from release-template.html by scripts/build_pages.py: edit the template, not this file -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="12&quot; lathe cut from derry. 8 songs. 8 of 10 copies remaining.">
+    <title id="page-title">liminal depths — rad.typo</title>
+    <meta property="og:title" content="liminal depths — rad.typo">
+    <meta property="og:description" content="12&quot; lathe cut from derry. 8 songs. 8 of 10 copies remaining.">
+    <meta property="og:image" content="https://radtypo.com/images/liminal-depths-release-artwork.jpg">
+    <meta property="og:url" content="https://radtypo.com/releases/liminal-depths.html">
+    <meta property="og:type" content="music.album">
+    <meta property="og:site_name" content="rad.typo">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://radtypo.com/releases/liminal-depths.html">
+    <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/fonts.css">
+    <link rel="stylesheet" href="/css/tokens.css?v=2">
+    <link rel="stylesheet" href="/css/site.css?v=3">
+    <link rel="alternate" type="application/rss+xml" title="rad.typo" href="/feed.xml">
+    <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+    <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+    <style>
+
+        .album-info { margin-bottom: var(--s7); }
+
+        .album-header {
+            display: flex;
+            align-items: center;
+            gap: var(--s4);
+            margin-bottom: var(--s5);
+        }
+
+        .album-header h2 { margin: 0; font-weight: bold; }
+
+        .album-meta {
+            color: var(--muted);
+            font-size: var(--t-ui);
+        }
+
+        .binary-indicator {
+            font-family: var(--mono);
+            font-size: var(--t-body);
+            letter-spacing: 2px;
+        }
+
+        /* Carousel (vinyl) */
+        .carousel-container { margin: var(--s6) 0; }
+
+        .carousel {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            overflow: hidden;
+        }
+
+        .carousel-slide {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            opacity: 0;
+            /* hidden slides must not catch clicks: they're stacked, so an invisible
+               later video would otherwise take the play tap meant for this one */
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.3s ease, visibility 0.3s;
+        }
+
+        .carousel-slide.active { opacity: 1; visibility: visible; pointer-events: auto; }
+
+        .carousel-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .lathe-video {
+            width: 100%;
+            height: 100%;
+        }
+
+        .lathe-video video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .carousel-nav {
+            display: flex;
+            justify-content: center;
+            gap: var(--s5);
+            margin-top: var(--s4);
+        }
+
+        .carousel-indicators {
+            display: flex;
+            justify-content: center;
+            gap: var(--s2);
+            margin-top: var(--s3);
+        }
+
+        .indicator {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--muted);
+            cursor: pointer;
+            transition: background 0.2s ease;
+            border: none;
+            padding: 0;
+        }
+
+        .indicator.active { background: var(--ink); }
+
+        /* Tracklist (vinyl) */
+        .tracklist { margin: var(--s7) 0; }
+
+        .tracklist-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--s4);
+        }
+
+        .track-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .track {
+            display: flex;
+            padding: var(--s2) 0;
+            border-bottom: 1px solid var(--wash);
+            align-items: center;
+        }
+
+        .track:hover {
+            background-color: var(--wash);
+            margin: 0 calc(-1 * var(--s3));
+            padding: var(--s2) var(--s3);
+        }
+
+        .track-number {
+            color: var(--muted);
+            min-width: 30px;
+            flex-shrink: 0;
+        }
+
+        .track-title { flex-grow: 1; }
+
+        /* Painting artwork */
+        .release-artwork { margin: var(--s6) 0; }
+
+        .release-artwork-frame {
+            width: 100%;
+            height: 400px;
+            background: var(--paper);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .release-artwork-frame img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            cursor: pointer;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Lightbox */
+        .lightbox {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            cursor: pointer;
+        }
+
+        .lightbox img {
+            max-width: 95vw;
+            max-height: 95vh;
+            object-fit: contain;
+        }
+
+        /* Painting details */
+        .details-description {
+            margin: 0 0 var(--s5) 0;
+            font-size: var(--t-ui);
+        }
+
+        /* Metadata grid (matches song/poem pattern) */
+        .metadata-grid { display: grid; grid-template-columns: auto 1fr; gap: var(--s2) var(--s4); }
+        .metadata-grid dt { color: var(--muted); font-weight: normal; }
+        .metadata-grid dd { margin: 0; }
+
+        /* Purchase section */
+        .purchase-section {
+            margin: var(--s7) 0;
+            padding: var(--s5) 0;
+            border-top: 1px solid var(--wash);
+            border-bottom: 1px solid var(--wash);
+        }
+
+        .price {
+            font-size: var(--t-lead);
+            margin-bottom: var(--s5);
+        }
+
+        .shipping-selector h3 {
+            font-size: var(--t-body);
+            margin: 0 0 var(--s4) 0;
+        }
+
+        .shipping-options { margin-bottom: var(--s5); }
+
+        .shipping-option {
+            display: flex;
+            align-items: center;
+            padding: var(--s2) 0;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .shipping-option:hover {
+            background-color: var(--wash);
+            margin: 0 calc(-1 * var(--s3));
+            padding: var(--s2) var(--s3);
+        }
+
+        .shipping-option input[type="radio"] { margin-right: var(--s3); }
+
+        .shipping-details {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            align-items: center;
+        }
+
+        .zone { flex-grow: 1; }
+        .cost { color: var(--muted); }
+
+        .total-price {
+            font-size: var(--t-body);
+            padding: var(--s3) 0;
+            border-top: 1px solid var(--wash);
+            margin-top: var(--s3);
+        }
+
+        .error-message { text-align: center; padding: var(--s8) var(--s5); color: var(--muted); }
+
+        /* Page-type release carousel: clickable images */
+        .release-page .carousel-slide a { display: block; width: 100%; height: 100%; }
+        .release-page .carousel-slide a img { width: 100%; height: 100%; object-fit: contain; }
+
+        @media (max-width: 600px) {
+            .release-page .carousel { height: auto; aspect-ratio: 2 / 1; overflow: hidden; }
+            .release-page .carousel-slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+            .release-page .carousel-slide img,
+            .release-page .carousel-slide a img {
+                width: 100%; height: 100%;
+                object-fit: cover; object-position: left center;
+            }
+            .release-page .carousel-container { margin: var(--s5) calc(-1 * var(--page-pad)); }
+            .release-page .carousel-nav {
+                position: static;
+                display: flex; justify-content: center; gap: var(--s4);
+                margin-top: var(--s3);
+            }
+            .release-page .carousel-btn {
+                padding: var(--s2) var(--s3); font-size: var(--t-meta);
+            }
+            .release-page .carousel-indicators { margin-top: var(--s2); }
+        }
+
+        @media (max-width: 600px) {
+            /* square frame on phones: square artwork/photos fill edge to edge */
+            .carousel { height: auto; aspect-ratio: 1 / 1; }
+            /* 16:9 videos letterbox on black so they read as a player */
+            .lathe-video { background: var(--ink); }
+
+            .carousel-nav { gap: var(--s3); }
+
+            .carousel-btn {
+                padding: var(--s2) var(--s3);
+                font-size: var(--t-meta);
+            }
+
+            .tracklist-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--s3);
+            }
+
+            .metadata-grid { grid-template-columns: 1fr; gap: var(--s1); }
+            .metadata-grid dt { margin-top: var(--s3); }
+            .metadata-grid dt:first-child { margin-top: 0; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <a href="/" class="back">← back</a>
+        <h1><a href="/" class="site-title">rad.typo</a></h1>
+        <div class="status">
+            derry: <span id="weather-temp">-</span>°C <span id="weather-icon">⛅</span> |
+            kp: <span class="kp-circle"></span><span id="kp-value">-</span> |
+            cpu: <span id="cpu-temp">-</span>°C<span class="breathing-dots"></span>
+        </div>
+    </header>
+
+    <div id="release-content"></div>
+
+    <footer class="footer">
+        └─ <a href="/infrastructure.html">infrastructure</a> | <a href="/telemetry.html">telemetry</a> | <a href="/sitemap.html">sitemap</a> | <a href="/rss.html">rss</a>
+    </footer>
+
+    <script src="/js/status.js?v=2"></script>
+    <script>
+        let currentRelease = null;
+        let releaseId = null;
+        let currentSlide = 0;
+
+        function getReleaseId() {
+            let id = new URLSearchParams(window.location.search).get('id');
+            if (!id) {
+                const match = window.location.pathname.match(/\/releases\/([^/]+)\.html$/);
+                if (match) id = match[1];
+            }
+            return id;
+        }
+
+        releaseId = getReleaseId();
+
+        async function loadRelease() {
+            if (!releaseId) { showError('No release specified'); return; }
+            try {
+                const response = await fetch('/data/releases.json');
+                const releases = await response.json();
+                currentRelease = releases[releaseId];
+                if (!currentRelease) { showError(`Release "${releaseId}" not found`); return; }
+                renderRelease(currentRelease);
+            } catch (error) {
+                console.error('Failed to load release:', error);
+                showError('Failed to load release data');
+            }
+        }
+
+        function showError(message) {
+            document.getElementById('release-content').innerHTML = `
+                <div class="error-message">
+                    <p>${message}</p>
+                    <p><a href="/">← back to home</a></p>
+                </div>`;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        const specsLabels = {
+            medium: 'medium',
+            paperSize: 'paper size',
+            imageArea: 'image area',
+            condition: 'condition',
+            shipping: 'shipping'
+        };
+
+        function hasStripeLinks(release) {
+            if (!release.stripeLinks) return false;
+            return Object.values(release.stripeLinks).some(v => v != null);
+        }
+
+        function buildReleaseDescription(release) {
+            if (release.type === 'page') {
+                return release.oneLiner || `${release.format?.type || 'page'} · ${release.format?.date || release.date}`;
+            }
+            if (release.type === 'painting') {
+                const medium = release.format?.type || 'painting';
+                const dims = release.specs?.imageArea;
+                return dims
+                    ? `original ${medium}. ${dims}. one of one.`
+                    : `original ${medium}. one of one.`;
+            }
+            const parts = [];
+            if (release.format) {
+                parts.push(`${release.format.size || ''} ${release.format.type || ''}`.trim() + ' from derry');
+            }
+            if (release.trackCount != null) {
+                parts.push(`${release.trackCount} songs`);
+            } else if (release.format?.content) {
+                parts.push(release.format.content);
+            }
+            if (release.stock?.remaining != null && release.stock?.total != null) {
+                parts.push(`${release.stock.remaining} of ${release.stock.total} copies remaining`);
+            }
+            return parts.join('. ') + '.';
+        }
+
+        function renderRelease(release) {
+            // Update page metadata
+            const description = buildReleaseDescription(release);
+            document.getElementById('page-title').textContent = `${release.title} — rad.typo`;
+            document.querySelector('meta[property="og:title"]').setAttribute('content', `${release.title} — rad.typo`);
+            document.querySelector('meta[property="og:description"]').setAttribute('content', description);
+            document.querySelector('meta[name="description"]').setAttribute('content', description);
+            document.querySelector('link[rel="canonical"]').setAttribute('href', `https://radtypo.com/releases/${releaseId}.html`);
+            document.querySelector('meta[property="og:url"]').setAttribute('content', `https://radtypo.com/releases/${releaseId}.html`);
+
+            // Set OG type
+            const ogType = release.type === 'vinyl' ? 'music.album' : release.type === 'painting' ? 'product' : 'website';
+            document.querySelector('meta[property="og:type"]').setAttribute('content', ogType);
+
+            // Set OG image
+            if (release.releaseArtwork) {
+                document.querySelector('meta[property="og:image"]').setAttribute('content', `https://radtypo.com${release.releaseArtwork}`);
+            } else {
+                const firstImage = release.carousel?.find(s => s.type === 'image');
+                if (firstImage) {
+                    document.querySelector('meta[property="og:image"]').setAttribute('content', `https://radtypo.com${firstImage.src}`);
+                }
+            }
+
+            if (release.type === 'painting') {
+                renderPainting(release);
+            } else if (release.type === 'page') {
+                renderPage(release);
+            } else {
+                renderVinyl(release);
+            }
+
+            // Bind shipping change events
+            document.querySelectorAll('input[name="shipping"]').forEach(input => {
+                input.addEventListener('change', updateTotal);
+            });
+        }
+
+        function renderVinyl(release) {
+            // Build meta line
+            const metaParts = [];
+            if (release.format) {
+                if (release.format.size) metaParts.push(release.format.size);
+                if (release.format.type) metaParts.push(release.format.type);
+                if (release.format.content) metaParts.push(release.format.content);
+            }
+            if (release.stock?.total != null && release.stock?.remaining != null) {
+                if (release.stock.remaining === 0) {
+                    metaParts.push('sold out');
+                } else {
+                    metaParts.push(`${release.stock.remaining} of ${release.stock.total} remaining`);
+                }
+            }
+            const metaLine = metaParts.join(' • ');
+
+            // Build carousel
+            let carouselHtml = '';
+            if (release.carousel?.length > 0) {
+                const isMobileViewport = window.matchMedia('(max-width: 600px)').matches;
+                const slidesHtml = release.carousel.map((slide, i) => {
+                    if (slide.type === 'image') {
+                        const lazy = i > 0 ? ' loading="lazy"' : '';
+                        return `<div class="carousel-slide${i === 0 ? ' active' : ''}" role="tabpanel" aria-label="Slide ${i + 1}">
+                            <img src="${slide.src}" alt="${escapeHtml(slide.alt)}"${lazy}>
+                        </div>`;
+                    } else if (slide.type === 'video') {
+                        // small tier on phones, balanced elsewhere (any number of videos)
+                        const src = isMobileViewport && slide.small ? slide.small : slide.balanced;
+                        return `<div class="carousel-slide${i === 0 ? ' active' : ''}" role="tabpanel" aria-label="Slide ${i + 1}">
+                            <div class="lathe-video">
+                                <video controls playsinline preload="none" poster="${slide.poster}">
+                                    <source src="${src}" type="video/mp4">
+                                    ${escapeHtml(slide.alt)}
+                                </video>
+                            </div>
+                        </div>`;
+                    }
+                    return '';
+                }).join('');
+
+                const indicatorsHtml = release.carousel.map((_, i) =>
+                    `<button class="indicator${i === 0 ? ' active' : ''}" aria-label="Go to slide ${i + 1}" onclick="goToSlide(${i})"></button>`
+                ).join('');
+
+                carouselHtml = `
+                    <div class="carousel-container">
+                        <div class="carousel" id="carousel" role="tablist" aria-label="Album images">
+                            ${slidesHtml}
+                        </div>
+                        <div class="carousel-nav">
+                            <button class="carousel-btn" aria-label="Previous slide" onclick="changeSlide(-1)">← prev</button>
+                            <button class="carousel-btn" aria-label="Next slide" onclick="changeSlide(1)">next →</button>
+                        </div>
+                        <div class="carousel-indicators">
+                            ${indicatorsHtml}
+                        </div>
+                    </div>`;
+            }
+
+            // Build tracklist
+            let tracklistHtml = '';
+            if (release.tracks?.length > 0) {
+                const tracksHtml = release.tracks.map(t =>
+                    `<li class="track">
+                        <span class="track-number">${t.number}.</span>
+                        <span class="track-title">${t.link === false
+                            ? escapeHtml(t.title)
+                            : `<a href="/songs/${t.slug}.html">${escapeHtml(t.title)}</a>`}</span>
+                    </li>`
+                ).join('');
+
+                const downloadAllHtml = release.download
+                    ? `<a href="${release.download.path}" download class="download-all-btn">download all • ${release.download.size}</a>`
+                    : '';
+
+                tracklistHtml = `
+                    <section class="tracklist">
+                        <div class="tracklist-header">
+                            <h2>tracks</h2>
+                            ${downloadAllHtml}
+                        </div>
+                        <ol class="track-list">
+                            ${tracksHtml}
+                        </ol>
+                    </section>`;
+            }
+
+            document.getElementById('release-content').innerHTML = `
+                <div class="album-info">
+                    <div class="album-header">
+                        <span class="binary-indicator">${release.binary || ''}</span>
+                        <h2>${escapeHtml(release.title)}</h2>
+                    </div>
+                    <div class="album-meta">${metaLine}</div>
+                </div>
+                ${carouselHtml}
+                ${tracklistHtml}
+                ${buildPurchaseHtml(release)}`;
+
+            setupCarouselKeyboard();
+        }
+
+        function renderPainting(release) {
+            // Build meta line
+            const metaParts = [];
+            if (release.format) {
+                if (release.format.size) metaParts.push(release.format.size);
+                if (release.format.type) metaParts.push(release.format.type);
+            }
+            if (release.stock?.total != null && release.stock?.remaining != null) {
+                metaParts.push(`${release.stock.remaining} of ${release.stock.total} remaining`);
+            }
+            const metaLine = metaParts.join(' • ');
+
+            // Artwork image
+            let artworkHtml = '';
+            if (release.releaseArtwork) {
+                artworkHtml = `
+                    <div class="release-artwork">
+                        <div class="release-artwork-frame">
+                            <img src="${release.releaseArtwork}" alt="${escapeHtml(release.title)}" onclick="openLightbox(this.src, this.alt)">
+                        </div>
+                    </div>`;
+            }
+
+            // Description section — uses meta line as section label
+            let descriptionHtml = '';
+            const descSource = release.descriptionHtml || release.description;
+            if (descSource) {
+                const content = release.descriptionHtml ? descSource : escapeHtml(descSource);
+                descriptionHtml = `
+                <div class="section">
+                    <div class="section-header" role="button" tabindex="0" onclick="toggleSection('about')">
+                        <span>${metaLine}</span>
+                        <span class="toggle" id="about-toggle">[ - ]</span>
+                    </div>
+                    <div class="section-content open" id="about">
+                        <p class="details-description">${content}</p>
+                    </div>
+                </div>`;
+            }
+
+            // Details section
+            const downloadHtml = release.pdfDownload
+                ? `<a href="${release.pdfDownload}" target="_blank" class="download-all-btn">download hi-res • ${release.pdfSize || 'pdf'}</a>`
+                : '';
+
+            const detailsHtml = `
+                <div class="section">
+                    <div class="section-header" role="button" tabindex="0" onclick="toggleSection('details')">
+                        <span>details</span>
+                        <span class="toggle" id="details-toggle">[ - ]</span>
+                    </div>
+                    <div class="section-content open" id="details">
+                        ${buildSpecsGrid(release)}
+                        ${downloadHtml ? `<div style="margin-top: 15px;">${downloadHtml}</div>` : ''}
+                    </div>
+                </div>`;
+
+            document.getElementById('release-content').innerHTML = `
+                <div class="album-info">
+                    <div class="album-header">
+                        <span class="binary-indicator">${release.binary || ''}</span>
+                        <h2>${escapeHtml(release.title)}</h2>
+                    </div>
+                </div>
+                ${artworkHtml}
+                ${descriptionHtml}
+                ${detailsHtml}
+                ${buildPurchaseHtml(release)}`;
+        }
+
+        function renderPage(release) {
+            const metaLine = [release.format?.type, release.format?.date || release.date].filter(Boolean).join(' · ');
+
+            // Build carousel
+            let carouselHtml = '';
+            if (release.carousel?.length > 0) {
+                const slidesHtml = release.carousel.map((slide, i) => {
+                    const lazy = i > 0 ? ' loading="lazy"' : '';
+                    const img = `<img src="${slide.src}" alt="${escapeHtml(slide.alt)}"${lazy}>`;
+                    const content = release.link
+                        ? `<a href="${release.link}" target="_blank" rel="noopener noreferrer">${img}</a>`
+                        : img;
+                    return `<div class="carousel-slide${i === 0 ? ' active' : ''}" role="tabpanel" aria-label="Slide ${i + 1}">
+                        ${content}
+                    </div>`;
+                }).join('');
+
+                const indicatorsHtml = release.carousel.map((_, i) =>
+                    `<button class="indicator${i === 0 ? ' active' : ''}" aria-label="Go to slide ${i + 1}" onclick="goToSlide(${i})"></button>`
+                ).join('');
+
+                carouselHtml = `
+                    <div class="carousel-container">
+                        <div class="carousel" id="carousel" role="tablist" aria-label="Screenshots">
+                            ${slidesHtml}
+                        </div>
+                        <div class="carousel-nav">
+                            <button class="carousel-btn" aria-label="Previous slide" onclick="changeSlide(-1)">← prev</button>
+                            <button class="carousel-btn" aria-label="Next slide" onclick="changeSlide(1)">next →</button>
+                        </div>
+                        <div class="carousel-indicators">
+                            ${indicatorsHtml}
+                        </div>
+                    </div>`;
+            }
+
+            // Description section (supports pre-formatted HTML via descriptionHtml)
+            let descriptionHtml = '';
+            const descSource = release.descriptionHtml || release.description;
+            if (descSource) {
+                const useHtml = !!release.descriptionHtml;
+                const paragraphs = descSource.split('\n\n').map(p =>
+                    `<p class="details-description">${useHtml ? p : escapeHtml(p)}</p>`
+                ).join('');
+                descriptionHtml = `
+                <div class="section">
+                    <div class="section-header" role="button" tabindex="0" onclick="toggleSection('about')">
+                        <span>${metaLine}</span>
+                        <span class="toggle" id="about-toggle">[ - ]</span>
+                    </div>
+                    <div class="section-content open" id="about">
+                        ${paragraphs}
+                    </div>
+                </div>`;
+            }
+
+            // Link CTA
+            let linkHtml = '';
+            if (release.link) {
+                linkHtml = `
+                <div style="margin: 30px 0;">
+                    <a href="${release.link}" target="_blank" rel="noopener noreferrer" class="download-all-btn">${escapeHtml(release.linkLabel || 'visit')}</a>
+                </div>`;
+            }
+
+            document.getElementById('release-content').classList.add('release-page');
+            document.getElementById('release-content').innerHTML = `
+                <div class="album-info">
+                    <div class="album-header">
+                        <span class="binary-indicator">${release.binary || ''}</span>
+                        <h2>${escapeHtml(release.title)}</h2>
+                    </div>
+                </div>
+                ${carouselHtml}
+                ${descriptionHtml}
+                ${linkHtml}`;
+
+            setupCarouselKeyboard();
+        }
+
+        function buildSpecsGrid(release) {
+            if (!release.specs) return '';
+            const items = Object.entries(release.specs)
+                .map(([key, value]) => {
+                    const label = specsLabels[key] || key;
+                    return `<dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd>`;
+                }).join('');
+            if (!items) return '';
+            return `<dl class="metadata-grid">${items}</dl>`;
+        }
+
+        function buildPurchaseHtml(release) {
+            if (release.price == null || !release.shipping) return '';
+
+            const shippingKeys = Object.keys(release.shipping);
+            const firstKey = shippingKeys[0];
+            const firstCost = release.shipping[firstKey].cost;
+            const canBuy = hasStripeLinks(release);
+
+            const shippingOptionsHtml = shippingKeys.map((key, i) => {
+                const zone = release.shipping[key];
+                return `<label class="shipping-option">
+                    <input type="radio" name="shipping" value="${key}"${i === 0 ? ' checked' : ''}>
+                    <span class="shipping-details">
+                        <span class="zone">${escapeHtml(zone.label)}</span>
+                        <span class="cost">${zone.cost != null ? '£' + zone.cost : 'tbc'}</span>
+                    </span>
+                </label>`;
+            }).join('');
+
+            const buttonText = canBuy ? 'buy now' : 'available soon';
+            const buttonClass = canBuy ? 'buy-now-button' : 'buy-now-button disabled';
+            const buttonOnclick = canBuy ? ' onclick="proceedToCheckout()"' : '';
+
+            return `
+                <section class="purchase-section">
+                    <div class="price">£${release.price}</div>
+                    <div class="shipping-selector">
+                        <h3>shipping</h3>
+                        <div class="shipping-options">
+                            ${shippingOptionsHtml}
+                        </div>
+                        <div class="total-price">
+                            total: ${firstCost != null ? '£<span id="total">' + (release.price + firstCost) + '</span>' : '<span id="total">tbc</span>'}
+                        </div>
+                    </div>
+                    <button class="${buttonClass}"${buttonOnclick}>
+                        ${buttonText}
+                    </button>
+                </section>`;
+        }
+
+        // Carousel
+        function changeSlide(direction) {
+            const total = currentRelease.carousel.length;
+            if (total === 0) return;
+            currentSlide = (currentSlide + direction + total) % total;
+            updateCarousel();
+        }
+
+        function goToSlide(slideIndex) {
+            currentSlide = slideIndex;
+            updateCarousel();
+        }
+
+        function updateCarousel() {
+            document.querySelectorAll('.carousel-slide').forEach((slide, index) => {
+                slide.classList.toggle('active', index === currentSlide);
+                const video = slide.querySelector('video');
+                if (video && !slide.classList.contains('active')) video.pause();
+            });
+            document.querySelectorAll('.indicator').forEach((indicator, index) => {
+                indicator.classList.toggle('active', index === currentSlide);
+            });
+        }
+
+        // Audit fix (e): keyboard navigation for carousel
+        function setupCarouselKeyboard() {
+            const carousel = document.getElementById('carousel');
+            if (!carousel) return;
+            document.addEventListener('keydown', function(e) {
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+                if (e.key === 'ArrowLeft') { changeSlide(-1); e.preventDefault(); }
+                if (e.key === 'ArrowRight') { changeSlide(1); e.preventDefault(); }
+            });
+        }
+
+        // Purchase
+        function updateTotal() {
+            const selectedKey = document.querySelector('input[name="shipping"]:checked').value;
+            const cost = currentRelease.shipping[selectedKey].cost;
+            document.getElementById('total').textContent = cost != null ? currentRelease.price + cost : 'tbc';
+        }
+
+        function proceedToCheckout() {
+            const selectedKey = document.querySelector('input[name="shipping"]:checked').value;
+            const link = currentRelease.stripeLinks[selectedKey];
+            if (link) window.open(link, '_blank');
+        }
+
+        // Lightbox
+        function openLightbox(src, alt) {
+            const overlay = document.createElement('div');
+            overlay.className = 'lightbox';
+            overlay.innerHTML = `<img src="${src}" alt="${escapeHtml(alt)}">`;
+            overlay.addEventListener('click', () => overlay.remove());
+            document.body.appendChild(overlay);
+
+            function onKey(e) {
+                if (e.key === 'Escape') {
+                    overlay.remove();
+                    document.removeEventListener('keydown', onKey);
+                }
+            }
+            document.addEventListener('keydown', onKey);
+        }
+
+        function toggleSection(id) {
+            const content = document.getElementById(id);
+            const toggle = document.getElementById(id + '-toggle');
+            content.classList.toggle('open');
+            toggle.textContent = content.classList.contains('open') ? '[ - ]' : '[ + ]';
+        }
+
+        function bindSectionKeyboard() {
+            document.querySelectorAll('.section-header').forEach(el => {
+                el.addEventListener('keydown', e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        el.click();
+                    }
+                });
+            });
+        }
+
+        // Initialize
+        loadRelease().then(bindSectionKeyboard);
+    </script>
+</body>
+</html>

@@ -118,7 +118,7 @@
             if (writing.artwork) {
                 document.querySelector('meta[property="og:image"]').setAttribute('content', `https://radtypo.com/images/${writing.artwork}`);
             }
-            document.querySelector('meta[property="og:url"]').setAttribute('content', window.location.href);
+            document.querySelector('meta[property="og:url"]').setAttribute('content', `https://radtypo.com/poems/${writingId}.html`);
             document.querySelector('meta[name="description"]').setAttribute('content', description);
             document.querySelector('meta[property="og:description"]').setAttribute('content', description);
             document.querySelector('link[rel="canonical"]').setAttribute('href', `https://radtypo.com/poems/${writingId}.html`);

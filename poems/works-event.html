@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- generated from poems-template.html by scripts/build_pages.py: edit the template, not this file -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="i went to your works event. a poem by rad.typo. 2025.">
+    <title id="page-title">works event — rad.typo</title>
+    <meta property="og:title" content="works event">
+    <meta property="og:description" content="i went to your works event. a poem by rad.typo. 2025.">
+    <meta property="og:image" content="https://radtypo.com/images/works-event-artwork.jpg">
+    <meta property="og:url" content="https://radtypo.com/poems/works-event.html">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="rad.typo">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://radtypo.com/poems/works-event.html">
+    <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/fonts.css">
+    <link rel="stylesheet" href="/css/tokens.css?v=2">
+    <link rel="stylesheet" href="/css/site.css?v=3">
+    <link rel="alternate" type="application/rss+xml" title="rad.typo" href="/feed.xml">
+    <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+    <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+    <style>
+
+        .writing-info { margin-bottom: var(--s7); }
+        .writing-header { display: flex; align-items: center; gap: var(--s4); margin-bottom: var(--s5); }
+        .writing-header h2 { margin: 0; font-weight: bold; }
+        .writing-meta { color: var(--muted); font-size: var(--t-ui); }
+
+        .artwork-container { text-align: center; margin: var(--s6) 0; }
+        .writing-artwork { max-width: 100%; max-height: 400px; cursor: pointer; }
+
+        .writing-text {
+            white-space: pre-line;
+            line-height: var(--leading);
+            font-family: var(--mono);
+        }
+
+        .metadata-grid { display: grid; grid-template-columns: auto 1fr; gap: var(--s2) var(--s4); }
+        .metadata-grid dt { color: var(--muted); font-weight: normal; }
+        .metadata-grid dd { margin: 0; }
+
+        .loading { text-align: center; padding: var(--s7); color: var(--muted); }
+        .error { text-align: center; padding: var(--s7); color: #c00; }
+
+        @media (max-width: 600px) {
+            .metadata-grid { grid-template-columns: 1fr; gap: var(--s1); }
+            .metadata-grid dt { margin-top: var(--s3); }
+            .metadata-grid dt:first-child { margin-top: 0; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <a href="/" class="back">← back</a>
+        <h1><a href="/" class="site-title">rad.typo</a></h1>
+        <div class="status">
+            derry: <span id="weather-temp">-</span>°C <span id="weather-icon">⛅</span> |
+            kp: <span class="kp-circle"></span><span id="kp-value">-</span> |
+            cpu: <span id="cpu-temp">-</span>°C<span class="breathing-dots"></span>
+        </div>
+    </header>
+
+    <div id="content">
+        <div class="loading">loading...</div>
+    </div>
+
+    <footer class="footer">
+        └─ <a href="/infrastructure.html">infrastructure</a> | <a href="/telemetry.html">telemetry</a> | <a href="/sitemap.html">sitemap</a> | <a href="/rss.html">rss</a>
+    </footer>
+
+    <script src="/js/status.js?v=2"></script>
+    <script>
+        function getWritingId() {
+            let id = new URLSearchParams(window.location.search).get('id');
+            if (!id) {
+                const match = window.location.pathname.match(/\/poems\/([^/]+)\.html$/);
+                if (match) id = match[1];
+            }
+            return id;
+        }
+
+        const writingId = getWritingId();
+
+        async function loadWriting() {
+            if (!writingId) { showError('No writing specified'); return; }
+            try {
+                const response = await fetch('/data/poems.json');
+                const writings = await response.json();
+                const writing = writings[writingId];
+                if (!writing) { showError(`Writing "${writingId}" not found`); return; }
+                renderWriting(writing);
+            } catch (error) {
+                console.error('Failed to load writing:', error);
+                showError('Failed to load writing');
+            }
+        }
+
+        function showError(message) {
+            document.getElementById('content').innerHTML = `
+                <div class="error">
+                    <p>${message}</p>
+                    <p><a href="/">← back to home</a></p>
+                </div>`;
+        }
+
+        function buildPoemDescription(writing) {
+            let firstLine = writing.text ? writing.text.split('\n')[0] : '';
+            firstLine = firstLine.replace(/<[^>]*>/g, '').replace(/[.,\-–—;:!?\s]+$/, '');
+            const year = (writing.date || '').slice(0, 4);
+            return `${firstLine}. a poem by rad.typo. ${year}.`;
+        }
+
+        function renderWriting(writing) {
+            const description = buildPoemDescription(writing);
+            document.getElementById('page-title').textContent = `${writing.title} — rad.typo`;
+            document.querySelector('meta[property="og:title"]').setAttribute('content', writing.title);
+            if (writing.artwork) {
+                document.querySelector('meta[property="og:image"]').setAttribute('content', `https://radtypo.com/images/${writing.artwork}`);
+            }
+            document.querySelector('meta[property="og:url"]').setAttribute('content', `https://radtypo.com/poems/${writingId}.html`);
+            document.querySelector('meta[name="description"]').setAttribute('content', description);
+            document.querySelector('meta[property="og:description"]').setAttribute('content', description);
+            document.querySelector('link[rel="canonical"]').setAttribute('href', `https://radtypo.com/poems/${writingId}.html`);
+            document.getElementById('content').innerHTML = `
+                <div class="writing-info">
+                    <div class="writing-header">
+                        <h2>${writing.title}</h2>
+                    </div>
+                    <div class="writing-meta">${writing.date}</div>
+                </div>
+
+                ${writing.artwork ? `<div class="artwork-container">
+                    <img src="/images/${writing.artwork}"
+                         alt="${writing.title} artwork"
+                         class="writing-artwork">
+                </div>` : ''}
+
+                <div class="section">
+                    <div class="section-header" role="button" tabindex="0" onclick="toggleSection('text')">
+                        <span>${writing.type}</span>
+                        <span class="toggle" id="text-toggle">[ - ]</span>
+                    </div>
+                    <div class="section-content open" id="text">
+                        <div class="writing-text">${writing.text}</div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-header" role="button" tabindex="0" onclick="toggleSection('details')">
+                        <span>details</span>
+                        <span class="toggle" id="details-toggle">[ + ]</span>
+                    </div>
+                    <div class="section-content" id="details">
+                        <dl class="metadata-grid">
+                            <dt>composition date</dt>
+                            <dd>${writing.details?.composition_date || ''}</dd>
+                            <dt>publication date</dt>
+                            <dd>${writing.details?.publication_date || ''}</dd>
+                        </dl>
+                    </div>
+                </div>`;
+        }
+
+        function toggleSection(id) {
+            const content = document.getElementById(id);
+            const toggle = document.getElementById(id + '-toggle');
+            content.classList.toggle('open');
+            toggle.textContent = content.classList.contains('open') ? '[ - ]' : '[ + ]';
+        }
+
+        function bindSectionKeyboard() {
+            document.querySelectorAll('.section-header').forEach(el => {
+                el.addEventListener('keydown', e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        el.click();
+                    }
+                });
+            });
+        }
+
+        // Initialize
+        loadWriting().then(bindSectionKeyboard);
+    </script>
+</body>
+</html>

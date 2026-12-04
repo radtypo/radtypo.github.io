@@ -46,17 +46,13 @@ RewriteRule ^writing/(.*)$ /poems/$1 [R=301,L]
 # Redirect old /albums/ URLs to /releases/
 RewriteRule ^albums/(.*)$ /releases/$1 [R=301,L]
 
-# Poem pages: /poems/works-event.html -> /poems-template.html?id=works-event
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteRule ^poems/([^/]+)\.html$ /poems-template.html?id=$1 [L,QSA]
+# Song, poem and release pages are real files (songs/, poems/, releases/), built from the
+# templates by scripts/build_pages.py, so an unknown slug is a true 404, not a template page.
 
-# Song pages: /songs/bad-fortune.html -> /song-template.html?id=bad-fortune
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteRule ^songs/([^/]+)\.html$ /song-template.html?id=$1 [L,QSA]
-
-# Release pages: /releases/hard-hitter.html -> /release-template.html?id=hard-hitter
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteRule ^releases/([^/]+)\.html$ /release-template.html?id=$1 [L,QSA]
+# Missing pages: the site's own 404 page, with a real 404 status
+ErrorDocument 404 /404.html
+# Blocked files get the same page (still a 403 status): no Apache default page, no version
+ErrorDocument 403 /404.html
 
 # ── Private data: never serve ───────────────────────────────
 <FilesMatch "^(subscribers\.csv|subscribe_log\.txt)$">
