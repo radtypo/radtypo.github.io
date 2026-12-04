@@ -5,6 +5,8 @@ Lists every page that index.html or sitemap.html links to, so it follows the
 same rule as the site: unreleased songs aren't linked, so they aren't listed.
 <lastmod> comes from the song/poem/release date when it is a full YYYY-MM-DD.
 
+rss.html (the page the footer links) gets the newest 12 of them as a list.
+
 feed.xml (RSS 2.0) lists the homepage entries in homepage order, newest first:
 songs, poems and releases with a full date on or before today. Entries marked
 "upcoming" or dated in the future are left out until the script is run again.
@@ -22,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://radtypo.com"
 SOURCES = ["index.html", "sitemap.html"]
 # top-level pages worth listing even if the homepage doesn't link them
-EXTRA = ["/", "/radio.html", "/sitemap.html", "/infrastructure.html", "/telemetry.html", "/releases.html"]
+EXTRA = ["/", "/radio.html", "/sitemap.html", "/infrastructure.html", "/telemetry.html", "/releases.html", "/rss.html"]
 FULL_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -69,6 +71,7 @@ KIND = {"songs": "song", "poems": "poem", "releases": "release", "essays": "essa
 index = (ROOT / "index.html").read_text(encoding="utf-8")
 today = date.today().isoformat()
 items = []
+rows = []   # the same entries as html, for rss.html's "latest" list
 for li in re.finditer(r'<li class="([^"]*)" data-type="(\w+)" data-date="([^"]*)">(.*?)</li>', index, re.S):
     classes, kind, d, body = li.groups()
     if "upcoming" in classes or not FULL_DATE.match(d) or d > today:
@@ -87,6 +90,9 @@ for li in re.finditer(r'<li class="([^"]*)" data-type="(\w+)" data-date="([^"]*)
     items.append(f"    <item><title>{escape(title)}</title><link>{link}</link><guid>{link}</guid>"
                  f"<pubDate>{when}</pubDate><category>{KIND.get(kind, kind)}</category>"
                  f"<description>{escape(summary)}</description></item>")
+    rows.append(f'            <li class="item"><div class="item-info"><span class="item-date">{d}</span>'
+                f'<span class="item-title"><a href="{escape(href)}">{escape(title)}</a></span></div>'
+                f'<div class="album-details">{escape(summary)}</div></li>')
 
 newest = items and re.search(r"<pubDate>(.*?)</pubDate>", items[0]).group(1)
 feed = ['<?xml version="1.0" encoding="UTF-8"?>',
@@ -103,3 +109,10 @@ feed = ['<?xml version="1.0" encoding="UTF-8"?>',
         "</rss>"]
 (ROOT / "feed.xml").write_text("\n".join(l for l in feed if l) + "\n", encoding="utf-8")
 print(f"feed.xml: {len(items)} items")
+
+# rss.html: the page the footer's rss link opens (browsers show feed.xml as raw code)
+rss = (ROOT / "rss.html").read_text(encoding="utf-8")
+rss = re.sub(r"(<!-- feed:start[^>]*-->\n).*?(<!-- feed:end -->)",
+             lambda m: m.group(1) + "".join(r + "\n" for r in rows[:12]) + m.group(2), rss, flags=re.S)
+(ROOT / "rss.html").write_text(rss, encoding="utf-8")
+print(f"rss.html: latest {min(len(rows), 12)}")

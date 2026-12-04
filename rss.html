@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="follow rad.typo in a feed reader: new songs, poems and releases as they’re published">
+    <meta property="og:title" content="rss - rad.typo">
+    <meta property="og:description" content="follow rad.typo in a feed reader: new songs, poems and releases as they’re published">
+    <meta property="og:image" content="https://radtypo.com/images/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="https://radtypo.com/rss.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="rad.typo">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>rss - rad.typo</title>
+    <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/fonts.css">
+    <link rel="stylesheet" href="/css/tokens.css?v=2">
+    <link rel="stylesheet" href="/css/site.css?v=3">
+    <link rel="alternate" type="application/rss+xml" title="rad.typo" href="/feed.xml">
+    <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+    <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+    <style>
+        .feed-address { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); margin: var(--s4) 0 var(--s7); }
+        .prose .item-list { max-width: none; }   /* the list uses the full column, like the homepage */
+        .feed-address code { background: var(--wash); padding: var(--s2) var(--s3); font-size: var(--t-ui); user-select: all; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <a href="/" class="back">← back</a>
+        <h1><a href="/" class="site-title">rad.typo</a></h1>
+        <div class="status">
+            derry: <span id="weather-temp">-</span>°C <span id="weather-icon">⛅</span> |
+            kp: <span class="kp-circle"></span><span id="kp-value">-</span> |
+            cpu: <span id="cpu-temp">-</span>°C<span class="breathing-dots"></span>
+        </div>
+    </header>
+
+    <main class="prose">
+        <h2>rss</h2>
+        <p>A feed lets you follow rad.typo without coming back to check. Each new song, poem and release arrives in your feed reader when it’s published. There’s no account and no sign-up.</p>
+        <p>Copy this address into any feed reader app, such as NetNewsWire, Feedly or Inoreader:</p>
+        <div class="feed-address">
+            <code id="feed-url">https://radtypo.com/feed.xml</code>
+            <button class="btn" id="copy-feed" type="button" hidden>copy</button>
+        </div>
+
+        <h2>latest</h2>
+        <ul class="item-list">
+<!-- feed:start (filled by scripts/build_sitemap.py) -->
+            <li class="item"><div class="item-info"><span class="item-date">2026-12-04</span><span class="item-title"><a href="/songs/unholy-communion.html">unholy communion</a></span></div><div class="album-details">song</div></li>
+            <li class="item"><div class="item-info"><span class="item-date">2026-12-03</span><span class="item-title"><a href="/404-song-not-found.html">404: song not found (but still emitting co₂)</a></span></div><div class="album-details">release · essay · html</div></li>
+            <li class="item"><div class="item-info"><span class="item-date">2026-11-27</span><span class="item-title"><a href="/songs/think-of-a-colour.html">think of a colour</a></span></div><div class="album-details">song</div></li>
+            <li class="item"><div class="item-info"><span class="item-date">2026-11-20</span><span class="item-title"><a href="/songs/liminal-depths.html">liminal depths</a></span></div><div class="album-details">song</div></li>
+            <li class="item"><div class="item-info"><span class="item-date">2026-11-13</span><span class="item-title"><a href="/releases/liminal-depths.html">liminal depths</a></span></div><div class="album-details">release · 12" • lathe cut • 8 songs</div></li>
+            <li class="item"><div class="item-info"><span class="item-date">2026-11-13</span><span class="item-title"><a href="/songs/method-to-her-madness.html">method to her madness</a></span></div><div class="album-details">song</div></li>
+            <li class="item"><div class="item-info"><span class="item-date">2026-04-29</span><span class="item-title"><a href="/releases/phonetic-rhythms.html">phonetic rhythms</a></span></div><div class="album-details">release · drum machine · html</div></li>
+            <li class="item"><div class="item-info"><span class="item-date">2026-04-22</span><span class="item-title"><a href="/poems/druid-mechanics.html">druid mechanics</a></span></div><div class="album-details">poem</div></li>
+            <li class="item"><div class="item-info"><span class="item-date">2026-04-15</span><span class="item-title"><a href="/poems/leave-your-personal-belongings.html">leave your personal belongings</a></span></div><div class="album-details">poem</div></li>
+            <li class="item"><div class="item-info"><span class="item-date">2026-04-08</span><span class="item-title"><a href="/poems/slam-ready.html">slam-ready</a></span></div><div class="album-details">poem</div></li>
+            <li class="item"><div class="item-info"><span class="item-date">2026-04-06</span><span class="item-title"><a href="/releases/life-without-buildings-lyrics.html">life without buildings</a></span></div><div class="album-details">release · fansite · html</div></li>
+            <li class="item"><div class="item-info"><span class="item-date">2026-04-01</span><span class="item-title"><a href="/poems/cop-killer-to-tv-cop.html">cop killer to tv cop</a></span></div><div class="album-details">poem</div></li>
+<!-- feed:end -->
+        </ul>
+    </main>
+
+    <footer class="footer">
+        └─ <a href="/infrastructure.html">infrastructure</a> | <a href="/telemetry.html">telemetry</a> | <a href="/sitemap.html">sitemap</a> | <a href="/rss.html">rss</a>
+    </footer>
+
+    <script src="/js/status.js?v=2"></script>
+    <script>
+        // copy needs the clipboard API; without it the address is still select-all on tap
+        const btn = document.getElementById('copy-feed');
+        if (navigator.clipboard) {
+            btn.hidden = false;
+            btn.addEventListener('click', () => navigator.clipboard.writeText(document.getElementById('feed-url').textContent)
+                .then(() => { btn.textContent = 'copied'; setTimeout(() => btn.textContent = 'copy', 2000); }));
+        }
+    </script>
+</body>
+</html>

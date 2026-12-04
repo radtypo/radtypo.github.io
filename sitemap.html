@@ -32,6 +32,11 @@
         .tree { white-space: pre; line-height: var(--leading); }
         .tree a { color: var(--link); text-decoration: none; }
         .tree a:hover { text-decoration: underline; }
+        /* each tree line: branch glyphs, then the name; a long name wraps under itself (hanging indent) */
+        .tree.rows { white-space: normal; }
+        .tree .tl { display: flex; }
+        .tree .g { flex: none; white-space: pre; }
+        .tree .n { min-width: 0; overflow-wrap: anywhere; }
         .chrono-item { margin: var(--s2) 0; padding-left: var(--s4); border-left: 2px solid var(--muted); }
         .chrono-item a { color: var(--link); text-decoration: none; }
         .chrono-item a:hover { text-decoration: underline; }
@@ -181,11 +186,23 @@
     </div>
 
     <footer class="footer">
-        └─ <a href="/infrastructure.html">infrastructure</a> | <a href="/telemetry.html">telemetry</a> | <a href="/sitemap.html">sitemap</a> | <a href="/feed.xml">rss</a>
+        └─ <a href="/infrastructure.html">infrastructure</a> | <a href="/telemetry.html">telemetry</a> | <a href="/sitemap.html">sitemap</a> | <a href="/rss.html">rss</a>
     </footer>
 
     <script src="/js/status.js?v=2"></script>
     <script>
+        // split the plain-text tree into rows so long names wrap with a hanging indent;
+        // without JS it stays the plain text it's written as (edit the tree as text, as before)
+        (function () {
+            const tree = document.querySelector('.tree');
+            if (!tree) return;
+            tree.innerHTML = tree.innerHTML.replace(/\s+$/, '').split('\n').map(line => {
+                const m = line.match(/^([│├└─\s]*)(.*)$/);
+                return `<div class="tl"><span class="g">${m[1]}</span><span class="n">${m[2]}</span></div>`;
+            }).join('');
+            tree.classList.add('rows');
+        })();
+
         function showView(view) {
             document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
             document.querySelectorAll('.toggle button').forEach(b => b.classList.remove('active'));
