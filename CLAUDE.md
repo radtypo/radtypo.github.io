@@ -85,7 +85,7 @@ All content pages share the same head/header/footer/status-bar pattern:
 **Header:**
 ```html
 <header class="header">
-    <a href="/" class="back">← back</a>
+    <a href="/" class="back">← home</a>
     <h1><a href="/" class="site-title">rad.typo</a></h1>
     <div class="status">
         derry: <span id="weather-temp">-</span>°C <span id="weather-icon">⛅</span> |
@@ -126,7 +126,12 @@ It reads `other_vhosts_access.log` and `.1` (and `.2.gz` only while yesterday is
 
 ## Radio Player
 
-`radio.html` is a minimal shuffle-only music player (Fisher-Yates queue, play/pause + skip, no persistence).
+`radio.html` plays every released song (same rule as above), newest first in the queue, shuffled by default (Fisher-Yates bag, so nothing repeats until all have played). Layout: the artwork large beside title, scrubber (a native range input), transport and toggles (shuffle · loop · lyrics), "up next", then the queue with thumbnails (`data/thumbs.json`). Everything is inline in the page; no autoplay: it cues a song and waits for play.
+
+- **Remembers** (localStorage): `rt_radio_resume` (the song you were on and the second you reached, so the button reads "resume 2:14"; saved as soon as a song is chosen, then once a second) and `rt_radio_lyrics` (lyrics open or closed). Durations are cached per tab in sessionStorage (`rt_radio_durations`), probed one file at a time, metadata only, to spare the Pi.
+- **Lyrics** come from `songs.json`; only `<em>` passes through, everything else is escaped.
+- **Keys:** space play/pause, ← → 10 s, shift+← → or `n`/`p` previous/next, `s` shuffle, `l` loop. Media keys and the lock screen work through the Media Session API.
+- A file that fails to load is struck through and skipped; after as many failures in a row as there are songs, it stops trying.
 
 ## Key Files
 
@@ -140,7 +145,7 @@ It reads `other_vhosts_access.log` and `.1` (and `.2.gz` only while yesterday is
 | `release-template.html` | Release page template (`/releases/<id>.html` via `.htaccess`) |
 | `index.html` | Homepage (chronological feed with filters) |
 | `sitemap.html` | Full site map (tree + chrono views) — update manually when adding content |
-| `radio.html` | Minimal shuffle player |
+| `radio.html` | rad.io: artwork-led shuffle player with lyrics, resume and keyboard (see Radio Player) |
 | `songs/`, `poems/`, `releases/*.html` | Generated pages (`scripts/build_pages.py`); `releases/` also holds release media (zips, videos, stills) |
 | `404.html` | The not-found page Apache serves for missing (and blocked) URLs; links must be site-absolute |
 | `scripts/clean_images.py` | Keeps camera metadata (GPS above all) out of images. `--strip FILE…` removes EXIF/XMP losslessly (jpegtran; rotates pixels if the photo relied on an orientation tag). The pre-commit hook (`scripts/pre-commit`, install once per clone with `ln -sf ../../scripts/pre-commit .git/hooks/pre-commit`) refuses commits adding images with metadata, or whose generated pages are out of date. A photo already published with GPS needs a new filename after cleaning (images are cached 30 days). |

@@ -13,6 +13,7 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="rad.typo">
     <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://radtypo.com/radio.html">
     <title>radio — rad.typo</title>
     <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/fonts.css">
@@ -23,142 +24,60 @@
     <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
     <style>
-
         .site-title { color: inherit; text-decoration: none; }
         .site-title:hover { text-decoration: none; }
-
-        /* filter row: fit one line on phones; each | sticks to the next word so a wrap never strands one */
         @media (max-width: 600px) { .filter-nav { font-size: var(--t-ui); } }
 
+        /* now playing: the sleeve beside the title and controls */
+        .np { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6); align-items: start; margin: var(--s5) 0 var(--s6); }
+        .art { margin: 0; aspect-ratio: 1; background: var(--wash); }
+        .art img { display: block; width: 100%; height: 100%; object-fit: cover; transition: opacity .4s; }
+        .art img.fading { opacity: 0; }
+        .info { display: flex; flex-direction: column; gap: var(--s4); min-height: 100%; }
+        .info h2 { font-size: var(--t-display); margin: 0; overflow-wrap: anywhere; }
+        .info .meta { margin: 0; }
+        .info .grow { flex: 1; }
 
-        /* Now playing deck */
-        .deck {
-            margin: var(--s5) 0 var(--s6);
-            padding: var(--s5) 0;
-            border-top: 1px solid var(--ink);
-            border-bottom: 1px solid var(--ink);
-        }
+        /* the scrubber: a native range input, drawn as a 2px line that fills with ink, square handle */
+        .scrub { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 28px; margin: 0; background: transparent; cursor: pointer; --p: 0%; }
+        .scrub::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(var(--ink), var(--ink)) 0 / var(--p) 100% no-repeat, var(--rule); }
+        .scrub::-moz-range-track { height: 2px; background: var(--rule); }
+        .scrub::-moz-range-progress { height: 2px; background: var(--ink); }
+        .scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -5px; background: var(--ink); border: 0; border-radius: var(--radius); }
+        .scrub::-moz-range-thumb { width: 12px; height: 12px; background: var(--ink); border: 0; border-radius: var(--radius); }
+        .scrub:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+        .times { display: flex; justify-content: space-between; font-size: var(--t-meta); color: var(--muted); font-variant-numeric: tabular-nums; }
+        .transport { display: flex; gap: var(--s2); }
+        .transport .btn { min-height: 44px; min-width: 44px; }
+        .transport .btn.play { min-width: 96px; }
+        .toggles { display: flex; gap: var(--s4); font-size: var(--t-ui); }
 
-        .deck-meta {
-            color: var(--muted);
-            font-size: var(--t-ui);
-            margin: 0;
-        }
+        .lyrics { font-size: var(--t-lead); line-height: 1.75; white-space: pre-line; max-width: var(--measure-prose); margin: 0 0 var(--s7); }
+        .lyrics[hidden] { display: none; }
 
-        .deck-title {
-            font-size: var(--t-display);
-            font-weight: bold;
-            line-height: var(--leading-tight);
-            margin: var(--s2) 0 2px;
-            overflow-wrap: anywhere;
-        }
-
-        .progress {
-            display: inline-flex;
-            align-items: center;
-            gap: 1ch;
-            margin: var(--s4) 0;
-            font-size: var(--t-ui);
-            white-space: pre;
-            cursor: pointer;
-            user-select: none;
-            -webkit-user-select: none;
-            touch-action: manipulation;
-        }
-
-        .progress:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; }
-        .progress-bar { letter-spacing: 0; }
-
-        .controls {
-            display: flex;
-            flex-wrap: wrap;
-            gap: var(--s3);
-        }
-
-        .ctrl {
-            min-height: 44px;
-            padding: 0 var(--s4);
-            border: 1px solid var(--ink);
-            border-radius: var(--radius);
-            background: var(--paper);
-            color: var(--ink);
-            font-family: var(--mono);
-            font-size: var(--t-ui);
-            cursor: pointer;
-            white-space: pre;
-        }
-
-        .ctrl:hover { text-decoration: underline; }
-        .ctrl:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
-        .ctrl.is-on { background: var(--ink); color: var(--paper); }
-
-        /* Queue */
-        .queue-head {
-            display: flex;
-            justify-content: space-between;
-            gap: 1ch;
-            color: var(--muted);
-            font-size: var(--t-ui);
-            margin-bottom: var(--s2);
-        }
-
-        .queue {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-
-        .row {
-            display: flex;
-            align-items: baseline;
-            width: 100%;
-            min-height: 44px;
-            padding: var(--s2) var(--s2);
-            border: 0;
-            background: none;
-            color: var(--ink);
-            font-family: var(--mono);
-            font-size: var(--t-ui);
-            text-align: left;
-            cursor: pointer;
-        }
-
-        .row:hover .row-title { text-decoration: underline; }
-        .row:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
-
-        .row-num { flex: 0 0 4ch; color: var(--muted); }
-        .row-title { flex: 0 1 auto; overflow-wrap: anywhere; }
-        .row-leader {
-            flex: 1 1 2ch;
-            min-width: 2ch;
-            overflow: hidden;
-            white-space: nowrap;
-            color: var(--muted);
-            margin: 0 1ch;
-        }
-        .row-leader::before {
-            content: "................................................................................................................................";
-        }
-        .row-dur { flex: 0 0 auto; color: var(--muted); text-align: right; }
-
-        .row.is-current { background: var(--ink); color: var(--paper); font-weight: bold; }
-        .row.is-current .row-num,
-        .row.is-current .row-leader,
-        .row.is-current .row-dur { color: var(--paper); }
-
-        .row.is-unavailable { color: var(--muted); text-decoration: line-through; }
-
-        .visually-hidden {
-            position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-            overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
-        }
+        .queue-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--s3); }
+        .queue-head h2 { margin: 0; }
+        .q button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: var(--s3); width: 100%; cursor: pointer; }
+        .q button:hover .t { text-decoration: underline; }
+        .q button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+        .q img { width: 40px; height: 40px; object-fit: cover; flex-shrink: 0; background: var(--wash); }
+        .q .t { flex: 1; overflow-wrap: anywhere; }
+        .q .r { display: block; font-size: var(--t-meta); color: var(--muted); }
+        .q.now { background: var(--wash); margin: 0 calc(-1 * var(--s3)); padding-inline: var(--s3); }
+        .q.now .t { font-weight: var(--w-bold); }
+        .q.now .t::before { content: '▸ '; }
+        .q.now .r { font-weight: normal; }
+        .q.gone .t { color: var(--muted); text-decoration: line-through; }
+        .keys { margin-top: var(--s5); }
+        .keys kbd { font: inherit; color: var(--ink); }
 
         @media (max-width: 600px) {
-
-            .deck-title { font-size: var(--t-display); }
-            .ctrl { padding: 0 var(--s3); flex: 1 1 auto; }
-            .row { padding: var(--s2) var(--s1); }
+            .np { grid-template-columns: 1fr; gap: var(--s4); }
+            .transport .btn { flex: 1; }
+            .transport .btn.play { flex: 2; }
+            .keys { display: none; }   /* no keyboard on a phone */
         }
+        @media (prefers-reduced-motion: reduce) { .art img { transition: none; } }
     </style>
 </head>
 <body>
@@ -174,34 +93,38 @@
 
     <h2 class="filter-nav"><a href="/index.html" class="filter-link">all</a> |&nbsp;<a href="/index.html#songs" class="filter-link">songs</a> |&nbsp;<a href="/index.html#poems" class="filter-link">poems</a> |&nbsp;<a href="/index.html#releases" class="filter-link">releases</a> |&nbsp;<span class="filter-link active" aria-current="page">rad.io</span></h2>
 
-    <section class="deck" aria-label="now playing">
-        <p class="deck-meta" id="np-count">now playing — --/--</p>
-        <p class="deck-title" id="np-title" aria-live="polite">—</p>
-        <p class="deck-meta" id="np-release">&nbsp;</p>
+    <main>
+        <section class="np" aria-label="now playing">
+            <figure class="art"><img id="art" alt=""></figure>
+            <div class="info">
+                <p class="meta" id="count">now playing</p>
+                <h2 id="title" aria-live="polite">—</h2>
+                <p class="meta" id="release">&nbsp;</p>
+                <div class="grow"></div>
+                <div>
+                    <input type="range" class="scrub" id="scrub" min="0" max="1000" value="0" aria-label="position in song">
+                    <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+                </div>
+                <div class="transport">
+                    <button type="button" class="btn" id="prev" aria-label="previous">◂◂</button>
+                    <button type="button" class="btn play" id="play">play</button>
+                    <button type="button" class="btn" id="next" aria-label="next">▸▸</button>
+                </div>
+                <div class="toggles">
+                    <button type="button" class="filter-link" id="shuffle">shuffle</button>
+                    <button type="button" class="filter-link" id="loop">loop</button>
+                    <button type="button" class="filter-link" id="lyr" aria-controls="lyrics">lyrics</button>
+                </div>
+                <p class="meta" id="upnext">&nbsp;</p>
+            </div>
+        </section>
 
-        <div class="progress" id="progress" role="slider" tabindex="0"
-             aria-label="seek" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="00:00 of 00:00">
-            <span id="t-cur">00:00</span><span class="progress-bar" id="t-bar">[]</span><span id="t-dur">00:00</span>
-        </div>
+        <div class="lyrics" id="lyrics" hidden></div>
 
-        <div class="controls">
-            <button class="ctrl" id="btn-prev" type="button" aria-label="previous track">[ |◄ prev ]</button>
-            <button class="ctrl" id="btn-play" type="button" aria-label="play">[ ► play ]</button>
-            <button class="ctrl" id="btn-next" type="button" aria-label="next track">[ next ►| ]</button>
-            <button class="ctrl" id="btn-shuffle" type="button" aria-pressed="true">[x] shuffle</button>
-            <button class="ctrl" id="btn-loop" type="button" aria-pressed="false">[ ] loop</button>
-        </div>
-
-        <audio id="player-audio" preload="metadata" hidden></audio>
-    </section>
-
-    <section aria-label="queue">
-        <div class="queue-head">
-            <span>queue</span>
-            <span id="queue-summary">-- tracks · --:--</span>
-        </div>
-        <ol class="queue" id="queue"></ol>
-    </section>
+        <div class="queue-head"><h2>queue</h2><span class="meta" id="total"></span></div>
+        <ul class="item-list" id="queue"></ul>
+        <p class="meta keys"><kbd>space</kbd> play · <kbd>← →</kbd> 10 s · <kbd>n</kbd> <kbd>p</kbd> next, previous · <kbd>s</kbd> shuffle · <kbd>l</kbd> loop</p>
+    </main>
 
     <footer class="footer">
         └─ <a href="/infrastructure.html">infrastructure</a> | <a href="/telemetry.html">telemetry</a> | <a href="/sitemap.html">sitemap</a> | <a href="/rss.html">rss</a>
@@ -209,371 +132,219 @@
 
     <script src="/js/status.js?v=2"></script>
     <script>
-        // ── State ─────────────────────────────────────────────
-        let songs = [];            // queue in list order (newest first)
-        let currentIdx = -1;
-        let shuffleOn = true;
-        let loopOn = false;
-        let bag = [];              // Fisher–Yates order of unplayed indices (shuffle mode)
-        let history = [];          // indices played before the current one (for prev)
-        let errorStreak = 0;       // consecutive load errors, to avoid skip loops
-        const durations = loadDurationCache();
-
-        const DURATION_KEY = 'rt_radio_durations';
-
-        const audio = document.getElementById('player-audio');
-        const npCount = document.getElementById('np-count');
-        const npTitle = document.getElementById('np-title');
-        const npRelease = document.getElementById('np-release');
-        const progress = document.getElementById('progress');
-        const tCur = document.getElementById('t-cur');
-        const tBar = document.getElementById('t-bar');
-        const tDur = document.getElementById('t-dur');
-        const btnPrev = document.getElementById('btn-prev');
-        const btnPlay = document.getElementById('btn-play');
-        const btnNext = document.getElementById('btn-next');
-        const btnShuffle = document.getElementById('btn-shuffle');
-        const btnLoop = document.getElementById('btn-loop');
-        const queueEl = document.getElementById('queue');
-        const queueSummary = document.getElementById('queue-summary');
-        const narrow = window.matchMedia('(max-width: 600px)');
-
-        // ── Formatting ────────────────────────────────────────
+        // rad.io: released songs (full date on or before today, not demos), newest first, shuffled by default.
+        // Remembers (localStorage) the song you were on and where, and whether lyrics are open.
+        const $ = id => document.getElementById(id);
+        const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         const pad2 = n => String(n).padStart(2, '0');
+        const clock = s => (!isFinite(s) || s < 0) ? '0:00' : `${Math.floor(s / 60)}:${pad2(Math.floor(s % 60))}`;
+        const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+        const recall = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 
-        function fmtClock(sec) {            // 01:12 (progress bar)
-            if (!isFinite(sec) || sec < 0) sec = 0;
-            return `${pad2(Math.floor(sec / 60))}:${pad2(Math.floor(sec % 60))}`;
+        const audio = new Audio();
+        audio.preload = 'metadata';
+        let songs = [], idx = -1, shuffle = true, loop = false, bag = [], history = [], durations = {};
+        let resumeAt = 0, errors = 0, lastSaved = -1;
+        try { durations = JSON.parse(sessionStorage.getItem('rt_radio_durations')) || {}; } catch (e) {}
+
+        // ── order ─────────────────────────────────────────
+        const shuffled = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+        const refill = () => { bag = shuffled(songs.map((_, i) => i).filter(i => i !== idx)); };
+        function peek() {   // the next song, without taking it
+            if (!songs.length) return -1;
+            if (shuffle) { if (!bag.length) refill(); return bag[bag.length - 1]; }
+            return (idx + 1) % songs.length;
         }
 
-        function fmtShort(sec) {            // 3:21 (queue rows)
-            if (!isFinite(sec) || sec <= 0) return '-:--';
-            return `${Math.floor(sec / 60)}:${pad2(Math.floor(sec % 60))}`;
+        // ── playing ───────────────────────────────────────
+        function cue(i, { at = 0, play = true, back = false } = {}) {
+            if (i < 0 || i >= songs.length) return;
+            if (!back && idx !== -1 && idx !== i) history.push(idx);
+            idx = i;
+            bag = bag.filter(x => x !== i);
+            resumeAt = at;
+            audio.src = `/audio/${songs[i].key}.mp3`;
+            if (at) audio.addEventListener('loadedmetadata', () => { audio.currentTime = at; }, { once: true });
+            store('rt_radio_resume', JSON.stringify({ key: songs[i].key, t: Math.floor(at) }));   // remembered as soon as it's chosen
+            mediaSession(songs[i]);
+            drawTrack();
+            if (play) audio.play().catch(drawState);
         }
-
-        function fmtTotal(sec) {            // 46:12 or 1:02:33
-            const s = Math.round(sec);
-            const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
-            return h ? `${h}:${pad2(m)}:${pad2(r)}` : `${m}:${pad2(r)}`;
+        const next = () => cue(peek());
+        function prev() {
+            if (audio.currentTime > 3 || !history.length) { audio.currentTime = 0; return; }
+            cue(history.pop(), { back: true });
         }
-
-        // ── Duration cache (sessionStorage) ───────────────────
-        function loadDurationCache() {
-            try { return JSON.parse(sessionStorage.getItem('rt_radio_durations')) || {}; } catch (e) { return {}; }
+        const toggle = () => audio.paused ? audio.play().catch(drawState) : audio.pause();
+        function seek(t) {   // works before the length is known too; the readout follows at once
+            const d = dur();
+            audio.currentTime = Math.max(0, d ? Math.min(d - 0.5, t) : t);
+            resumeAt = 0;
+            drawTime();
         }
+        const dur = () => isFinite(audio.duration) ? audio.duration : (durations[songs[idx]?.key] || 0);
 
-        function saveDuration(key, sec) {
-            if (!isFinite(sec) || sec <= 0) return;
-            durations[key] = Math.round(sec * 10) / 10;
-            try { sessionStorage.setItem(DURATION_KEY, JSON.stringify(durations)); } catch (e) {}
-            renderRowDuration(songs.findIndex(s => s.key === key));
-            renderQueueSummary();
-        }
-
-        // ── Shuffle bag ───────────────────────────────────────
-        function fisherYates(arr) {
-            for (let i = arr.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [arr[i], arr[j]] = [arr[j], arr[i]];
-            }
-            return arr;
-        }
-
-        function refillBag() {
-            bag = fisherYates(songs.map((_, i) => i).filter(i => i !== currentIdx));
-        }
-
-        function takeFromBag() {
-            if (bag.length === 0) refillBag();
-            return bag.pop();
-        }
-
-        function nextIndex() {
-            if (songs.length === 0) return -1;
-            if (shuffleOn) return songs.length === 1 ? 0 : takeFromBag();
-            return (currentIdx + 1) % songs.length;
-        }
-
-        // ── Playback ──────────────────────────────────────────
-        function playIndex(idx, { fromHistory = false } = {}) {
-            if (idx < 0 || idx >= songs.length) return;
-            if (!fromHistory && currentIdx !== -1 && currentIdx !== idx) history.push(currentIdx);
-            currentIdx = idx;
-            bag = bag.filter(i => i !== idx);     // a played track counts as played in the bag
+        // ── drawing ───────────────────────────────────────
+        let shownArt = null;
+        function drawTrack() {
             const song = songs[idx];
-            audio.src = `/audio/${song.key}.mp3`;
-            audio.load();
-            renderNowPlaying();
-            renderQueueHighlight();
-            updateMediaSession(song);
-            tryPlay();
-        }
-
-        function tryPlay() {
-            const p = audio.play();
-            if (p && p.catch) p.catch(() => renderPlayState());   // autoplay blocked → paused UI
-        }
-
-        function playNext() { playIndex(nextIndex()); }
-
-        function playPrev() {
-            if (audio.currentTime > 3 || history.length === 0) {
-                audio.currentTime = 0;
-                return;
+            if (shownArt !== song.artwork) {   // crossfade the sleeve
+                shownArt = song.artwork;
+                const img = $('art');
+                img.classList.add('fading');
+                setTimeout(() => {
+                    img.onload = img.onerror = () => img.classList.remove('fading');
+                    img.src = `/images/${song.artwork}`;
+                }, 200);
             }
-            playIndex(history.pop(), { fromHistory: true });
+            $('art').alt = `artwork for ${song.title}`;
+            $('title').textContent = song.title;
+            $('release').textContent = `${song.release} · ${song.year}`;
+            $('count').textContent = `now playing · ${pad2(idx + 1)} of ${pad2(songs.length)}`;
+            // lyrics carry <em> for the spoken or backing parts (as on the song pages): everything else is escaped
+            $('lyrics').innerHTML = song.lyrics ? esc(song.lyrics).replace(/&lt;(\/?)em&gt;/g, '<$1em>') : 'instrumental';
+            drawQueue(); drawState(); drawTime();
         }
-
-        function togglePlay() {
-            if (currentIdx === -1) { playNext(); return; }
-            if (audio.paused) tryPlay(); else audio.pause();
-        }
-
-        function seekTo(sec) {
-            if (!isFinite(audio.duration)) return;
-            audio.currentTime = Math.max(0, Math.min(audio.duration, sec));
-            renderProgress();
-        }
-
-        // ── Rendering ─────────────────────────────────────────
-        function renderNowPlaying() {
-            const song = songs[currentIdx];
-            npCount.textContent = `now playing — ${pad2(currentIdx + 1)}/${pad2(songs.length)}`;
-            npTitle.textContent = song.title;
-            npRelease.textContent = `${song.release} · ${song.year}`;
-            renderProgress();
-        }
-
-        function renderProgress() {
-            const cells = narrow.matches ? 16 : 26;
-            const dur = isFinite(audio.duration) ? audio.duration : (durations[songs[currentIdx]?.key] || 0);
-            const cur = Math.min(audio.currentTime || 0, dur || 0);
-            const filled = dur > 0 ? Math.round((cur / dur) * cells) : 0;
-            tCur.textContent = fmtClock(cur);
-            tBar.textContent = `[${'█'.repeat(filled)}${'░'.repeat(cells - filled)}]`;
-            tDur.textContent = fmtClock(dur);
-            progress.setAttribute('aria-valuemax', String(Math.round(dur)));
-            progress.setAttribute('aria-valuenow', String(Math.round(cur)));
-            progress.setAttribute('aria-valuetext', `${fmtClock(cur)} of ${fmtClock(dur)}`);
-        }
-
-        function renderPlayState() {
+        function drawState() {
             const playing = !audio.paused && !audio.ended;
-            btnPlay.textContent = playing ? '[ ❚❚ pause ]' : '[ ► play ]';
-            btnPlay.setAttribute('aria-label', playing ? 'pause' : 'play');
-            btnPlay.classList.toggle('is-on', playing);
+            const fresh = !audio.played.length;
+            $('play').textContent = playing ? 'pause' : (fresh && resumeAt > 1 ? `resume ${clock(resumeAt)}` : 'play');
+            $('play').classList.toggle('active', playing);
+            for (const [id, on] of [['shuffle', shuffle], ['loop', loop]]) {
+                $(id).classList.toggle('active', on); $(id).setAttribute('aria-pressed', on);
+            }
+            const nx = songs[peek()];
+            $('upnext').textContent = nx && nx !== songs[idx] ? `up next: ${nx.title}` : '';
             if ('mediaSession' in navigator) navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
         }
-
-        function renderToggles() {
-            btnShuffle.textContent = `[${shuffleOn ? 'x' : ' '}] shuffle`;
-            btnShuffle.setAttribute('aria-pressed', String(shuffleOn));
-            btnLoop.textContent = `[${loopOn ? 'x' : ' '}] loop`;
-            btnLoop.setAttribute('aria-pressed', String(loopOn));
+        function drawTime() {
+            const d = dur(), t = Math.min(audio.currentTime || resumeAt || 0, d || Infinity), p = d ? t / d : 0;
+            const sc = $('scrub');
+            if (document.activeElement !== sc) sc.value = Math.round(p * 1000);
+            sc.style.setProperty('--p', (p * 100).toFixed(2) + '%');
+            sc.setAttribute('aria-valuetext', `${clock(t)} of ${clock(d)}`);
+            $('cur').textContent = clock(t); $('dur').textContent = clock(d);
+        }
+        function drawQueue() {
+            $('queue').innerHTML = songs.map((s, i) => `<li class="item q${i === idx ? ' now' : ''}${s.gone ? ' gone' : ''}">` +
+                `<button type="button" data-i="${i}" aria-label="${i === idx ? 'now playing' : 'play'}: ${esc(s.title)}"${i === idx ? ' aria-current="true"' : ''}>` +
+                `<img src="${s.thumb}" alt="" loading="lazy" width="40" height="40">` +
+                `<span class="t">${esc(s.title)}<span class="r">${esc(s.release)} · ${s.year}</span></span>` +
+                `<span class="meta">${durations[s.key] ? clock(durations[s.key]) : ''}</span></button></li>`).join('');
+            const known = songs.filter(s => durations[s.key]);
+            $('total').textContent = `${songs.length} songs` +
+                (known.length === songs.length ? ` · ${Math.round(known.reduce((a, s) => a + durations[s.key], 0) / 60)} min` : '');
         }
 
-        function buildQueue() {
-            queueEl.textContent = '';
-            songs.forEach((song, idx) => {
-                const li = document.createElement('li');
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'row';
-                btn.dataset.idx = idx;
-                const num = document.createElement('span'); num.className = 'row-num';
-                const title = document.createElement('span'); title.className = 'row-title'; title.textContent = song.title;
-                const leader = document.createElement('span'); leader.className = 'row-leader'; leader.setAttribute('aria-hidden', 'true');
-                const dur = document.createElement('span'); dur.className = 'row-dur';
-                btn.append(num, title, leader, dur);
-                btn.addEventListener('click', () => playIndex(idx));
-                li.appendChild(btn);
-                queueEl.appendChild(li);
-                renderRowDuration(idx);
-            });
-            renderQueueHighlight();
-            renderQueueSummary();
+        // ── lyrics: open or closed, remembered ────────────
+        function showLyrics(on) {
+            $('lyrics').hidden = !on;
+            $('lyr').classList.toggle('active', on); $('lyr').setAttribute('aria-expanded', on);
+            store('rt_radio_lyrics', on ? '1' : '0');
         }
+        showLyrics(recall('rt_radio_lyrics') === '1');
 
-        function rowAt(idx) { return queueEl.children[idx]?.firstChild; }
-
-        function renderRowDuration(idx) {
-            const row = rowAt(idx);
-            if (!row) return;
-            const sec = durations[songs[idx].key];
-            row.querySelector('.row-dur').textContent = fmtShort(sec);
-        }
-
-        function renderQueueHighlight() {
-            songs.forEach((song, idx) => {
-                const row = rowAt(idx);
-                if (!row) return;
-                const current = idx === currentIdx;
-                row.classList.toggle('is-current', current);
-                row.querySelector('.row-num').textContent = current ? '►' : pad2(idx + 1);
-                if (current) row.setAttribute('aria-current', 'true'); else row.removeAttribute('aria-current');
-                row.setAttribute('aria-label', `${current ? 'now playing: ' : 'play '}${song.title}`);
-            });
-        }
-
-        function renderQueueSummary() {
-            const known = songs.filter(s => durations[s.key] > 0);
-            const total = known.length === songs.length && songs.length > 0
-                ? fmtTotal(known.reduce((sum, s) => sum + durations[s.key], 0))
-                : '--:--';
-            queueSummary.textContent = `${songs.length} tracks · ${total}`;
-        }
-
-        // ── Media Session ─────────────────────────────────────
-        function updateMediaSession(song) {
-            if (!('mediaSession' in navigator)) return;
-            const src = `/images/${song.artwork}`;
-            const type = (song.artwork || '').endsWith('.png') ? 'image/png' : 'image/jpeg';
-            navigator.mediaSession.metadata = new MediaMetadata({
-                title: song.title,
-                artist: 'rad.typo',
-                album: song.release === 'single' ? 'radio' : song.release,
-                artwork: [
-                    { src, sizes: '96x96', type },
-                    { src, sizes: '128x128', type },
-                    { src, sizes: '512x512', type },
-                ],
-            });
-        }
-
-        if ('mediaSession' in navigator) {
-            const handlers = {
-                play: () => tryPlay(),
-                pause: () => audio.pause(),
-                nexttrack: playNext,
-                previoustrack: playPrev,
-                seekbackward: d => seekTo(audio.currentTime - (d.seekOffset || 5)),
-                seekforward: d => seekTo(audio.currentTime + (d.seekOffset || 5)),
-                seekto: d => seekTo(d.seekTime),
-            };
-            for (const [action, fn] of Object.entries(handlers)) {
-                try { navigator.mediaSession.setActionHandler(action, fn); } catch (e) { /* unsupported action */ }
-            }
-        }
-
-        // ── Events ────────────────────────────────────────────
-        audio.addEventListener('play', renderPlayState);
-        audio.addEventListener('pause', renderPlayState);
-        audio.addEventListener('timeupdate', renderProgress);
-        audio.addEventListener('loadedmetadata', () => {
-            errorStreak = 0;
-            if (currentIdx !== -1) saveDuration(songs[currentIdx].key, audio.duration);
-            renderProgress();
+        // ── controls ──────────────────────────────────────
+        $('prev').onclick = prev; $('next').onclick = next; $('play').onclick = toggle;
+        $('shuffle').onclick = () => { shuffle = !shuffle; if (shuffle) refill(); drawState(); };
+        $('loop').onclick = () => { loop = !loop; drawState(); };
+        $('lyr').onclick = () => showLyrics($('lyrics').hidden);
+        $('scrub').addEventListener('input', e => seek(e.target.value / 1000 * dur()));
+        $('queue').addEventListener('click', e => { const b = e.target.closest('button'); if (b) cue(+b.dataset.i); });
+        // keys: space play/pause · ← → 10 s · shift+← → or p/n previous/next · s shuffle · l loop
+        document.addEventListener('keydown', e => {
+            if (e.metaKey || e.ctrlKey || e.altKey || idx === -1) return;
+            const onRange = e.target.type === 'range';
+            if (e.key === ' ' && !e.target.closest('button, a, input')) { toggle(); e.preventDefault(); }
+            else if (e.key === 'ArrowRight' && !onRange) { e.shiftKey ? next() : seek(audio.currentTime + 10); e.preventDefault(); }
+            else if (e.key === 'ArrowLeft' && !onRange) { e.shiftKey ? prev() : seek(audio.currentTime - 10); e.preventDefault(); }
+            else if (e.key === 'n') next();
+            else if (e.key === 'p') prev();
+            else if (e.key === 's') $('shuffle').click();
+            else if (e.key === 'l') $('loop').click();
         });
-        audio.addEventListener('ended', () => {
-            if (loopOn) { audio.currentTime = 0; tryPlay(); }
-            else playNext();
+
+        // ── audio events ──────────────────────────────────
+        audio.addEventListener('play', () => { resumeAt = 0; drawState(); });
+        audio.addEventListener('pause', drawState);
+        audio.addEventListener('timeupdate', () => {
+            drawTime();
+            const s = Math.floor(audio.currentTime);   // remember where you were, once a second
+            if (s !== lastSaved && idx !== -1) { lastSaved = s; store('rt_radio_resume', JSON.stringify({ key: songs[idx].key, t: s })); }
         });
+        audio.addEventListener('loadedmetadata', () => { errors = 0; saveDuration(songs[idx]?.key, audio.duration); drawTime(); });
+        audio.addEventListener('ended', () => { if (loop) { audio.currentTime = 0; audio.play(); } else next(); });
         audio.addEventListener('error', () => {
-            if (currentIdx === -1 || !audio.getAttribute('src')) return;
-            rowAt(currentIdx)?.classList.add('is-unavailable');
-            errorStreak++;
-            if (errorStreak < songs.length) setTimeout(playNext, 300);
-            else renderPlayState();
+            if (idx === -1 || !audio.getAttribute('src')) return;
+            songs[idx].gone = true; drawQueue();
+            if (++errors < songs.length) setTimeout(next, 400); else drawState();   // never skip forever
         });
 
-        btnPrev.addEventListener('click', playPrev);
-        btnNext.addEventListener('click', playNext);
-        btnPlay.addEventListener('click', togglePlay);
-        btnShuffle.addEventListener('click', () => {
-            shuffleOn = !shuffleOn;
-            if (shuffleOn) refillBag();
-            renderToggles();
-        });
-        btnLoop.addEventListener('click', () => {
-            loopOn = !loopOn;
-            renderToggles();
-        });
+        // ── media keys, lock screen ───────────────────────
+        function mediaSession(song) {
+            if (!('mediaSession' in navigator)) return;
+            const src = `/images/${song.artwork}`, type = song.artwork.endsWith('.png') ? 'image/png' : 'image/jpeg';
+            navigator.mediaSession.metadata = new MediaMetadata({ title: song.title, artist: 'rad.typo',
+                album: song.release === 'single' ? 'rad.io' : song.release,
+                artwork: [96, 128, 512].map(n => ({ src, sizes: `${n}x${n}`, type })) });
+        }
+        if ('mediaSession' in navigator) {
+            const h = { play: toggle, pause: () => audio.pause(), nexttrack: next, previoustrack: prev,
+                seekbackward: d => seek(audio.currentTime - (d.seekOffset || 10)),
+                seekforward: d => seek(audio.currentTime + (d.seekOffset || 10)), seekto: d => seek(d.seekTime) };
+            for (const [a, f] of Object.entries(h)) try { navigator.mediaSession.setActionHandler(a, f); } catch (e) {}
+        }
 
-        // Seek by clicking/tapping the bar (proportional to the cells, clamped)
-        progress.addEventListener('click', e => {
-            if (!isFinite(audio.duration)) return;
-            const rect = tBar.getBoundingClientRect();
-            const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-            seekTo(ratio * audio.duration);
-        });
-
-        progress.addEventListener('keydown', e => {
-            const steps = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 };
-            if (e.key in steps) { seekTo(audio.currentTime + steps[e.key]); e.preventDefault(); }
-            else if (e.key === 'Home') { seekTo(0); e.preventDefault(); }
-            else if (e.key === 'End') { seekTo(audio.duration - 1); e.preventDefault(); }
-        });
-
-        narrow.addEventListener('change', renderProgress);
-
-        // ── Duration probes: one at a time, metadata only (gentle on the Pi) ──
-        async function probeDurations() {
-            for (const song of songs) {
-                if (durations[song.key] > 0) continue;
-                const sec = await new Promise(resolve => {
-                    const probe = new Audio();
-                    probe.preload = 'metadata';
-                    const done = v => {
-                        clearTimeout(timer);
-                        probe.removeAttribute('src');
-                        probe.load();
-                        resolve(v);
-                    };
-                    const timer = setTimeout(() => done(NaN), 10000);
-                    probe.addEventListener('loadedmetadata', () => done(probe.duration), { once: true });
-                    probe.addEventListener('error', () => done(NaN), { once: true });
-                    probe.src = `/audio/${song.key}.mp3`;
+        // ── durations: one at a time, metadata only (gentle on the Pi) ──
+        function saveDuration(key, sec) {
+            if (!key || !isFinite(sec) || sec <= 0) return;
+            durations[key] = Math.round(sec);
+            try { sessionStorage.setItem('rt_radio_durations', JSON.stringify(durations)); } catch (e) {}
+            drawQueue();
+        }
+        async function probe() {
+            for (const s of songs) {
+                if (durations[s.key]) continue;
+                const sec = await new Promise(res => {
+                    const p = new Audio(); p.preload = 'metadata';
+                    const done = v => { clearTimeout(t); p.removeAttribute('src'); p.load(); res(v); };
+                    const t = setTimeout(() => done(NaN), 10000);
+                    p.addEventListener('loadedmetadata', () => done(p.duration), { once: true });
+                    p.addEventListener('error', () => done(NaN), { once: true });
+                    p.src = `/audio/${s.key}.mp3`;
                 });
-                saveDuration(song.key, sec);
+                saveDuration(s.key, sec);
             }
         }
 
-        // ── Load data ─────────────────────────────────────────
-        function releaseFor(slug, releases) {
-            for (const r of Object.values(releases)) {
-                if (r.visible && (r.tracks || []).some(t => t.slug === slug)) return r;
-            }
-            return null;
-        }
-
-        Promise.all([
-            fetch('/data/songs.json').then(r => r.json()),
-            fetch('/data/releases.json').then(r => r.json()).catch(() => ({})),
-        ]).then(([data, releases]) => {
+        // ── load ──────────────────────────────────────────
+        Promise.all(['/data/songs.json', '/data/releases.json', '/data/thumbs.json']
+            .map(u => fetch(u).then(r => r.json()).catch(() => ({})))).then(([data, releases, thumbs]) => {
             const today = new Date().toISOString().slice(0, 10);
+            const releaseOf = slug => Object.values(releases).find(r => r.visible && (r.tracks || []).some(t => t.slug === slug));
             songs = Object.entries(data)
-                .filter(([key, song]) => {
-                    if (song.demo) return false;          // test demos ("demo": true) never play
-                    if (!song.audio) return false;
-                    // only released songs: a full YYYY-MM-DD on or before today
-                    // (year-only dates mark unreleased tracks)
-                    // ("liveFrom", if set, switches a song on before its shown date)
-                    const live = song.liveFrom || song.date;
-                    if (!live || live.length < 10 || live > today) return false;
-                    return true;
+                .filter(([, s]) => {
+                    if (s.demo || !s.audio) return false;            // test demos never play
+                    const live = s.liveFrom || s.date;               // released: a full date on or before today
+                    return live && live.length >= 10 && live <= today;
                 })
-                .map(([key, song]) => {
-                    const rel = releaseFor(key, releases);
-                    const relYear = rel && /^\d{4}/.test(rel.date || '') ? rel.date.slice(0, 4) : null;
-                    return {
-                        key,
-                        title: song.title,
-                        artwork: song.artwork,
-                        date: song.date,
-                        release: rel ? rel.title : 'single',
-                        year: relYear || song.date.slice(0, 4),
-                    };
+                .map(([key, s]) => {
+                    const r = releaseOf(key);
+                    return { key, title: s.title, artwork: s.artwork, date: s.date, lyrics: s.lyrics || '',
+                        release: r ? r.title : 'single', year: (r && /^\d{4}/.test(r.date || '') ? r.date : s.date).slice(0, 4),
+                        thumb: thumbs[`/songs/${key}.html`] || `/images/${s.artwork}` };
                 })
                 .sort((a, b) => b.date.localeCompare(a.date));
-
-            buildQueue();
-            renderToggles();
-            renderPlayState();
-            if (songs.length === 0) return;
-
-            refillBag();
-            playIndex(takeFromBag());    // random start; if autoplay is blocked the UI shows [ ► play ]
-            probeDurations();
+            if (!songs.length) { $('title').textContent = 'nothing to play yet'; return; }
+            refill();
+            // browsers hold sound until you press something, so cue a song and wait:
+            // the one you were on, at the same moment, or a random one
+            let resume = null;
+            try { resume = JSON.parse(recall('rt_radio_resume')); } catch (e) {}
+            const ri = resume ? songs.findIndex(s => s.key === resume.key) : -1;
+            if (ri >= 0) cue(ri, { at: resume.t || 0, play: false });
+            else cue(peek(), { play: false });
+            probe();
         });
     </script>
 </body>
