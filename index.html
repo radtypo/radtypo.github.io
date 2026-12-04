@@ -101,7 +101,7 @@
 
 <li class="item" data-type="releases" data-date="2026-12-03">
     <div class="item-info">
-        <span class="item-date item-binary">□□□□■□□□</span>
+        <span class="item-date item-binary">□□□□□■■■</span>
         <span class="item-title"><a href="/404-song-not-found.html">404: song not found (but still emitting co₂)</a></span>
     </div>
     <div class="album-details">essay · html</div>
@@ -554,6 +554,20 @@
         const hashFilter = location.hash.slice(1);
         if (hashFilter && ['songs', 'poems', 'releases'].includes(hashFilter)) {
             applyFilter(hashFilter);
+        }
+
+        // Coming back from a page on this site ("← home", the browser's back): the same filter and
+        // the same place, once the grid is built. Kept per tab (sessionStorage); a visit from outside starts at the top.
+        const SPOT = 'rt_home_spot';
+        addEventListener('pagehide', () => {
+            try { sessionStorage.setItem(SPOT, JSON.stringify({ y: Math.round(scrollY), filter: document.querySelector('.filter-link.active')?.dataset.filter || 'all' })); } catch (e) {}
+        });
+        let spot = null;
+        try { if (document.referrer.startsWith(location.origin + '/')) spot = JSON.parse(sessionStorage.getItem(SPOT)); } catch (e) {}
+        if (spot && !hashFilter) {
+            if (['all', 'songs', 'poems', 'releases'].includes(spot.filter)) applyFilter(spot.filter);
+            const go = () => requestAnimationFrame(() => scrollTo(0, spot.y));
+            document.documentElement.dataset.view === 'images' ? buildGrid().then(go) : go();
         }
 
     </script>

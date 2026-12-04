@@ -189,7 +189,7 @@
     "type": "vinyl",
     "date": "2026",
     "format": { "size": "12\"", "type": "bio-based vinyl", "content": "11 songs" },
-    "binary": "□□□□□■■■",
+    "binary": "□□□□■□□□",
     "stock": { "total": 100, "remaining": 100 },
     "releaseArtwork": "/images/jets-to-oblivia-release-artwork-2.jpg",
     "description": null,
@@ -232,7 +232,7 @@
     "type": "page",
     "date": "2026-12-03",
     "format": { "type": "essay", "date": "html" },
-    "binary": "□□□□■□□□",
+    "binary": "□□□□□■■■",
     "artwork": "/images/bird-signpost.jpg",
     "link": "/404-song-not-found.html"
   }
