@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- generated from song-template.html by scripts/build_pages.py: edit the template, not this file -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="think of a new colour. rad.typo, 2026.">
+    <title id="page-title">think of a colour — rad.typo</title>
+    <meta property="og:title" content="think of a colour">
+    <meta property="og:description" content="think of a new colour. rad.typo, 2026.">
+    <meta property="og:image" content="https://radtypo.com/images/think-of-a-colour-artwork-2.jpg">
+    <meta property="og:url" content="https://radtypo.com/songs/think-of-a-colour.html">
+    <meta property="og:type" content="music.song">
+    <meta property="og:site_name" content="rad.typo">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://radtypo.com/songs/think-of-a-colour.html">
+    <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/fonts.css">
+    <link rel="stylesheet" href="/css/tokens.css?v=2">
+    <link rel="stylesheet" href="/css/site.css?v=3">
+    <link rel="alternate" type="application/rss+xml" title="rad.typo" href="/feed.xml">
+    <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+    <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+    <style>
+
+        .album-info { margin-bottom: var(--s7); }
+        .album-header { display: flex; align-items: center; gap: var(--s4); margin-bottom: var(--s5); }
+        .album-header h2 { margin: 0; font-weight: bold; }
+        .album-meta { color: var(--muted); font-size: var(--t-ui); }
+
+        .artwork-container { text-align: center; margin: var(--s6) 0; }
+        .song-artwork { max-width: 100%; max-height: 400px; cursor: pointer; }
+
+        .player-container { margin: var(--s6) 0; }
+        audio { width: 100%; }
+
+        .lyrics { white-space: pre-line; line-height: var(--leading); }
+        .lyrics-credit { margin-top: 1.5em; font-size: var(--t-meta); opacity: 0.7; }
+        .lyrics-credit a { color: inherit; }
+        .chords {
+            white-space: pre;
+            line-height: var(--leading);
+            font-family: var(--mono);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            tab-size: 4;
+        }
+        .chords .chord-name { color: var(--link); font-weight: bold; }
+        @media (max-width: 600px) { .chords { font-size: var(--t-meta); } }
+
+        .button-nav { display: flex; gap: var(--s3); margin-bottom: var(--s5); flex-wrap: wrap; }
+
+        .details-content { min-height: 150px; }
+        .metadata-grid { display: grid; grid-template-columns: auto 1fr; gap: var(--s2) var(--s4); }
+        .metadata-grid dt { color: var(--muted); font-weight: normal; }
+        .metadata-grid dd { margin: 0; }
+
+        .equipment-list { margin-left: var(--s5); margin-bottom: var(--s4); }
+        .equipment-category { font-weight: normal; margin: var(--s4) 0 var(--s2) 0; color: var(--muted); }
+
+        .resource-link { display: block; margin: var(--s1) 0; color: var(--link); }
+        .resource-link:before { content: "• "; color: var(--ink); }
+
+        .error-message { text-align: center; padding: var(--s8) var(--s5); color: var(--muted); }
+
+        @media (max-width: 600px) {
+            .button-nav { gap: var(--s2); margin-bottom: var(--s4); }
+            .nav-button { padding: var(--s2) var(--s2); font-size: var(--t-meta); border-radius: var(--radius); }
+            .metadata-grid { grid-template-columns: 1fr; gap: var(--s1); }
+            .metadata-grid dt { margin-top: var(--s3); }
+            .metadata-grid dt:first-child { margin-top: 0; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <a href="/" class="back">← back</a>
+        <h1><a href="/" class="site-title">rad.typo</a></h1>
+        <div class="status">
+            derry: <span id="weather-temp">-</span>°C <span id="weather-icon">⛅</span> |
+            kp: <span class="kp-circle"></span><span id="kp-value">-</span> |
+            cpu: <span id="cpu-temp">-</span>°C<span class="breathing-dots"></span>
+        </div>
+    </header>
+
+    <div id="song-content"></div>
+
+    <footer class="footer">
+        └─ <a href="/infrastructure.html">infrastructure</a> | <a href="/telemetry.html">telemetry</a> | <a href="/sitemap.html">sitemap</a> | <a href="/rss.html">rss</a>
+    </footer>
+
+    <script src="/js/status.js?v=2"></script>
+    <script>
+        let currentSong = null;
+
+        function getSongId() {
+            let id = new URLSearchParams(window.location.search).get('id');
+            if (!id) {
+                const match = window.location.pathname.match(/\/songs\/([^/]+)\.html$/);
+                if (match) id = match[1];
+            }
+            return id;
+        }
+
+        const songId = getSongId();
+
+        async function loadSong() {
+            if (!songId) { showError('No song specified'); return; }
+            try {
+                const response = await fetch('/data/songs.json');
+                const songs = await response.json();
+                currentSong = songs[songId];
+                // demos ("demo": true) look exactly like a song that doesn't exist
+                if (!currentSong || currentSong.demo) { showError(`Song "${songId}" not found`); return; }
+                if (!isReleased(currentSong)) { renderUnreleased(currentSong); return; }
+                renderSong(currentSong);
+            } catch (error) {
+                console.error('Failed to load song:', error);
+                showError('Failed to load song data');
+            }
+        }
+
+        // Released = full YYYY-MM-DD date on or before today (UTC, same rule as radio.html).
+        // A year-only date ("2026") or a future date means unreleased. An optional
+        // "liveFrom" date switches a song on earlier than the date it shows.
+        function isReleased(song) {
+            const today = new Date().toISOString().slice(0, 10);
+            const live = song.liveFrom || song.date || '';
+            return /^\d{4}-\d{2}-\d{2}$/.test(live) && live <= today;
+        }
+
+        // Unreleased: title + "out soon" only — no artwork, player, lyrics, chords or downloads,
+        // and nothing from the lyrics in the meta description.
+        function renderUnreleased(song) {
+            document.getElementById('page-title').textContent = `${song.title} — rad.typo`;
+            document.querySelector('meta[property="og:title"]').setAttribute('content', song.title);
+            document.querySelector('meta[name="description"]').setAttribute('content', `${song.title} — out soon. rad.typo.`);
+            document.querySelector('meta[property="og:description"]').setAttribute('content', 'out soon');
+            document.querySelector('link[rel="canonical"]').setAttribute('href', `https://radtypo.com/songs/${songId}.html`);
+            const robots = document.createElement('meta');
+            robots.name = 'robots';
+            robots.content = 'noindex';
+            document.head.appendChild(robots);
+            document.getElementById('song-content').innerHTML = `
+                <div class="album-info">
+                    <div class="album-header"><h2>${escapeHtml(song.title)}</h2></div>
+                    <div class="album-meta">out soon</div>
+                </div>`;
+        }
+
+        function showError(message) {
+            document.getElementById('song-content').innerHTML = `
+                <div class="error-message">
+                    <p>${message}</p>
+                    <p><a href="/">← back to home</a></p>
+                </div>`;
+        }
+
+        function buildSongDescription(song) {
+            let firstLine = songId === 'rad-typo' ? 'no means no'
+                : (song.lyrics ? song.lyrics.split('\n')[0] : '');
+            firstLine = firstLine.replace(/<[^>]*>/g, '').replace(/[.,\-–—;:!?\s]+$/, '');
+            const year = (song.date || '').slice(0, 4);
+            const track = song.details?.track || {};
+            const key = track.key ? track.key.replace(/\s*\(.*$/, '') : '';
+            const bpm = track.bpm || '';
+            if (key && bpm) {
+                return `${firstLine}. ${key} — ${bpm}bpm. rad.typo, ${year}.`;
+            }
+            return `${firstLine}. rad.typo, ${year}.`;
+        }
+
+        function escapeHtml(s) {
+            return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function highlightChords(raw) {
+            const chordRe = /^[A-G][#b]?(?:m|maj|min|dim|aug|sus|add)?\d*(?:\/[A-G][#b]?)?$/;
+            return escapeHtml(raw).split('\n').map(line => {
+                const tokens = line.split(/(\s+)/);
+                const nonSpace = tokens.filter(t => t.trim().length > 0);
+                const isChordLine = nonSpace.length > 0 &&
+                    nonSpace.every(t => chordRe.test(t) || /^\[.*\]$/.test(t));
+                if (!isChordLine) return line;
+                return tokens.map(t =>
+                    (t.trim().length > 0 && chordRe.test(t))
+                        ? `<span class="chord-name">${t}</span>` : t
+                ).join('');
+            }).join('\n');
+        }
+
+        function renderSong(song) {
+            const description = buildSongDescription(song);
+            document.getElementById('page-title').textContent = `${song.title} — rad.typo`;
+            document.querySelector('meta[property="og:title"]').setAttribute('content', song.title);
+            if (song.artwork) {
+                document.querySelector('meta[property="og:image"]').setAttribute('content', `https://radtypo.com/images/${song.artwork}`);
+            }
+            document.querySelector('meta[property="og:url"]').setAttribute('content', `https://radtypo.com/songs/${songId}.html`);
+            document.querySelector('meta[name="description"]').setAttribute('content', description);
+            document.querySelector('meta[property="og:description"]').setAttribute('content', description);
+            document.querySelector('link[rel="canonical"]').setAttribute('href', `https://radtypo.com/songs/${songId}.html`);
+            let resourcesHtml = '';
+            if (song.resources?.length > 0) {
+                song.resources.forEach(r => {
+                    resourcesHtml += `<a href="${r.url}" download class="resource-link">${r.name}</a>`;
+                });
+            }
+
+            document.getElementById('song-content').innerHTML = `
+                <div class="album-info">
+                    <div class="album-header"><h2>${song.title}</h2></div>
+                    <div class="album-meta">${song.date}</div>
+                </div>
+                ${song.artwork ? `<div class="artwork-container">
+                    <img src="/images/${song.artwork}" alt="${song.title} artwork" class="song-artwork">
+                </div>` : ''}
+                <div class="player-container">
+                    <audio controls preload="metadata">
+                        <source src="/audio/${song.audio}" type="audio/mpeg">
+                    </audio>
+                </div>
+                <div class="section">
+                    <div class="section-header" role="button" tabindex="0" onclick="toggleSection('lyrics')">
+                        <span>lyrics</span>
+                        <span class="toggle" id="lyrics-toggle">[ - ]</span>
+                    </div>
+                    <div class="section-content open" id="lyrics">
+                        <div class="lyrics">${song.lyrics || 'No lyrics available'}</div>
+                        ${(song.samples || []).map(s => `<div class="lyrics-credit">sample: ${s.url
+                            ? `<a href="${s.url}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.credit)}</a>`
+                            : escapeHtml(s.credit)}</div>`).join('')}
+                    </div>
+                </div>
+                ${song.chords ? `<div class="section">
+                    <div class="section-header" role="button" tabindex="0" onclick="toggleSection('chords')">
+                        <span>chords</span>
+                        <span class="toggle" id="chords-toggle">[ + ]</span>
+                    </div>
+                    <div class="section-content" id="chords">
+                        <div class="chords">${highlightChords(song.chords)}</div>
+                    </div>
+                </div>` : ''}
+                ${song.hideDetails ? '' : `<div class="section">
+                    <div class="section-header" role="button" tabindex="0" onclick="toggleSection('details')">
+                        <span>details</span>
+                        <span class="toggle" id="details-toggle">[ + ]</span>
+                    </div>
+                    <div class="section-content" id="details">
+                        <div class="button-nav">
+                            <button class="nav-button active" onclick="showDetailsContent('track', this)">track</button>
+                            <button class="nav-button" onclick="showDetailsContent('equipment', this)">equipment</button>
+                            <button class="nav-button" onclick="showDetailsContent('technical', this)">technical</button>
+                            <button class="nav-button" onclick="showDetailsContent('credits', this)">credits</button>
+                        </div>
+                        <div class="details-content" id="details-content">
+                            ${renderTrackDetails(song.details?.track)}
+                        </div>
+                    </div>
+                </div>`}
+                <div class="section">
+                    <div class="section-header" role="button" tabindex="0" onclick="toggleSection('resources')">
+                        <span>resources</span>
+                        <span class="toggle" id="resources-toggle">[ + ]</span>
+                    </div>
+                    <div class="section-content" id="resources">
+                        ${resourcesHtml || 'No resources available'}
+                    </div>
+                </div>`;
+        }
+
+        function renderTrackDetails(track) {
+            if (!track) return '<p>No track details available</p>';
+            let html = '<dl class="metadata-grid">';
+            if (track.composition_date) html += `<dt>composition date</dt><dd>${track.composition_date}</dd>`;
+            if (track.release_date) html += `<dt>release date</dt><dd>${track.release_date}</dd>`;
+            if (track.key) html += `<dt>key</dt><dd>${track.key}</dd>`;
+            if (track.bpm) html += `<dt>bpm</dt><dd>${track.bpm}</dd>`;
+            if (track.time_signature) html += `<dt>time signature</dt><dd>${track.time_signature}</dd>`;
+            if (track.tuning) html += `<dt>tuning</dt><dd>${track.tuning}</dd>`;
+            if (track.isrc) html += `<dt>isrc</dt><dd>${track.isrc}</dd>`;
+            return html + '</dl>';
+        }
+
+        function renderEquipmentDetails(equipment) {
+            if (!equipment) return '<p>No equipment details available</p>';
+            let html = '';
+            const categories = [
+                ['guitars', 'guitars:'],
+                ['guitar_amplifiers', 'guitar amplifiers:'],
+                ['bass', 'bass:'],
+                ['keys', 'keys:'],
+                ['drums', 'drums:'],
+                ['vocal', 'vocal:']
+            ];
+            categories.forEach(([key, label]) => {
+                if (equipment[key]?.length > 0) {
+                    html += `<div class="equipment-category">${label}</div>`;
+                    html += `<div class="equipment-list">${equipment[key].join('<br>')}</div>`;
+                }
+            });
+            return html || '<p>No equipment details available</p>';
+        }
+
+        function renderTechnicalDetails(technical) {
+            if (!technical) return '<p>No technical details available</p>';
+            let html = '';
+            if (technical.drum_channels?.length > 0) {
+                html += '<div class="equipment-category">drum channels:</div>';
+                html += `<div class="equipment-list">${technical.drum_channels.join('<br>')}</div>`;
+            }
+            if (technical.recording_chain) {
+                html += '<div class="equipment-category">recording chain:</div>';
+                html += `<div class="equipment-list">${technical.recording_chain}</div>`;
+            }
+            return html || '<p>No technical details available</p>';
+        }
+
+        function renderCreditsDetails(credits) {
+            if (!credits) return '<p>No credits available</p>';
+            let html = '<dl class="metadata-grid">';
+            if (credits.engineering_production) html += `<dt>engineering & production</dt><dd>${credits.engineering_production}</dd>`;
+            if (credits.mixed_mastered) html += `<dt>mixed & mastered by</dt><dd>${credits.mixed_mastered}</dd>`;
+            // any further credit (e.g. additional_guitars) renders from its key: "additional guitars"
+            Object.entries(credits).forEach(([k, v]) => {
+                if (!['engineering_production', 'mixed_mastered'].includes(k)) html += `<dt>${k.replace(/_/g, ' ')}</dt><dd>${v}</dd>`;
+            });
+            return html + '</dl>';
+        }
+
+        function showDetailsContent(type, button) {
+            const contentArea = document.getElementById('details-content');
+            button.parentElement.querySelectorAll('.nav-button').forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+            
+            if (!currentSong?.details) return;
+            const renderers = {
+                track: () => renderTrackDetails(currentSong.details.track),
+                equipment: () => renderEquipmentDetails(currentSong.details.equipment),
+                technical: () => renderTechnicalDetails(currentSong.details.technical),
+                credits: () => renderCreditsDetails(currentSong.details.credits)
+            };
+            contentArea.innerHTML = renderers[type]?.() || '';
+        }
+
+        function toggleSection(id) {
+            const content = document.getElementById(id);
+            const toggle = document.getElementById(id + '-toggle');
+            content.classList.toggle('open');
+            toggle.textContent = content.classList.contains('open') ? '[ - ]' : '[ + ]';
+        }
+
+        function bindSectionKeyboard() {
+            document.querySelectorAll('.section-header').forEach(el => {
+                el.addEventListener('keydown', e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        el.click();
+                    }
+                });
+            });
+        }
+
+        // Initialize
+        loadSong().then(bindSectionKeyboard);
+    </script>
+</body>
+</html>
