@@ -190,3 +190,11 @@ th { font-weight: var(--w-bold); background: var(--wash); }
     .breathing-dots::after { animation: none; content: '...'; }
     .kp-circle { transition: none; }
 }
+
+/* ── Page header: title (with a release's catalogue code before it), then a details line ──
+   song pages, release pages, page-type releases (the 404 essay, the fugazi set builder), infrastructure.
+   A long title wraps beside the code, never under it. */
+.album-header { display: flex; align-items: center; gap: var(--s4); margin-bottom: var(--s5); }
+.album-header h2 { margin: 0; font-weight: var(--w-bold); }
+.binary-indicator { flex-shrink: 0; font-family: var(--mono); font-size: var(--t-body); letter-spacing: 2px; }
+.album-meta { color: var(--muted); font-size: var(--t-ui); }

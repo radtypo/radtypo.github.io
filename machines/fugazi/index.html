@@ -19,17 +19,13 @@
     <link rel="preload" href="/machines/fugazi/shows.json" as="fetch" crossorigin>
     <link rel="stylesheet" href="/css/fonts.css">
     <link rel="stylesheet" href="/css/tokens.css?v=3">
-    <link rel="stylesheet" href="/css/site.css?v=6">
+    <link rel="stylesheet" href="/css/site.css?v=7">
     <link rel="alternate" type="application/rss+xml" title="rad.typo" href="/feed.xml">
     <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
     <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
     <style>
-        /* release header: catalogue code, title, details line (as on the 404 essay and release pages) */
-        .release-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2) var(--s4); margin-bottom: var(--s5); }
-        .release-head h2 { margin: 0; }
-        .binary-indicator { font-size: var(--t-body); letter-spacing: 2px; }
-        .release-meta { color: var(--muted); font-size: var(--t-ui); margin-bottom: var(--s5); }
+        .album-meta { margin-bottom: var(--s5); }   /* the intro follows straight on */
         /* one column, in reading order: add a song → your setlist → the show */
         .add { position: relative; margin: var(--s5) 0 var(--s2); }
         .add input {
@@ -101,11 +97,11 @@
     </header>
 
     <main>
-        <div class="release-head">
+        <div class="album-header">
             <span class="binary-indicator">□□□□■□□□</span>
             <h2>fugazi set builder</h2>
         </div>
-        <div class="release-meta">set builder · html</div>
+        <div class="album-meta">fansite · html</div>
         <p>Build a setlist. The tool finds the live recording that plays the most of it.</p>
 
         <div class="add">
@@ -134,11 +130,18 @@
                 <dd>Alex Mitrani’s <a href="https://github.com/alexmitrani/Repeatr">Repeatr</a> (GPL-3.0), built from the Fugazi Live Series. Repeatr’s initial data was provided by Ian James Wright of <a href="https://the-alphabetical-fugazi.pinecast.co/">The Alphabetical Fugazi</a> podcast, who got it from Carni Klirs’s project <a href="https://www.carniklirs.com/project/fugazi">Visualizing the History of Fugazi</a>. An early version of its coordinates and tour data came from Matthew Conlen’s <a href="https://github.com/mathisonian/diy-data-fugazi">The D-I-Y Data of Fugazi</a>.</dd>
                 <dt>data</dt>
                 <dd>Checked for consistency and compiled for this page: 1,047 shows, 94 songs. The compiled file, <a href="/machines/fugazi/shows.json">shows.json</a>, is shared under the same licence, <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a>.</dd>
-                <dt>photo</dt>
-                <dd>Our live room, with the poster from Fugazi’s <a href="https://www.dischord.com/fugazi_live_series/belfast-northern-ireland-91690">16 September 1990 show at Belfast Art College</a>.</dd>
             </dl>
-            <p class="meta">Fan made: not affiliated with Fugazi or Dischord Records.</p>
+            <p class="meta">Fan made, for fun, and to search for several songs at once. Not affiliated with Fugazi or Dischord Records.</p>
         </section>
+
+        <figure>
+            <a class="swap" href="/images/fugazi-set-builder-wide.jpg" aria-label="load the full-colour photo (102 KB)"
+               data-after="You loaded the full-colour photo: 61 KB more.">
+                <img src="/images/fugazi-set-builder-dither.png" width="800" height="532" loading="lazy"
+                     alt="Our live room: black umbrellas hang upside down from the ceiling over a drum kit, fairy lights and a chequered floor. On the stair wall, framed gig posters, among them Fugazi at Belfast Art College.">
+            </a>
+            <figcaption>Our live room, with the poster from Fugazi’s <a href="https://www.dischord.com/fugazi_live_series/belfast-northern-ireland-91690">16 September 1990 show at Belfast Art College</a>. <span class="swap-note">Dithered to 41 KB to save energy; tap it to load the 102 KB original.</span></figcaption>
+        </figure>
     </main>
 
     <footer class="footer">
@@ -287,6 +290,19 @@
             e.preventDefault();
             const pool = SHOWS.filter(s => s.rec && s.set.size), s = pool[Math.floor(Math.random() * pool.length)];
             location.href = FLS + encodeURIComponent(s.slug);
+        });
+
+        // dithered images: the first tap swaps in the full-colour original, in place (as in the 404 essay)
+        document.querySelectorAll('.swap').forEach(link => {
+            link.addEventListener('click', e => {
+                e.preventDefault();
+                if (link.classList.contains('loaded')) return;
+                link.classList.add('loaded');
+                link.removeAttribute('aria-label');
+                link.querySelector('img').src = link.href;
+                const note = link.closest('figure').querySelector('.swap-note');
+                if (note) note.textContent = link.dataset.after;
+            });
         });
     </script>
 </body>

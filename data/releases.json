@@ -241,7 +241,7 @@
     "visible": true,
     "type": "page",
     "date": "2026-12-05",
-    "format": { "type": "set builder", "date": "html" },
+    "format": { "type": "fansite", "date": "html" },
     "binary": "□□□□■□□□",
     "artwork": "/images/fugazi-set-builder.jpg",
     "link": "/machines/fugazi/"
