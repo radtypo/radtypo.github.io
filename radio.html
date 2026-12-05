@@ -37,6 +37,7 @@
         .info h2 { font-size: var(--t-display); margin: 0; overflow-wrap: anywhere; }
         .info .meta { margin: 0; }
         .info .grow { flex: 1; }
+        .head { display: flex; flex-direction: column; gap: var(--s4); }
 
         /* the scrubber: a native range input, drawn as a 2px line that fills with ink, square handle */
         .scrub { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 28px; margin: 0; background: transparent; cursor: pointer; --p: 0%; }
@@ -72,7 +73,13 @@
         .keys kbd { font: inherit; color: var(--ink); }
 
         @media (max-width: 600px) {
-            .np { grid-template-columns: 1fr; gap: var(--s4); }
+            /* phones: the sleeve shrinks to 128px (2 × --s8) beside the title, so the controls
+               and the start of the queue fit on the first screen */
+            .np { grid-template-columns: calc(var(--s8) * 2) minmax(0, 1fr); gap: var(--s4); margin-bottom: var(--s6); }
+            .info { display: contents; }
+            .info .grow { display: none; }
+            .head { align-self: center; gap: var(--s2); }
+            .info > :not(.head) { grid-column: 1 / -1; }
             .transport .btn { flex: 1; }
             .transport .btn.play { flex: 2; }
             .keys { display: none; }   /* no keyboard on a phone */
@@ -97,9 +104,11 @@
         <section class="np" aria-label="now playing">
             <figure class="art"><img id="art" alt=""></figure>
             <div class="info">
-                <p class="meta" id="count">now playing</p>
-                <h2 id="title" aria-live="polite">—</h2>
-                <p class="meta" id="release">&nbsp;</p>
+                <div class="head">
+                    <p class="meta" id="count">now playing</p>
+                    <h2 id="title" aria-live="polite">—</h2>
+                    <p class="meta" id="release">&nbsp;</p>
+                </div>
                 <div class="grow"></div>
                 <div>
                     <input type="range" class="scrub" id="scrub" min="0" max="1000" value="0" aria-label="position in song">
