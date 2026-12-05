@@ -140,7 +140,7 @@
                 <img src="/images/fugazi-set-builder-dither.png" width="800" height="532" loading="lazy"
                      alt="Our live room: black umbrellas hang upside down from the ceiling over a drum kit, fairy lights and a chequered floor. On the stair wall, framed gig posters, among them Fugazi at Belfast Art College.">
             </a>
-            <figcaption>Our live room, with the poster from Fugazi’s <a href="https://www.dischord.com/fugazi_live_series/belfast-northern-ireland-91690">16 September 1990 show at Belfast Art College</a>. <span class="swap-note">Dithered to 41 KB to save energy; tap it to load the 102 KB original.</span></figcaption>
+            <figcaption>Our live room, with the poster from Fugazi’s <a href="https://www.dischord.com/fugazi_live_series/belfast-northern-ireland-91690" target="_blank" rel="noopener">16 September 1990 show at Belfast Art College<span aria-hidden="true"> ↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>. <span class="swap-note">Dithered to 41 KB to save energy; tap it to load the 102 KB original.</span></figcaption>
         </figure>
     </main>
 
@@ -152,6 +152,9 @@
     <script>
         const QUALITY = ['poor recording', 'unrated recording', 'good recording', 'very good recording', 'excellent recording'];
         const FLS = 'https://www.dischord.com/fugazi_live_series/';
+        // show links open in a new tab, so you can compare several shows without losing the builder; ↗ says so
+        const NEW = 'target="_blank" rel="noopener"';
+        const OUT = '<span aria-hidden="true"> ↗</span><span class="visually-hidden"> (opens in a new tab)</span>';
         const $ = id => document.getElementById(id);
         const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         let SONGS = [], SHOWS = [], PLAYS = [];
@@ -260,10 +263,10 @@
                 `<div class="show"><p class="label">${n === set.length ? (set.length === 1 ? 'the show' : 'one show plays your whole set') : 'the show that plays the most of it'}</p>` +
                 `<h3>${esc(place(best))}</h3>` +
                 `<p class="meta">${best.date}${set.length > 1 ? ` · ${n} of your ${set.length}` : ''} · ${QUALITY[best.q]}</p>` +
-                `<a class="listen" href="${FLS}${encodeURIComponent(best.slug)}">listen on the fugazi live series →</a></div>` +
+                `<a class="listen" href="${FLS}${encodeURIComponent(best.slug)}" ${NEW}>listen on the fugazi live series${OUT}</a></div>` +
                 chosen.slice(1).map(sh => {
                     const gives = set.filter(i => from.get(i) === sh).map(i => esc(SONGS[i])).join(' · ');
-                    return `<div class="also"><p class="label">+ for ${gives}</p><a href="${FLS}${encodeURIComponent(sh.slug)}">${esc(place(sh))}</a><span class="meta">${sh.date} · ${QUALITY[sh.q]}</span></div>`;
+                    return `<div class="also"><p class="label">+ for ${gives}</p><a href="${FLS}${encodeURIComponent(sh.slug)}" ${NEW}>${esc(place(sh))}${OUT}</a><span class="meta">${sh.date} · ${QUALITY[sh.q]}</span></div>`;
                 }).join('') +
                 (missing.length ? `<p class="gaps">never on a recording: ${missing.map(i => esc(SONGS[i])).join(' · ')}</p>` : '');
         }
@@ -279,17 +282,16 @@
                 return `<h2>${k ? `next played on ${label}` : `on this day: ${label}`}</h2><ul class="item-list">` +
                     day.sort((a, b) => a.date < b.date ? -1 : 1).map(s =>
                         `<li class="item"><div class="item-info"><span class="item-date">${s.date}</span><span class="item-title">` +
-                        (s.rec ? `<a href="${FLS}${encodeURIComponent(s.slug)}">${esc(place(s))}</a>` : esc(place(s))) +
+                        (s.rec ? `<a href="${FLS}${encodeURIComponent(s.slug)}" ${NEW}>${esc(place(s))}${OUT}</a>` : esc(place(s))) +
                         `</span></div><div class="album-details">${s.rec ? QUALITY[s.q] : 'not recorded'}</div></li>`).join('') +
-                    `</ul><p class="meta"><a href="#" id="rand">or a random show →</a></p>`;
+                    `</ul><p class="meta"><a href="${FLS}" id="rand" ${NEW}>or a random show${OUT}</a></p>`;
             }
             return '';
         }
         document.addEventListener('click', e => {
-            if (e.target.id !== 'rand') return;
-            e.preventDefault();
+            if (!e.target.closest('#rand')) return;
             const pool = SHOWS.filter(s => s.rec && s.set.size), s = pool[Math.floor(Math.random() * pool.length)];
-            location.href = FLS + encodeURIComponent(s.slug);
+            e.target.closest('a').href = FLS + encodeURIComponent(s.slug);   // then the link opens it in a new tab
         });
 
         // dithered images: the first tap swaps in the full-colour original, in place (as in the 404 essay)
