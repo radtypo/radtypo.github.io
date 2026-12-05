@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="build a fugazi setlist. the tool finds the live recording that plays the most of it, from the fugazi live series. or see what they played on this day.">
+    <meta property="og:title" content="fugazi set builder — rad.typo">
+    <meta property="og:description" content="build a fugazi setlist. the tool finds the live recording that plays the most of it.">
+    <meta property="og:image" content="https://radtypo.com/images/fugazi-set-builder-wide.jpg">
+    <meta property="og:image:width" content="750">
+    <meta property="og:image:height" content="499">
+    <meta property="og:url" content="https://radtypo.com/machines/fugazi/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="rad.typo">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://radtypo.com/machines/fugazi/">
+    <title>fugazi set builder — rad.typo</title>
+    <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/machines/fugazi/shows.json" as="fetch" crossorigin>
+    <link rel="stylesheet" href="/css/fonts.css">
+    <link rel="stylesheet" href="/css/tokens.css?v=3">
+    <link rel="stylesheet" href="/css/site.css?v=6">
+    <link rel="alternate" type="application/rss+xml" title="rad.typo" href="/feed.xml">
+    <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+    <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+    <style>
+        /* one column, in reading order: add a song → your setlist → the show */
+        .add { position: relative; margin: var(--s5) 0 var(--s2); }
+        .add input {
+            box-sizing: border-box; width: 100%; height: 44px; padding: 0 var(--s3);
+            font: inherit; font-family: var(--mono); font-size: var(--t-body); color: var(--ink);
+            background: var(--paper); border: var(--line-edge); border-radius: var(--radius);
+        }
+        .add input::placeholder { color: var(--muted); }
+        .add input:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+        .sugg { position: absolute; top: 100%; left: 0; right: 0; z-index: 2; list-style: none; margin: 0; padding: 0; background: var(--paper); border: var(--line-edge); border-top: 0; }
+        .sugg[hidden] { display: none; }
+        .sugg li { display: flex; justify-content: space-between; gap: var(--s3); padding: var(--s2) var(--s3); min-height: 28px; align-items: center; cursor: pointer; }
+        .sugg li[aria-selected="true"] { background: var(--wash); }
+        .sugg li .meta { white-space: nowrap; }
+        .sugg li.none { cursor: default; color: var(--muted); }
+        .sugg mark { background: none; color: inherit; text-decoration: underline; }
+        .browse { margin: 0 0 var(--s5); font-size: var(--t-ui); }
+        .browse summary { cursor: pointer; color: var(--muted); list-style: none; }
+        .browse summary::-webkit-details-marker { display: none; }
+        .browse summary:hover { color: var(--ink); }
+        .browse[open] summary { color: var(--ink); }
+        .all { margin-top: var(--s3); line-height: 2; }
+        .all button { margin-right: var(--s3); }
+
+        .set { list-style: none; margin: 0 0 var(--s6); padding: 0; counter-reset: n; }
+        .set li { display: flex; align-items: baseline; gap: var(--s3); padding: var(--s2) 0; border-bottom: var(--line-rule); counter-increment: n; }
+        .set li::before { content: counter(n, decimal-leading-zero); color: var(--muted); font-size: var(--t-ui); width: 3ch; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+        .set .song { flex: 1; overflow-wrap: anywhere; }
+        .set .from { font-size: var(--t-meta); color: var(--muted); white-space: nowrap; }
+        .set .from.missing { font-style: italic; }
+        .set .x { all: unset; cursor: pointer; color: var(--muted); padding: 0 var(--s2); min-width: 28px; min-height: 28px; display: inline-flex; align-items: center; justify-content: center; }
+        .set .x:hover { color: var(--ink); }
+        .set .x:focus-visible { outline: 2px solid var(--link); }
+
+        /* the answer */
+        .show { border-top: var(--line-edge); padding-top: var(--s4); margin-bottom: var(--s3); }
+        #answer { margin-bottom: var(--s6); }
+        .set-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); margin-bottom: var(--s2); }
+        .set-head[hidden] { display: none; }
+        .set-head h2 { margin: 0; }
+        .set-head .meta { font-weight: normal; margin-left: var(--s2); }
+        .set-head .filter-link { font-size: var(--t-ui); }
+        .show .label { font-size: var(--t-meta); color: var(--muted); margin: 0 0 var(--s2); }
+        .show h3 { font-size: var(--t-display); margin: 0 0 var(--s1); line-height: var(--leading-tight); }
+        .show .meta { margin: 0 0 var(--s3); }
+        .show .listen { font-size: var(--t-ui); }
+        .also { margin: var(--s4) 0 0; }
+        .also .label { font-size: var(--t-meta); color: var(--muted); margin: 0 0 var(--s1); }
+        .also .meta { display: block; margin-top: var(--s1); }
+        .gaps { font-size: var(--t-meta); color: var(--muted); }
+
+        .credits { margin-top: var(--s7); font-size: var(--t-ui); }
+        .credits dl { margin: 0; }
+        .credits dt { font-size: var(--t-meta); color: var(--muted); margin-top: var(--s4); }
+        .credits dd { margin: var(--s1) 0 0; max-width: var(--measure-prose); }
+        .credits > .meta { margin-top: var(--s5); }
+        @media (max-width: 600px) { .set .from { white-space: normal; text-align: right; max-width: 40%; } }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <a href="/" class="back">← home</a>
+        <h1><a href="/" class="site-title">rad.typo</a></h1>
+        <div class="status">
+            derry: <span id="weather-temp">-</span>°C <span id="weather-icon">⛅</span> |
+            kp: <span class="kp-circle"></span><span id="kp-value">-</span> |
+            cpu: <span id="cpu-temp">-</span>°C<span class="breathing-dots"></span>
+        </div>
+    </header>
+
+    <main>
+        <h2>fugazi set builder</h2>
+        <p>Build a setlist. The tool finds the live recording that plays the most of it.</p>
+
+        <div class="add">
+            <input id="q" type="text" placeholder="add a song…" autocomplete="off" spellcheck="false"
+                   role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list" aria-label="add a song" disabled>
+            <ul class="sugg" id="sugg" role="listbox" hidden></ul>
+        </div>
+        <details class="browse" id="browse"><summary>or browse all <span id="n">94</span> songs</summary><div class="all" id="all"></div></details>
+
+        <section id="answer" aria-live="polite"></section>
+
+        <div class="set-head" id="sethead" hidden>
+            <h2>your setlist <span class="meta" id="count"></span></h2>
+            <button type="button" class="filter-link" id="clear">clear</button>
+        </div>
+        <ol class="set" id="set" aria-label="your setlist"></ol>
+
+        <section class="credits" aria-labelledby="credits">
+            <h2 id="credits">credits</h2>
+            <dl>
+                <dt>songs and shows</dt>
+                <dd>Fugazi: Ian MacKaye, Guy Picciotto, Joe Lally and Brendan Canty.</dd>
+                <dt>recordings</dt>
+                <dd>The <a href="https://www.dischord.com/fugazi_live_series">Fugazi Live Series</a>, Dischord Records. Most shows were recorded by the band’s sound engineers, Joey Picuri and Nick Pellicciotto. Every “listen” link goes to that show’s page in the archive, where you can hear it and buy it.</dd>
+                <dt>setlists</dt>
+                <dd>Alex Mitrani’s <a href="https://github.com/alexmitrani/Repeatr">Repeatr</a> (GPL-3.0), built from the Fugazi Live Series. Repeatr’s initial data was provided by Ian James Wright of <a href="https://the-alphabetical-fugazi.pinecast.co/">The Alphabetical Fugazi</a> podcast, who got it from Carni Klirs’s project <a href="https://www.carniklirs.com/project/fugazi">Visualizing the History of Fugazi</a>. An early version of its coordinates and tour data came from Matthew Conlen’s <a href="https://github.com/mathisonian/diy-data-fugazi">The D-I-Y Data of Fugazi</a>.</dd>
+                <dt>data</dt>
+                <dd>Checked for consistency and compiled for this page: 1,047 shows, 94 songs. The compiled file, <a href="/machines/fugazi/shows.json">shows.json</a>, is shared under the same licence, <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a>.</dd>
+                <dt>photo</dt>
+                <dd>Our live room, with the poster from Fugazi’s <a href="https://www.dischord.com/fugazi_live_series/belfast-northern-ireland-91690">16 September 1990 show at Belfast Art College</a>.</dd>
+            </dl>
+            <p class="meta">Fan made: not affiliated with Fugazi or Dischord Records.</p>
+        </section>
+    </main>
+
+    <footer class="footer">
+        └─ <a href="/infrastructure.html">infrastructure</a> | <a href="/telemetry.html">telemetry</a> | <a href="/sitemap.html">sitemap</a> | <a href="/rss.html">rss</a>
+    </footer>
+
+    <script src="/js/status.js?v=2"></script>
+    <script>
+        const QUALITY = ['poor recording', 'unrated recording', 'good recording', 'very good recording', 'excellent recording'];
+        const FLS = 'https://www.dischord.com/fugazi_live_series/';
+        const $ = id => document.getElementById(id);
+        const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        let SONGS = [], SHOWS = [], PLAYS = [];
+        const set = [];          // your setlist, in the order you added it
+        let hits = [], sel = 0;  // current suggestions
+
+        fetch('/machines/fugazi/shows.json').then(r => r.json()).then(d => {
+            SONGS = d.songs;
+            SHOWS = d.shows.map(([date, venue, city, country, slug, q, rec, s]) => ({ date, venue, city, country, slug, q, rec, set: new Set(s) }));
+            PLAYS = SONGS.map(() => 0);
+            for (const sh of SHOWS) for (const i of sh.set) PLAYS[i]++;
+            $('n').textContent = SONGS.length;
+            $('all').innerHTML = SONGS.map((s, i) => `<button type="button" class="filter-link" data-i="${i}">${esc(s)}</button>`).join(' ');
+            $('q').disabled = false;
+            decodeURIComponent(location.hash.slice(1)).split(',').forEach(n => { const i = SONGS.indexOf(n.trim()); if (i >= 0 && !set.includes(i)) set.push(i); });
+            render();
+        }).catch(() => { $('answer').innerHTML = '<p class="meta">the show data didn’t load. try again in a moment.</p>'; });
+
+        // ── adding songs ──────────────────────────────────
+        function suggest() {
+            const q = $('q').value.trim().toLowerCase();
+            if (!q) { hits = []; return drawSugg(); }
+            // starts-with first, then contains; within each, the most played first
+            hits = SONGS.map((s, i) => ({ i, at: s.toLowerCase().indexOf(q) }))
+                .filter(h => h.at >= 0 && !set.includes(h.i))
+                .sort((a, b) => (a.at > 0) - (b.at > 0) || PLAYS[b.i] - PLAYS[a.i]).slice(0, 6);
+            sel = 0; drawSugg(q);
+        }
+        function drawSugg(q = '') {
+            const ul = $('sugg');
+            ul.hidden = !$('q').value.trim();
+            $('q').setAttribute('aria-expanded', !ul.hidden);
+            if (ul.hidden) return;
+            ul.innerHTML = hits.length ? hits.map((h, k) => {
+                const s = SONGS[h.i], a = h.at, name = esc(s.slice(0, a)) + '<mark>' + esc(s.slice(a, a + q.length)) + '</mark>' + esc(s.slice(a + q.length));
+                return `<li role="option" id="o${k}" data-i="${h.i}" aria-selected="${k === sel}"><span>${name}</span><span class="meta">played ${PLAYS[h.i]}×</span></li>`;
+            }).join('') : '<li class="none">no song by that name</li>';
+            $('q').setAttribute('aria-activedescendant', hits.length ? 'o' + sel : '');
+        }
+        function add(i) {
+            if (!set.includes(i)) set.push(i);
+            $('q').value = ''; hits = []; drawSugg(); render();
+            $('q').focus();
+        }
+        $('q').addEventListener('input', suggest);
+        // the list floats over the page, so it closes when you leave the box and returns when you come back
+        $('q').addEventListener('blur', () => { $('sugg').hidden = true; $('q').setAttribute('aria-expanded', false); });
+        $('q').addEventListener('focus', () => { if ($('q').value.trim()) suggest(); });
+        $('q').addEventListener('keydown', e => {
+            if (e.key === 'ArrowDown' && hits.length) { sel = (sel + 1) % hits.length; drawSugg($('q').value.trim().toLowerCase()); e.preventDefault(); }
+            else if (e.key === 'ArrowUp' && hits.length) { sel = (sel - 1 + hits.length) % hits.length; drawSugg($('q').value.trim().toLowerCase()); e.preventDefault(); }
+            else if (e.key === 'Enter' && hits.length) { add(hits[sel].i); e.preventDefault(); }
+            else if (e.key === 'Escape') { $('q').value = ''; suggest(); }
+            else if (e.key === 'Backspace' && !$('q').value && set.length) { set.pop(); render(); }   // backspace on empty: remove the last song
+        });
+        $('sugg').addEventListener('mousedown', e => { const li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); add(+li.dataset.i); } });
+        $('all').addEventListener('click', e => {
+            const b = e.target.closest('button'); if (!b) return;
+            const i = +b.dataset.i, k = set.indexOf(i);
+            k >= 0 ? set.splice(k, 1) : set.push(i); render();
+        });
+        $('set').addEventListener('click', e => { const b = e.target.closest('.x'); if (b) { set.splice(+b.dataset.k, 1); render(); } });
+        $('clear').onclick = () => { set.length = 0; render(); $('q').focus(); };
+
+        // ── the answer ────────────────────────────────────
+        // the show that plays the most of your set (better recording, then earlier, wins a tie);
+        // then, for whatever it misses, the next show that fills the most of the gap
+        function cover(want) {
+            const left = new Set(want), chosen = [];
+            const pool = SHOWS.filter(s => s.rec && s.set.size);
+            while (left.size) {
+                let best = null, bestN = 0;
+                for (const s of pool) {
+                    let n = 0; for (const i of left) if (s.set.has(i)) n++;
+                    if (n > bestN || (n === bestN && n && s.q > best.q)) { best = s; bestN = n; }
+                }
+                if (!best) break;
+                chosen.push(best);
+                for (const i of [...left]) if (best.set.has(i)) left.delete(i);
+            }
+            return { chosen, missing: [...left] };
+        }
+        const place = s => [s.venue, s.city].filter(Boolean).join(', ');
+        const short = s => `${s.city.toLowerCase()} '${s.date.slice(2, 4)}`;
+
+        function render() {
+            history.replaceState(null, '', set.length ? '#' + set.map(i => encodeURIComponent(SONGS[i])).join(',') : location.pathname);
+            $('all').querySelectorAll('button').forEach(b => { const on = set.includes(+b.dataset.i); b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+            $('sethead').hidden = !set.length;
+            if (!set.length) { $('set').innerHTML = ''; $('answer').innerHTML = onThisDay(); return; }
+
+            const { chosen, missing } = cover(set);
+            const from = new Map();   // song → the show that gives it to you
+            chosen.forEach(sh => set.forEach(i => { if (!from.has(i) && sh.set.has(i)) from.set(i, sh); }));
+            $('count').textContent = `· ${set.length} song${set.length > 1 ? 's' : ''}`;
+            $('set').innerHTML = set.map((i, k) => {
+                const sh = from.get(i);
+                return `<li><span class="song">${esc(SONGS[i])}</span>` +
+                    `<span class="from${sh ? '' : ' missing'}">${sh ? (sh === chosen[0] ? '' : '+ ' + esc(short(sh))) : 'never recorded'}</span>` +
+                    `<button type="button" class="x" data-k="${k}" aria-label="remove ${esc(SONGS[i])}">✕</button></li>`;
+            }).join('');
+
+            if (!chosen.length) { $('answer').innerHTML = '<p class="meta">none of these are on a recording.</p>'; return; }
+            const best = chosen[0], n = set.filter(i => best.set.has(i)).length;
+            $('answer').innerHTML =
+                `<div class="show"><p class="label">${n === set.length ? (set.length === 1 ? 'the show' : 'one show plays your whole set') : 'the show that plays the most of it'}</p>` +
+                `<h3>${esc(place(best))}</h3>` +
+                `<p class="meta">${best.date}${set.length > 1 ? ` · ${n} of your ${set.length}` : ''} · ${QUALITY[best.q]}</p>` +
+                `<a class="listen" href="${FLS}${encodeURIComponent(best.slug)}">listen on the fugazi live series →</a></div>` +
+                chosen.slice(1).map(sh => {
+                    const gives = set.filter(i => from.get(i) === sh).map(i => esc(SONGS[i])).join(' · ');
+                    return `<div class="also"><p class="label">+ for ${gives}</p><a href="${FLS}${encodeURIComponent(sh.slug)}">${esc(place(sh))}</a><span class="meta">${sh.date} · ${QUALITY[sh.q]}</span></div>`;
+                }).join('') +
+                (missing.length ? `<p class="gaps">never on a recording: ${missing.map(i => esc(SONGS[i])).join(' · ')}</p>` : '');
+        }
+
+        function onThisDay() {
+            // today's date in past years; if no show fell on it, the next date that has one
+            const now = new Date(), md = d => d.toISOString().slice(5, 10);
+            for (let k = 0; k < 366; k++) {
+                const d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() + k));
+                const day = SHOWS.filter(s => s.date.slice(5) === md(d));
+                if (!day.length) continue;
+                const label = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).toLowerCase();
+                return `<h2>${k ? `next played on ${label}` : `on this day: ${label}`}</h2><ul class="item-list">` +
+                    day.sort((a, b) => a.date < b.date ? -1 : 1).map(s =>
+                        `<li class="item"><div class="item-info"><span class="item-date">${s.date}</span><span class="item-title">` +
+                        (s.rec ? `<a href="${FLS}${encodeURIComponent(s.slug)}">${esc(place(s))}</a>` : esc(place(s))) +
+                        `</span></div><div class="album-details">${s.rec ? QUALITY[s.q] : 'not recorded'}</div></li>`).join('') +
+                    `</ul><p class="meta"><a href="#" id="rand">or a random show →</a></p>`;
+            }
+            return '';
+        }
+        document.addEventListener('click', e => {
+            if (e.target.id !== 'rand') return;
+            e.preventDefault();
+            const pool = SHOWS.filter(s => s.rec && s.set.size), s = pool[Math.floor(Math.random() * pool.length)];
+            location.href = FLS + encodeURIComponent(s.slug);
+        });
+    </script>
+</body>
+</html>

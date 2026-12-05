@@ -38,12 +38,14 @@ for folder, data in (("songs", load("songs.json")), ("poems", load("poems.json")
         d = str(item.get("date") or "")
         if FULL_DATE.match(d):
             dates[f"/{folder}/{slug}.html"] = d
+            if item.get("link"):                     # a release whose page lives elsewhere
+                dates[item["link"]] = d
 
 paths = list(EXTRA)
 for src in SOURCES:
     html = (ROOT / src).read_text(encoding="utf-8")
     for href in re.findall(r'href="(/[^"#?]*)"', html):
-        if href.endswith(".html") or href == "/":
+        if href.endswith((".html", "/")):          # pages, and folder pages like /machines/fugazi/
             paths.append(href)
 
 seen, urls = set(), []
@@ -53,7 +55,8 @@ for p in paths:
         continue
     seen.add(p)
     # keep only pages that exist (template-rendered songs/poems/releases always do)
-    if p == "/" or (ROOT / p.lstrip("/")).is_file() or p.split("/")[1] in ("songs", "poems", "releases"):
+    f = ROOT / p.lstrip("/")
+    if p == "/" or f.is_file() or (f / "index.html").is_file() or p.split("/")[1] in ("songs", "poems", "releases"):
         urls.append(p)
 
 lines = ['<?xml version="1.0" encoding="UTF-8"?>',

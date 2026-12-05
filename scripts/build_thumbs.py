@@ -78,7 +78,7 @@ def main():
             continue
         href = a.group(1)
         slug = href.rstrip("/").split("/")[-1].removesuffix(".html")
-        entry = data[kind].get(slug, {})
+        entry = data[kind].get(slug) or next((e for e in data[kind].values() if e.get("link") == href), {})
         art = artwork(kind, entry)
         src = ROOT / art.lstrip("/") if art else None
         if not src or not src.exists():

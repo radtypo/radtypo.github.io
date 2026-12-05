@@ -189,7 +189,7 @@
     "type": "vinyl",
     "date": "2026",
     "format": { "size": "12\"", "type": "bio-based vinyl", "content": "11 songs" },
-    "binary": "□□□□■□□□",
+    "binary": "□□□□■□□■",
     "stock": { "total": 100, "remaining": 100 },
     "releaseArtwork": "/images/jets-to-oblivia-release-artwork-2.jpg",
     "description": null,
@@ -235,5 +235,15 @@
     "binary": "□□□□□■■■",
     "artwork": "/images/bird-signpost.jpg",
     "link": "/404-song-not-found.html"
+  },
+  "fugazi-set-builder": {
+    "title": "fugazi set builder",
+    "visible": true,
+    "type": "page",
+    "date": "2026-12-05",
+    "format": { "type": "set builder", "date": "html" },
+    "binary": "□□□□■□□□",
+    "artwork": "/images/fugazi-set-builder.jpg",
+    "link": "/machines/fugazi/"
   }
 }
