@@ -6,7 +6,8 @@
     <description>songs, poems and releases from derry, served by a solar-powered raspberry pi</description>
     <language>en-gb</language>
     <atom:link href="https://radtypo.com/feed.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Sat, 05 Dec 2026 12:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 12:00:00 +0000</lastBuildDate>
+    <item><title>force of habit</title><link>https://radtypo.com/songs/force-of-habit.html</link><guid>https://radtypo.com/songs/force-of-habit.html</guid><pubDate>Fri, 11 Dec 2026 12:00:00 +0000</pubDate><category>song</category><description>song · simmer down simmer down simmer down simmer down</description></item>
     <item><title>fugazi set builder</title><link>https://radtypo.com/machines/fugazi/</link><guid>https://radtypo.com/machines/fugazi/</guid><pubDate>Sat, 05 Dec 2026 12:00:00 +0000</pubDate><category>release</category><description>release · fansite · html</description></item>
     <item><title>unholy communion</title><link>https://radtypo.com/songs/unholy-communion.html</link><guid>https://radtypo.com/songs/unholy-communion.html</guid><pubDate>Fri, 04 Dec 2026 12:00:00 +0000</pubDate><category>song</category><description>song · just throw me a lifeline</description></item>
     <item><title>404: song not found (but still emitting co₂)</title><link>https://radtypo.com/404-song-not-found.html</link><guid>https://radtypo.com/404-song-not-found.html</guid><pubDate>Thu, 03 Dec 2026 12:00:00 +0000</pubDate><category>release</category><description>release · essay · html</description></item>
