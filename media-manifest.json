@@ -96,6 +96,16 @@
    "sha256": "355c38d88185a4db73a43eaaa2a23520ec7871f55123d5d0a7c5432e1854cc75",
    "mtime": 1796370947
   },
+  "audio/my-happiness-is-not-held-by-others.mp3": {
+   "bytes": 6795102,
+   "sha256": "af6a2235bdc0386f10cf4b09fb0def03eb133e65f3925942b75da36805002a20",
+   "mtime": 1797547053
+  },
+  "audio/my-happiness-is-not-held-by-others.wav": {
+   "bytes": 30194542,
+   "sha256": "4b86351b71f49158768805f8b51d7d93544df6c857c55e55a93d31994a50c2f7",
+   "mtime": 1797547051
+  },
   "audio/old-enough-to-handle-it.mp3": {
    "bytes": 5905377,
    "sha256": "4fcf1c49340cab02d0d89e9eac67cba3674473bcd95232ad0f8508ddb04690ff",
