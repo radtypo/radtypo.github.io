@@ -432,7 +432,9 @@
             const metaParts = [];
             if (release.format) {
                 if (release.format.size) metaParts.push(release.format.size);
-                if (release.format.type) metaParts.push(release.format.type);
+                // format.cutBy {name, url}: who cut the record, linked ("lathe cut by loose hair")
+                const cut = release.format.cutBy;
+                if (release.format.type) metaParts.push(release.format.type + (cut ? ` by ${cut.url ? `<a href="${cut.url}">${escapeHtml(cut.name)}</a>` : escapeHtml(cut.name)}` : ''));
                 if (release.format.content) metaParts.push(release.format.content);
             }
             if (release.stock?.total != null && release.stock?.remaining != null) {
