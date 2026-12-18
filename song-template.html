@@ -244,13 +244,13 @@
                     </div>
                     <div class="section-content" id="details">
                         <div class="button-nav">
-                            <button class="nav-button active" onclick="showDetailsContent('track', this)">track</button>
+                            <button class="nav-button active" onclick="showDetailsContent('credits', this)">credits</button>
+                            <button class="nav-button" onclick="showDetailsContent('track', this)">track</button>
                             <button class="nav-button" onclick="showDetailsContent('equipment', this)">equipment</button>
                             <button class="nav-button" onclick="showDetailsContent('technical', this)">technical</button>
-                            <button class="nav-button" onclick="showDetailsContent('credits', this)">credits</button>
                         </div>
                         <div class="details-content" id="details-content">
-                            ${renderTrackDetails(song.details?.track)}
+                            ${renderCreditsDetails(song.details?.credits)}
                         </div>
                     </div>
                 </div>`}
