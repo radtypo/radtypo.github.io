@@ -15,7 +15,7 @@
     <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/fonts.css">
     <link rel="stylesheet" href="/css/tokens.css?v=3">
-    <link rel="stylesheet" href="/css/site.css?v=8">
+    <link rel="stylesheet" href="/css/site.css?v=9">
     <link rel="alternate" type="application/rss+xml" title="rad.typo" href="/feed.xml">
     <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
     <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
@@ -82,7 +82,7 @@
     <div id="song-content"></div>
 
     <footer class="footer">
-        └─ <a href="/infrastructure.html">infrastructure</a> | <a href="/telemetry.html">telemetry</a> | <a href="/sitemap.html">sitemap</a> | <a href="/rss.html">rss</a>
+        └─ <a href="/infrastructure.html">infra<span class="footer-long">structure</span></a> | <a href="/telemetry.html">telemetry</a> | <a href="/sitemap.html">sitemap</a> | <a href="/rss.html">rss</a>
     </footer>
 
     <script src="/js/status.js?v=2"></script>
@@ -312,14 +312,24 @@
             return html || '<p>No technical details available</p>';
         }
 
+        // credited people with a site of their own: their name links there wherever it appears in credits
+        const creditLinks = {
+            'caolán austin': 'https://www.caolanaustin.com/',
+            "cahir o'doherty": 'https://www.instagram.com/cahirod/'
+        };
+        function linkCredit(value) {
+            return Object.entries(creditLinks).reduce(
+                (s, [name, url]) => s.split(name).join(`<a href="${url}">${name}</a>`), String(value));
+        }
+
         function renderCreditsDetails(credits) {
             if (!credits) return '<p>No credits available</p>';
             let html = '<dl class="metadata-grid">';
-            if (credits.engineering_production) html += `<dt>engineering & production</dt><dd>${credits.engineering_production}</dd>`;
-            if (credits.mixed_mastered) html += `<dt>mixed & mastered by</dt><dd>${credits.mixed_mastered}</dd>`;
+            if (credits.engineering_production) html += `<dt>engineering & production</dt><dd>${linkCredit(credits.engineering_production)}</dd>`;
+            if (credits.mixed_mastered) html += `<dt>mixed & mastered by</dt><dd>${linkCredit(credits.mixed_mastered)}</dd>`;
             // any further credit (e.g. additional_guitars) renders from its key: "additional guitars"
             Object.entries(credits).forEach(([k, v]) => {
-                if (!['engineering_production', 'mixed_mastered'].includes(k)) html += `<dt>${k.replace(/_/g, ' ')}</dt><dd>${v}</dd>`;
+                if (!['engineering_production', 'mixed_mastered'].includes(k)) html += `<dt>${k.replace(/_/g, ' ')}</dt><dd>${linkCredit(v)}</dd>`;
             });
             return html + '</dl>';
         }

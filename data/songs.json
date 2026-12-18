@@ -1205,6 +1205,8 @@
     "details": {
       "track": {
         "release_date": "november 13, 2026",
+        "key": "e minor",
+        "bpm": "123",
         "isrc": "gxdwy2600002"
       },
       "credits": {
@@ -1240,6 +1242,8 @@
       "track": {
         "composition_date": "october 6, 2023",
         "release_date": "november 20, 2026",
+        "key": "c# minor",
+        "bpm": "152",
         "isrc": "gxdwy2600003"
       },
       "credits": {
@@ -1268,6 +1272,8 @@
       "track": {
         "composition_date": "september 27, 2023",
         "release_date": "november 27, 2026",
+        "key": "g major",
+        "bpm": "122",
         "isrc": "gxdwy2600004"
       },
       "credits": {
@@ -1297,6 +1303,8 @@
       "track": {
         "composition_date": "march 3, 2021",
         "release_date": "december 4, 2026",
+        "key": "d major",
+        "bpm": "110",
         "isrc": "gxdwy2600005"
       },
       "credits": {
@@ -1325,6 +1333,8 @@
       "track": {
         "composition_date": "april 5, 2021",
         "release_date": "december 11, 2026",
+        "key": "c major",
+        "bpm": "128",
         "isrc": "gxdwy2600006"
       },
       "credits": {
@@ -1354,6 +1364,8 @@
       "track": {
         "composition_date": "december 22, 2023",
         "release_date": "december 18, 2026",
+        "key": "c major",
+        "bpm": "123",
         "isrc": "gxdwy2600007"
       },
       "credits": {
@@ -1380,6 +1392,8 @@
     "lyrics": "mama's still a siren\nrestless all the time\nwon't give in or listen\nafraid to have a son\nwho's trying to connect and\ntrying hard to feel\nneeds the grip of drama\nto make her life seem real\n\nstories of the city\nmake me feel so small\ndon't make out you hate me\nour graffiti can't be bought\ni wonder if i'll ever\nmake it out of here\nwhile you do you like always\nlike you've always done\n\nmama's still a siren\nrestless all the time\nwon't give in or listen\nafraid to have a son\nwho's trying to connect and\ntrying hard to feel\nneeds the grip of drama\nto make her life seem real\n\nstories of the city\nmake me feel so small\ndon't make out you hate me\nour graffiti can't be bought\ni wonder if i'll ever\nmake it out of here\nwhile you do you like always\nlike you've always done\n\n(chia seeds lightbulbs triple a batteries)\n(chia seeds lightbulbs triple a batteries)\n(chia seeds lightbulbs triple a batteries)\n\nstories of the city\nmake me feel so small\ndon't make out you hate me\nour graffiti can't be bought\ni wonder if i'll ever\nmake it out of here\nwhile you do you like always\nlike you've always done",
     "details": {
       "track": {
+        "key": "a minor",
+        "bpm": "137",
         "isrc": "gxdwy2600008"
       }
     }
@@ -1392,7 +1406,14 @@
     "lyrics": "i've done the hard work\nhandsomely\ntearing through\nacres of new copper wire\nyou've done the hard yards\ncan't you see?\nslamming through\ninnocence's jury fires\n\nlet the making be enough\nlet the making be enough\nlet the making be enough\n\ni've done the hard work\nhandsomely\ntearing through\nacres of new copper wire\nyou've done the hard yards\ncan't you see?\nslamming through\ninnocence's jury fires\n\nlet the making be enough\nlet the making be enough\nlet the making be enough\n\nwe don't need any distance to tell\nthat we're more than familiar\nmove your furniture over to mine\nwe'll be the last of the pilgrims\nas we dance on the balls of our feet\nwe'll be tapped out and worthless\nto be radical is to ignore\nthat which is fearful or complex\n\nthat which is fearful or complex\nthat which is fearful or complex\nthat which is fearful or complex\n\nwe don't need any distance to tell\nthat we're more than familiar\nmove your furniture over to mine\nwe'll be the last of the pilgrims\nas we dance on the balls of our feet\nwe'll be tapped out and worthless\nto be radical is to ignore\nthat which is fearful or complex",
     "details": {
       "track": {
+        "key": "e minor",
+        "bpm": "140",
         "isrc": "gxdwy2600009"
+      },
+      "credits": {
+        "engineering_production": "rad.typo",
+        "mixed_mastered": "caolán austin",
+        "additional_guitars_and_vocals": "cahir o'doherty"
       }
     }
   },

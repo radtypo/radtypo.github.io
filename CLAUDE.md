@@ -26,7 +26,7 @@ The site uses a **JSON + template system**:
 
 ## Adding Content
 
-**New song:** Add an entry to `data/songs.json`, place the audio file in `audio/` (media is not in git: run `scripts/sync_media.sh` to copy it to the Pi, then commit the updated `media-manifest.json`), and place artwork in `images/`. Add a `data-type="songs"` item to `index.html` by hand (the homepage list is static and not re-sorted, so source order is display order). `radio.html` picks the song up automatically once its `date` is a full `YYYY-MM-DD` on or before today. Add an `"mp3 download"` entry to `resources` (`../audio/<slug>.mp3`). Set `"hideDetails": true` to hide the details box until it's populated. Every released song carries the same credits: `"credits": {"engineering_production": "rad.typo", "mixed_mastered": "caolán austin"}`, plus `track.release_date` (e.g. `"december 4, 2026"`) and `track.isrc`. ISRCs run in publication order within each year (`gxdwy25000NN`, `gxdwy26000NN`; the unreleased liminal depths tracks already hold theirs) and never change once assigned. Extra credits go in the same object and render from their key (e.g. `"additional_guitars": "brendan austin"` shows as "additional guitars"). Every released song offers its master as `audio/<slug>.wav` ("wav download (16-bit / 44.1 kHz)") straight after the mp3.
+**New song:** Add an entry to `data/songs.json`, place the audio file in `audio/` (media is not in git: run `scripts/sync_media.sh` to copy it to the Pi, then commit the updated `media-manifest.json`), and place artwork in `images/`. Add a `data-type="songs"` item to `index.html` by hand (the homepage list is static and not re-sorted, so source order is display order). `radio.html` picks the song up automatically once its `date` is a full `YYYY-MM-DD` on or before today. Add an `"mp3 download"` entry to `resources` (`../audio/<slug>.mp3`). Set `"hideDetails": true` to hide the details box until it's populated. Every released song carries the same credits: `"credits": {"engineering_production": "rad.typo", "mixed_mastered": "caolán austin"}`, plus `track.release_date` (e.g. `"december 4, 2026"`) and `track.isrc`. ISRCs run in publication order within each year (`gxdwy25000NN`, `gxdwy26000NN`; the unreleased liminal depths tracks already hold theirs) and never change once assigned. A credited name listed in `creditLinks` in `song-template.html` links to their site wherever it appears in credits (caolán austin → caolanaustin.com, cahir o'doherty → instagram.com/cahirod); add a person there, not in `songs.json`. Extra credits go in the same object and render from their key (e.g. `"additional_guitars": "brendan austin"` shows as "additional guitars"). Every released song offers its master as `audio/<slug>.wav` ("wav download (16-bit / 44.1 kHz)") straight after the mp3.
 
 **New poem:** Same pattern using `data/poems.json`.
 
@@ -67,7 +67,7 @@ All content pages share the same head/header/footer/status-bar pattern:
 <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/fonts.css">
 <link rel="stylesheet" href="/css/tokens.css?v=3">      <!-- design tokens: colour, type scale, spacing -->
-<link rel="stylesheet" href="/css/site.css?v=8">  <!-- shared components: header, status bar, rows, sections, buttons, footer -->
+<link rel="stylesheet" href="/css/site.css?v=9">  <!-- shared components: header, status bar, rows, sections, buttons, footer -->
 <link rel="alternate" type="application/rss+xml" title="rad.typo" href="/feed.xml">
 <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
@@ -98,7 +98,7 @@ All content pages share the same head/header/footer/status-bar pattern:
 **Footer:**
 ```html
 <footer class="footer">
-    └─ <a href="/infrastructure.html">infrastructure</a> | <a href="/telemetry.html">telemetry</a> | <a href="/sitemap.html">sitemap</a> | <a href="/rss.html">rss</a>
+    └─ <a href="/infrastructure.html">infra<span class="footer-long">structure</span></a> | <a href="/telemetry.html">telemetry</a> | <a href="/sitemap.html">sitemap</a> | <a href="/rss.html">rss</a>
 </footer>
 ```
 
