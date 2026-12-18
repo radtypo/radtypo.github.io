@@ -184,6 +184,7 @@ th { font-weight: var(--w-bold); background: var(--wash); }
     .item { flex-direction: column; align-items: flex-start; gap: var(--s2); padding: var(--s2) 0; }
     .item-info { width: 100%; }
     .album-details { white-space: normal; }
+    .footer-long { display: none; }   /* footer reads "infra" so it stays on one line */
 }
 
 @media (prefers-reduced-motion: reduce) {
