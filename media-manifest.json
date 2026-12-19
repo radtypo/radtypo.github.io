@@ -166,6 +166,106 @@
    "sha256": "c0bc0194e5a3a3f2d84b039ede4ff3352664de5637ff632d9ecdec002ac402b2",
    "mtime": 1796368524
   },
+  "audio/versions/bad-fortune/01-wherever-the-algorithm-takes-us.mp3": {
+   "bytes": 903753,
+   "sha256": "3b2b2655e2ff00f0031f3fbda293ba380875f84830168af24271a6fd53cc7cfe",
+   "mtime": 1797669852
+  },
+  "audio/versions/bad-fortune/02-the-grandaddy-version.mp3": {
+   "bytes": 356635,
+   "sha256": "0667f8fdc62b0a939dfafb4e24a749987eafce02cfcca2f89c660569bd14af9d",
+   "mtime": 1797669853
+  },
+  "audio/versions/bad-fortune/03-bad-fortune.mp3": {
+   "bytes": 736961,
+   "sha256": "e433376076d5481e22d65df1e59b4da35cc3a5a7a4f5fe8a7314ac468782712a",
+   "mtime": 1797669853
+  },
+  "audio/versions/bad-fortune/04-mix-1.mp3": {
+   "bytes": 4451366,
+   "sha256": "8c7045e1e6fa48736db2d76892f32a71ada86f70ba345e6cebc2c22d13854771",
+   "mtime": 1797669855
+  },
+  "audio/versions/birthday-cake/01-enriched-bread.mp3": {
+   "bytes": 998615,
+   "sha256": "62d1b0ab2b40cb377fa4afd9d7318678a6765deb62903619b48902b3512fe142",
+   "mtime": 1797669856
+  },
+  "audio/versions/birthday-cake/02-a-second-bridge-and-chorus.mp3": {
+   "bytes": 4041370,
+   "sha256": "3364697909572813fcd65da8095321874da9c1df5c265b35d8f0a9f83d8394db",
+   "mtime": 1797669860
+  },
+  "audio/versions/birthday-cake/03-final-vocal-arrangement.mp3": {
+   "bytes": 4754406,
+   "sha256": "d6ba51b5eadd788e0958360b8048a8d52a069c7290bd0f1da5fb75648c716f8d",
+   "mtime": 1797669862
+  },
+  "audio/versions/birthday-cake/04-ruff-mix.mp3": {
+   "bytes": 4754391,
+   "sha256": "f803b2bc32dc6bf12546e7c9553c74ff115d20f8887d83a203436c5916d58b54",
+   "mtime": 1797669865
+  },
+  "audio/versions/birthday-cake/05-no-bass.mp3": {
+   "bytes": 4754390,
+   "sha256": "77a835ffc708509411538ab039553609384c80fb08f4eb826f4b00a0365e2299",
+   "mtime": 1797669867
+  },
+  "audio/versions/the-one-we-didnt-get-to-record-with-steve-albini/01-first-memo.mp3": {
+   "bytes": 4231143,
+   "sha256": "41d5a196fa9f7cf1bb8e4685b58cdb295273bf59a521ba8d1ff985050f8b1243",
+   "mtime": 1797669871
+  },
+  "audio/versions/the-one-we-didnt-get-to-record-with-steve-albini/02-memo-16-may.mp3": {
+   "bytes": 5143967,
+   "sha256": "f3a113bab12092e8829fd233a6dd8dee14f4342648492fe27c23a33ba7637224",
+   "mtime": 1797669875
+  },
+  "audio/versions/the-one-we-didnt-get-to-record-with-steve-albini/03-demo.mp3": {
+   "bytes": 5345313,
+   "sha256": "2b2ecbc378e5f9d96475a443af27f42cd58709a491d40767ad25e98812e20efe",
+   "mtime": 1797669878
+  },
+  "audio/versions/the-one-we-didnt-get-to-record-with-steve-albini/04-instrumental.mp3": {
+   "bytes": 5344799,
+   "sha256": "6b5c2a79145992cc1ab1dad9ec972483cc932eecd8a77ecc01691a0c5bd7e7b1",
+   "mtime": 1797669881
+  },
+  "audio/versions/the-one-we-didnt-get-to-record-with-steve-albini/05-the-2024-master.mp3": {
+   "bytes": 4952436,
+   "sha256": "6fde9df3aa0b9a9b585d0c1bc5ba9be15633af8ee87ef3d02fe742e6b6cdb345",
+   "mtime": 1797669883
+  },
+  "audio/versions/whats-not-to-like/01-first-memo.mp3": {
+   "bytes": 903739,
+   "sha256": "cbe9f56963069c30c9fb117432355166b8ba5be1ddc5217b7a00d4ff78217d48",
+   "mtime": 1797669007
+  },
+  "audio/versions/whats-not-to-like/02-writing-the-middle-8.mp3": {
+   "bytes": 1806959,
+   "sha256": "f07d2894e38be46b262df605805b4e55cdd2190460fb9416a0fb899a4d6cfcce",
+   "mtime": 1797669008
+  },
+  "audio/versions/whats-not-to-like/03-practise-mix-for-band.mp3": {
+   "bytes": 3181838,
+   "sha256": "306d8048969af97b1b451003c93b843e260b68ae22698f3073360d38bdeb0e0d",
+   "mtime": 1797669013
+  },
+  "audio/versions/whats-not-to-like/04-no-bass.mp3": {
+   "bytes": 3181824,
+   "sha256": "5cde5d872409f5806de1b13fdb7b611a396ea6f09079174d5b0c7918ddecac66",
+   "mtime": 1797669015
+  },
+  "audio/versions/whats-not-to-like/05-mix-1.mp3": {
+   "bytes": 3215781,
+   "sha256": "02378bf012d86a976a838e23dfdac1e874ee2267b486c5eed094fad67765de68",
+   "mtime": 1797669020
+  },
+  "audio/versions/whats-not-to-like/06-final-mix.mp3": {
+   "bytes": 3215782,
+   "sha256": "ce27648724d1c2a6cc4d3cfbfe95c815c582bdf4a20d20be762a965d4e2bd184",
+   "mtime": 1797669022
+  },
   "audio/vulture-in-the-snow.mp3": {
    "bytes": 10787005,
    "sha256": "adb9ffb428d8627966f63d7881660fe588604a193b534f1ac2923f917d4b9916",

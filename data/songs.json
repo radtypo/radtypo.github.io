@@ -108,7 +108,62 @@
         "name": "recording information",
         "url": "../resources/bad-fortune-recording-information.txt"
       }
-    ]
+    ],
+    "versions": {
+      "title": "what's in a name",
+      "intro": "the earliest recordings in the archive call it 'wherever the algorithm takes us'. a week later it has a new name.",
+      "items": [
+        {
+          "date": "2021-03-04",
+          "title": "wherever the algorithm takes us",
+          "note": "a phone memo, under its first title",
+          "src": "../audio/versions/bad-fortune/01-wherever-the-algorithm-takes-us.mp3",
+          "kind": "memo",
+          "seconds": 56,
+          "bytes": 903753
+        },
+        {
+          "date": "2021-03-11",
+          "title": "the grandaddy version",
+          "note": "twenty seconds of trying it another way",
+          "src": "../audio/versions/bad-fortune/02-the-grandaddy-version.mp3",
+          "kind": "memo",
+          "seconds": 22,
+          "bytes": 356635
+        },
+        {
+          "date": "2021-03-11",
+          "title": "bad fortune",
+          "note": "the same day, under the name it kept",
+          "src": "../audio/versions/bad-fortune/03-bad-fortune.mp3",
+          "kind": "memo",
+          "seconds": 46,
+          "bytes": 736961
+        },
+        {
+          "date": "2023-08-09",
+          "title": "mix 1",
+          "note": "the first full mix",
+          "src": "../audio/versions/bad-fortune/04-mix-1.mp3",
+          "kind": "mix",
+          "group": "record",
+          "offset": -0.037,
+          "seconds": 223,
+          "bytes": 4451366
+        },
+        {
+          "date": "2025-08-06",
+          "title": "the release",
+          "note": "as released",
+          "src": "../audio/bad-fortune.mp3",
+          "kind": "master",
+          "group": "record",
+          "offset": 0,
+          "seconds": 222,
+          "bytes": 8900528
+        }
+      ]
+    }
   },
   "birthday-cake": {
     "title": "birthday cake",
@@ -201,7 +256,70 @@
         "name": "recording information",
         "url": "../resources/birthday-cake-recording-information.txt"
       }
-    ]
+    ],
+    "versions": {
+      "title": "the vocal",
+      "intro": "it began as 'enriched bread'. most of what's here is the vocal being written: one week in august 2020 took it from a second bridge to the final arrangement.",
+      "items": [
+        {
+          "date": "2020-06-15",
+          "title": "enriched bread",
+          "note": "writing the vocal, under its first title",
+          "src": "../audio/versions/birthday-cake/01-enriched-bread.mp3",
+          "kind": "memo",
+          "seconds": 62,
+          "bytes": 998615
+        },
+        {
+          "date": "2020-08-26",
+          "title": "a second bridge and chorus",
+          "note": "lyric writing: adding a second bridge and chorus",
+          "src": "../audio/versions/birthday-cake/02-a-second-bridge-and-chorus.mp3",
+          "kind": "memo",
+          "seconds": 253,
+          "bytes": 4041370
+        },
+        {
+          "date": "2020-08-27",
+          "title": "final vocal arrangement",
+          "note": "the vocal as it stayed",
+          "src": "../audio/versions/birthday-cake/03-final-vocal-arrangement.mp3",
+          "kind": "demo",
+          "group": "demo",
+          "seconds": 238,
+          "bytes": 4754406
+        },
+        {
+          "date": "2020-08-28",
+          "title": "ruff mix",
+          "note": "the next day: the demo mixed",
+          "src": "../audio/versions/birthday-cake/04-ruff-mix.mp3",
+          "kind": "demo",
+          "group": "demo",
+          "seconds": 238,
+          "bytes": 4754391
+        },
+        {
+          "date": "2020-08-28",
+          "title": "no bass",
+          "note": "the demo with the bass taken out: play along",
+          "src": "../audio/versions/birthday-cake/05-no-bass.mp3",
+          "kind": "play along",
+          "group": "demo",
+          "seconds": 238,
+          "bytes": 4754390
+        },
+        {
+          "date": "2025-08-20",
+          "title": "the release",
+          "note": "as released",
+          "src": "../audio/birthday-cake.mp3",
+          "kind": "master",
+          "seconds": 233,
+          "bytes": 8087472
+        }
+      ]
+    }
   },
   "frontal-lobe-fritz": {
     "title": "frontal lobe fritz",
@@ -839,7 +957,73 @@
         "name": "recording information",
         "url": "../resources/the-one-we-didnt-get-to-record-with-steve-albini-recording-information.txt"
       }
-    ]
+    ],
+    "versions": {
+      "title": "one week in may",
+      "intro": "written on may 7, 2024, the day steve albini died. the memos are from the days after; the demo was done within the fortnight.",
+      "items": [
+        {
+          "date": "2024-05-10",
+          "title": "first memo",
+          "note": "three days in",
+          "src": "../audio/versions/the-one-we-didnt-get-to-record-with-steve-albini/01-first-memo.mp3",
+          "kind": "memo",
+          "seconds": 264,
+          "bytes": 4231143
+        },
+        {
+          "date": "2024-05-16",
+          "title": "memo, 16 may",
+          "note": "the arrangement at its longest",
+          "src": "../audio/versions/the-one-we-didnt-get-to-record-with-steve-albini/02-memo-16-may.mp3",
+          "kind": "memo",
+          "seconds": 321,
+          "bytes": 5143967
+        },
+        {
+          "date": "2024-05-18",
+          "title": "the demo",
+          "note": "two days later, cut down",
+          "src": "../audio/versions/the-one-we-didnt-get-to-record-with-steve-albini/03-demo.mp3",
+          "kind": "demo",
+          "seconds": 267,
+          "bytes": 5345313
+        },
+        {
+          "date": "2024-06-07",
+          "title": "the 2024 master",
+          "note": "a finished version, a year before the release",
+          "src": "../audio/versions/the-one-we-didnt-get-to-record-with-steve-albini/05-the-2024-master.mp3",
+          "kind": "master",
+          "group": "record",
+          "offset": 0.027,
+          "seconds": 248,
+          "bytes": 4952436
+        },
+        {
+          "date": "2024-06-11",
+          "title": "instrumental",
+          "note": "the mix without the vocal: play along",
+          "src": "../audio/versions/the-one-we-didnt-get-to-record-with-steve-albini/04-instrumental.mp3",
+          "kind": "play along",
+          "group": "record",
+          "offset": -0.002,
+          "seconds": 267,
+          "bytes": 5344799
+        },
+        {
+          "date": "2025-09-24",
+          "title": "the release",
+          "note": "as released",
+          "src": "../audio/the-one-we-didnt-get-to-record-with-steve-albini.mp3",
+          "kind": "master",
+          "group": "record",
+          "offset": 0,
+          "seconds": 247,
+          "bytes": 9883030
+        }
+      ]
+    }
   },
   "the-most-generic-experience-ever": {
     "title": "the most generic experience ever",
@@ -1193,7 +1377,82 @@
         "name": "recording information",
         "url": "../resources/whats-not-to-like-recording-information.txt"
       }
-    ]
+    ],
+    "versions": {
+      "title": "the long way round",
+      "intro": "from a phone memo in march 2020 to the record: the middle 8 written that summer, a demo for the band to learn, then the mixes.",
+      "items": [
+        {
+          "date": "2020-03-09",
+          "title": "first memo",
+          "note": "the riff and the idea, on a phone",
+          "src": "../audio/versions/whats-not-to-like/01-first-memo.mp3",
+          "kind": "memo",
+          "seconds": 56,
+          "bytes": 903739
+        },
+        {
+          "date": "2020-06-21",
+          "title": "writing the middle 8",
+          "note": "working the middle 8 out",
+          "src": "../audio/versions/whats-not-to-like/02-writing-the-middle-8.mp3",
+          "kind": "memo",
+          "seconds": 113,
+          "bytes": 1806959
+        },
+        {
+          "date": "2020-07-10",
+          "title": "practise mix for band",
+          "note": "the demo sent round so the band could learn it",
+          "src": "../audio/versions/whats-not-to-like/03-practise-mix-for-band.mp3",
+          "kind": "demo",
+          "group": "demo",
+          "seconds": 159,
+          "bytes": 3181838
+        },
+        {
+          "date": "2020-07-10",
+          "title": "no bass",
+          "note": "the same demo with the bass taken out: play along",
+          "src": "../audio/versions/whats-not-to-like/04-no-bass.mp3",
+          "kind": "play along",
+          "group": "demo",
+          "seconds": 159,
+          "bytes": 3181824
+        },
+        {
+          "date": "2022-10-05",
+          "title": "mix 1",
+          "note": "the first full-band mix, credited to album club",
+          "src": "../audio/versions/whats-not-to-like/05-mix-1.mp3",
+          "kind": "mix",
+          "seconds": 161,
+          "bytes": 3215781
+        },
+        {
+          "date": "2023-10-04",
+          "title": "final mix",
+          "note": "the mix that went to mastering",
+          "src": "../audio/versions/whats-not-to-like/06-final-mix.mp3",
+          "kind": "mix",
+          "group": "record",
+          "offset": 0.265,
+          "seconds": 161,
+          "bytes": 3215782
+        },
+        {
+          "date": "2025-08-13",
+          "title": "the release",
+          "note": "mastered by matt colton",
+          "src": "../audio/whats-not-to-like.mp3",
+          "kind": "master",
+          "group": "record",
+          "offset": 0,
+          "seconds": 161,
+          "bytes": 6458608
+        }
+      ]
+    }
   },
   "method-to-her-madness": {
     "title": "method to her madness",

@@ -57,6 +57,30 @@
         .resource-link { display: block; margin: var(--s1) 0; color: var(--link); }
         .resource-link:before { content: "• "; color: var(--ink); }
 
+        /* versions: every recording of a song, oldest first, played through one shared player */
+        .versions { margin-top: var(--s6); padding-top: var(--s4); border-top: var(--line-rule); }
+        .versions-title { font-weight: var(--w-bold); }
+        .versions-intro { margin: var(--s1) 0 var(--s4); font-size: var(--t-ui); color: var(--muted); }
+        .versions audio { width: 100%; }
+        .versions-now { margin: var(--s2) 0 var(--s3); font-size: var(--t-ui); color: var(--muted); min-height: 1.3em; }
+        .versions-list { list-style: none; padding: 0; margin: 0; }
+        .v-row { display: grid; grid-template-columns: 11ch 1fr auto; column-gap: var(--s4); row-gap: var(--s1); align-items: baseline;
+                 width: 100%; padding: var(--s2); border: 0; border-top: var(--line-rule); background: none;
+                 font: inherit; color: inherit; text-align: left; cursor: pointer; }
+        .v-row:hover, .v-row.playing { background: var(--wash); }
+        .v-row.playing .v-title { text-decoration: underline; }
+        .v-date { font-size: var(--t-meta); color: var(--muted); }
+        .v-title { color: var(--link); }
+        .v-sync { color: var(--muted); margin-left: var(--s2); }
+        .v-meta { font-size: var(--t-meta); color: var(--muted); white-space: nowrap; text-align: right; }
+        .v-note { grid-column: 2 / -1; font-size: var(--t-ui); color: var(--muted); }
+        .v-get { font-size: var(--t-meta); }
+        .versions-key { margin-top: var(--s3); font-size: var(--t-meta); color: var(--muted); }
+        @media (max-width: 600px) {
+            .v-row { grid-template-columns: 1fr auto; padding: var(--s2) 0; }
+            .v-date, .v-note { grid-column: 1 / -1; }
+        }
+
         .error-message { text-align: center; padding: var(--s8) var(--s5); color: var(--muted); }
 
         @media (max-width: 600px) {
@@ -202,6 +226,7 @@
                     resourcesHtml += `<a href="${r.url}" download class="resource-link">${r.name}</a>`;
                 });
             }
+            const versionsHtml = renderVersions(song.versions);
 
             document.getElementById('song-content').innerHTML = `
                 <div class="album-info">
@@ -260,7 +285,8 @@
                         <span class="toggle" id="resources-toggle">[ + ]</span>
                     </div>
                     <div class="section-content" id="resources">
-                        ${resourcesHtml || 'No resources available'}
+                        ${resourcesHtml || (versionsHtml ? '' : 'No resources available')}
+                        ${versionsHtml}
                     </div>
                 </div>`;
         }
@@ -349,6 +375,67 @@
             contentArea.innerHTML = renderers[type]?.() || '';
         }
 
+        // versions (songs.json "versions"): every recording of the song, oldest first, through one player.
+        // Items sharing a "group" are the same arrangement; "offset" is how many seconds later the music starts
+        // in that file than in the group's reference, so switching mid-song carries on from the same moment.
+        let versionItems = [], versionCurrent = -1;
+        const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+        const mb = b => (b / 1e6).toFixed(1) + ' MB';
+
+        function renderVersions(v) {
+            if (!v?.items?.length) return '';
+            versionItems = v.items;
+            const years = [v.items[0].date, v.items.at(-1).date].map(d => d.slice(0, 4));
+            const total = v.items.reduce((n, it) => n + (it.bytes || 0), 0);
+            const synced = v.items.some(it => it.group);
+            const rows = v.items.map((it, i) => `<li><div class="v-row" role="button" tabindex="0" data-i="${i}" aria-label="play ${escapeHtml(it.title)}, ${it.date}">
+                    <span class="v-date">${it.date}</span>
+                    <span><span class="v-title">${escapeHtml(it.title)}</span>${it.group ? '<span class="v-sync" title="in sync with the other ⇄ versions">⇄</span>' : ''}</span>
+                    <span class="v-meta">${escapeHtml(it.kind || '')}${it.seconds ? ' · ' + mmss(it.seconds) : ''}</span>
+                    <span class="v-note">${escapeHtml(it.note || '')}${it.bytes ? ` · <a class="v-get" href="${it.src}" download>mp3, ${mb(it.bytes)}</a>` : ''}</span>
+                </div></li>`).join('');
+            return `<div class="versions">
+                <div class="versions-title">versions${v.title ? ': ' + escapeHtml(v.title) : ''}</div>
+                <p class="versions-intro">${escapeHtml(v.intro || '')} ${v.items.length} recordings, ${years[0]}–${years[1]}${total ? `, ${mb(total)} in all; nothing loads until you press play` : ''}.</p>
+                <audio id="versions-audio" controls preload="none"></audio>
+                <div class="versions-now" id="versions-now" aria-live="polite"></div>
+                <ol class="versions-list">${rows}</ol>
+                ${synced ? '<p class="versions-key">⇄ these line up: switch between them while one plays and the next carries on from the same moment.</p>' : ''}
+            </div>`;
+        }
+
+        function playVersion(i) {
+            const audio = document.getElementById('versions-audio');
+            const it = versionItems[i], prev = versionItems[versionCurrent];
+            if (i === versionCurrent) { audio.paused ? audio.play() : audio.pause(); return; }
+            // same arrangement: carry the position across, allowing for where each file's music starts
+            let at = 0;
+            if (prev && it.group && prev.group === it.group && audio.currentTime > 0) {
+                at = Math.max(0, audio.currentTime - (prev.offset || 0) + (it.offset || 0));
+            }
+            versionCurrent = i;
+            audio.src = it.src;
+            if (at) audio.addEventListener('loadedmetadata', () => { audio.currentTime = at; }, { once: true });
+            audio.play().catch(() => {});
+            document.querySelectorAll('.v-row').forEach(r => r.classList.toggle('playing', +r.dataset.i === i));
+            document.getElementById('versions-now').textContent = `now playing: ${it.date} · ${it.title}`;
+        }
+
+        function bindVersions() {
+            const list = document.querySelector('.versions-list');
+            if (!list) return;
+            const pick = e => {
+                if (e.target.closest('.v-get')) return;   // the download link inside a row
+                const row = e.target.closest('.v-row');
+                if (row) playVersion(+row.dataset.i);
+            };
+            list.addEventListener('click', pick);
+            list.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { if (e.target.classList.contains('v-row')) { e.preventDefault(); pick(e); } } });
+            // one thing plays at a time: the song's own player or a version
+            const players = document.querySelectorAll('#song-content audio');
+            players.forEach(a => a.addEventListener('play', () => players.forEach(o => { if (o !== a) o.pause(); })));
+        }
+
         function toggleSection(id) {
             const content = document.getElementById(id);
             const toggle = document.getElementById(id + '-toggle');
@@ -368,7 +455,7 @@
         }
 
         // Initialize
-        loadSong().then(bindSectionKeyboard);
+        loadSong().then(() => { bindSectionKeyboard(); bindVersions(); });
     </script>
 </body>
 </html>
