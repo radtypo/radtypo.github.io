@@ -397,8 +397,8 @@
                     <span class="v-note">${escapeHtml(it.note || '')}${it.bytes ? ` · <a class="v-get" href="${it.src}" download>mp3, ${mb(it.bytes)}</a>` : ''}</span>
                 </div></li>`).join('');
             return `<div class="versions">
-                <div class="versions-title">versions${v.title ? ': ' + escapeHtml(v.title) : ''}</div>
-                <p class="versions-intro">${escapeHtml(v.intro || '')} ${v.items.length} recordings, ${years[0]}–${years[1]}${total ? `, ${mb(total)} in all; nothing loads until you press play` : ''}.</p>
+                <div class="versions-title">demos and alternative versions</div>
+                <p class="versions-intro">${v.title ? escapeHtml(v.title) + ': ' : ''}${escapeHtml(v.intro || '')} ${v.items.length} recordings, ${years[0]}–${years[1]}${total ? `, ${mb(total)} in all; nothing loads until you press play` : ''}.</p>
                 <audio id="versions-audio" controls preload="none"></audio>
                 <div class="versions-now" id="versions-now" aria-live="polite"></div>
                 <ol class="versions-list">${rows}</ol>

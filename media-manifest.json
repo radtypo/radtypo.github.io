@@ -211,6 +211,211 @@
    "sha256": "77a835ffc708509411538ab039553609384c80fb08f4eb826f4b00a0365e2299",
    "mtime": 1797669867
   },
+  "audio/versions/force-of-habit/01-first-memo.mp3": {
+   "bytes": 1997117,
+   "sha256": "67bfd049d7ed8520c8bd9ec03aa3d8f80fdabf1f6fcbc918b772f1d8a0bdd1d4",
+   "mtime": 1797671607
+  },
+  "audio/versions/force-of-habit/02-mini-arrangement.mp3": {
+   "bytes": 2805874,
+   "sha256": "08232f52aaad3d1170f6d7458ea169631b58f990689042563fa5b5ed4d04464e",
+   "mtime": 1797671610
+  },
+  "audio/versions/force-of-habit/03-demo.mp3": {
+   "bytes": 3388707,
+   "sha256": "3008b7a296764afd8a633f275fab1352e2e1e04db257f18f17268294cdc73802",
+   "mtime": 1797671613
+  },
+  "audio/versions/force-of-habit/04-mix-1.mp3": {
+   "bytes": 4675500,
+   "sha256": "1a6780eb1e9109bfd94bc4997686d7ab610904ced4ed537bb9b0bc04ea4970ff",
+   "mtime": 1797671617
+  },
+  "audio/versions/force-of-habit/05-album-mix-2.mp3": {
+   "bytes": 4728795,
+   "sha256": "696890080fc2a7023b93eac629d29a07e7af585834fb52cb095f2c18a0c34442",
+   "mtime": 1797671638
+  },
+  "audio/versions/frontal-lobe-fritz/01-first-memo.mp3": {
+   "bytes": 5481228,
+   "sha256": "4baa6ea3f15c02501ddd73300af486883b055d08682d12ad9ab87301c6782a63",
+   "mtime": 1797670951
+  },
+  "audio/versions/frontal-lobe-fritz/02-mix-1.mp3": {
+   "bytes": 4927324,
+   "sha256": "03d3be286c05fdde0dd82bb2029f741a0518a83b3c9e8cc027d0327252bd2e11",
+   "mtime": 1797670965
+  },
+  "audio/versions/frontal-lobe-fritz/03-mix-2.mp3": {
+   "bytes": 4927324,
+   "sha256": "4507f8832f253ce34fb7d3d46ddca3f867db4d58b10024c02e703beb125f5e6d",
+   "mtime": 1797670988
+  },
+  "audio/versions/hard-hitter/01-first-memo.mp3": {
+   "bytes": 3233855,
+   "sha256": "360d9548c849588f9fcc423340b082a96a904e86e606bc9af4917d4236b95b24",
+   "mtime": 1797671008
+  },
+  "audio/versions/hard-hitter/02-simplified.mp3": {
+   "bytes": 6610130,
+   "sha256": "5c7db47405779d3c38ff201d98a9660ef88462f1032a737cc4e5e0099ac070be",
+   "mtime": 1797671014
+  },
+  "audio/versions/hard-hitter/03-mix-1.mp3": {
+   "bytes": 5683823,
+   "sha256": "99790104a9e5d3936f941a185dc4096a1990aaf06580ad4824df90dc1c3327d1",
+   "mtime": 1797671019
+  },
+  "audio/versions/hard-hitter/04-final-mix.mp3": {
+   "bytes": 5872431,
+   "sha256": "81a1d950776b5f14e6bd21380f13e180f30dfb5a80c14e40691e0a748671dd3d",
+   "mtime": 1797671048
+  },
+  "audio/versions/it-aint-pretty/01-a-new-arrangement.mp3": {
+   "bytes": 4802885,
+   "sha256": "a3bbac1c6ee671edfbee106eda69306a77c661b6f0f623f82877b8b04f7e11da",
+   "mtime": 1797671063
+  },
+  "audio/versions/it-aint-pretty/02-acoustic-playthrough.mp3": {
+   "bytes": 5499990,
+   "sha256": "d6f28aa74715032f2f885e1a31df9fb5ecfd4b4b30605edb90aac4d73296bc04",
+   "mtime": 1797671078
+  },
+  "audio/versions/it-aint-pretty/03-demo.mp3": {
+   "bytes": 5794585,
+   "sha256": "2d312b9a74f13defbd866a05de3bb1c03dc09a7e05c25c751f9c913aa5d7a89e",
+   "mtime": 1797671082
+  },
+  "audio/versions/it-aint-pretty/04-mix-1.mp3": {
+   "bytes": 5950798,
+   "sha256": "9a43d5620dbc13187cf3d67a3328e23723a5eb880675dce4bebce0ba3f214aa5",
+   "mtime": 1797671087
+  },
+  "audio/versions/it-aint-pretty/05-final-mix.mp3": {
+   "bytes": 5948713,
+   "sha256": "eaf0ead198a266dc52b03dd36cc678b461060899c03eecfae2985231b50b895b",
+   "mtime": 1797671110
+  },
+  "audio/versions/liminal-depths/01-demo.mp3": {
+   "bytes": 5528135,
+   "sha256": "41ec042fc25230df08229a17924d63e91d6fa677e8bfb1545f94f43b749d16a4",
+   "mtime": 1797671442
+  },
+  "audio/versions/liminal-depths/02-band-rehearsal.mp3": {
+   "bytes": 5083019,
+   "sha256": "08b24b27da1206a0f9a60d03f453247ab47af968ff152f22a980f5dd14c7b968",
+   "mtime": 1797671447
+  },
+  "audio/versions/liminal-depths/03-first-mix.mp3": {
+   "bytes": 5071520,
+   "sha256": "cc4952f43deb7afe22b600b3fdb5c75a424542264157be8009169c4455f1fb50",
+   "mtime": 1797671451
+  },
+  "audio/versions/liminal-depths/04-album-mix-1.mp3": {
+   "bytes": 5063685,
+   "sha256": "b11ee7a09219feabfa49072e9fb9fb303fab8d251b5df50a8ea2745304c24708",
+   "mtime": 1797671480
+  },
+  "audio/versions/method-to-her-madness/01-first-memo.mp3": {
+   "bytes": 3969473,
+   "sha256": "f9413045558968c0f5e23ac3246940484cf4d3c051bbf3598983a990951d1c5d",
+   "mtime": 1797671380
+  },
+  "audio/versions/method-to-her-madness/02-demo-v1.mp3": {
+   "bytes": 3121745,
+   "sha256": "f4c5fc6aa3d206b57ac4a94cdba8be2c167f91710122f9a01cc2efdd91fc0f94",
+   "mtime": 1797671382
+  },
+  "audio/versions/method-to-her-madness/03-demo.mp3": {
+   "bytes": 3751816,
+   "sha256": "2f2dfc3486fb2f80fa4e305172746960071f96ecdd4cd4e7ed9fcc8b8c6c3ba5",
+   "mtime": 1797671386
+  },
+  "audio/versions/method-to-her-madness/04-rough-mix.mp3": {
+   "bytes": 3751821,
+   "sha256": "11ef0c66db95a8eb91071a0bb35ab236fb2c44a2f6bbbfc25da06a4f3763e36c",
+   "mtime": 1797671399
+  },
+  "audio/versions/method-to-her-madness/05-album-mix-1.mp3": {
+   "bytes": 3838549,
+   "sha256": "28566267773e7e00d575df08ce128503b6e0e7582824356fe958f8b8bd977f26",
+   "mtime": 1797671419
+  },
+  "audio/versions/method-to-her-madness/06-mix-2-the-short-edit.mp3": {
+   "bytes": 3051229,
+   "sha256": "e34cbb2545c463d5d5bbf87717515b3ab57ec838d6e84d1950c0fd94fda2c9c0",
+   "mtime": 1797671437
+  },
+  "audio/versions/muriel/01-mini-arrangement.mp3": {
+   "bytes": 5110493,
+   "sha256": "509c85748b56050d9fc389fc02ea66baca8cc485c09dd13ea6d04b5720d7a6af",
+   "mtime": 1797671126
+  },
+  "audio/versions/muriel/02-mix-1.mp3": {
+   "bytes": 5002545,
+   "sha256": "4a380da0baee72a422a959e6d0f89c33573c14cd483d9b8ac0a8ffb781d66708",
+   "mtime": 1797671131
+  },
+  "audio/versions/muriel/03-final-mix.mp3": {
+   "bytes": 5001504,
+   "sha256": "353a5c6e0e0cf812ef1b04535953c8b44fb6c8ddcde137da4c2e6c18be21e081",
+   "mtime": 1797671156
+  },
+  "audio/versions/my-happiness-is-not-held-by-others/01-demo.mp3": {
+   "bytes": 3319763,
+   "sha256": "f10b739f7db86580db73b785fa68b866d6614f7e525b84fc43897bc1701b7460",
+   "mtime": 1797671652
+  },
+  "audio/versions/my-happiness-is-not-held-by-others/02-the-band-take.mp3": {
+   "bytes": 3185503,
+   "sha256": "604dedf9174633392d58c91afaf1c5083b30e7cf31b1a2459159585a0ee33eef",
+   "mtime": 1797671655
+  },
+  "audio/versions/my-happiness-is-not-held-by-others/03-mix-test.mp3": {
+   "bytes": 3376192,
+   "sha256": "a2ebdaaac4ba55fd987b581cfb213dbae2ef25e9d86142a42c32ca96ee0177d3",
+   "mtime": 1797671669
+  },
+  "audio/versions/my-happiness-is-not-held-by-others/04-album-mix-1.mp3": {
+   "bytes": 3532930,
+   "sha256": "75f49e4001390a0884e0d87e7e48e63edc9ef1e1d362d068671df1071f599fd7",
+   "mtime": 1797671690
+  },
+  "audio/versions/rad-typo/01-first-memo.mp3": {
+   "bytes": 4969636,
+   "sha256": "27153404b9be95a4ff1808fa85df25254a1fd05f7f7d809ec78c585641e5b8bc",
+   "mtime": 1797671171
+  },
+  "audio/versions/rad-typo/02-rough-arrangement.mp3": {
+   "bytes": 4517829,
+   "sha256": "550533b1027715dae8c712553ead52b45cee90557bc2b41319569f97a305fc79",
+   "mtime": 1797671177
+  },
+  "audio/versions/rad-typo/03-rough-arrangement-again.mp3": {
+   "bytes": 4137076,
+   "sha256": "254e14f48c5eefd6cf68c431222142418b6817779ad5ef5ef6c0843c3ed61e70",
+   "mtime": 1797671186
+  },
+  "audio/versions/rad-typo/04-mix-2.mp3": {
+   "bytes": 5197420,
+   "sha256": "3c1e72dc22af3cd64175830136356e4804a5dabe436e3cf02675fd5e1e57517f",
+   "mtime": 1797671228
+  },
+  "audio/versions/rad-typo/05-final-mix.mp3": {
+   "bytes": 5181751,
+   "sha256": "7173398c3481e8986a6a3c533e9f9413c417c302627d19a81bf3ca676b81dcea",
+   "mtime": 1797671243
+  },
+  "audio/versions/straight-and-narrow/01-mix-2.mp3": {
+   "bytes": 4712076,
+   "sha256": "4549ef8da386509d94b8b332b4171b9c61e4af0358206aefdbcf0b39ba751f8f",
+   "mtime": 1797671258
+  },
+  "audio/versions/straight-and-narrow/02-final-mix.mp3": {
+   "bytes": 4767982,
+   "sha256": "02e4abf9b4f6585b69cb336ee8ce001eef48d6a3079ab19e00c50c782a20b679",
+   "mtime": 1797671281
+  },
   "audio/versions/the-one-we-didnt-get-to-record-with-steve-albini/01-first-memo.mp3": {
    "bytes": 4231143,
    "sha256": "41d5a196fa9f7cf1bb8e4685b58cdb295273bf59a521ba8d1ff985050f8b1243",
@@ -235,6 +440,91 @@
    "bytes": 4952436,
    "sha256": "6fde9df3aa0b9a9b585d0c1bc5ba9be15633af8ee87ef3d02fe742e6b6cdb345",
    "mtime": 1797669883
+  },
+  "audio/versions/think-of-a-colour/01-first-demo.mp3": {
+   "bytes": 7593908,
+   "sha256": "880e8763ca8570410fa4b915f855ee2a9631c5809fa3113cf77476ef205e9b4d",
+   "mtime": 1797671497
+  },
+  "audio/versions/think-of-a-colour/02-demo.mp3": {
+   "bytes": 5102865,
+   "sha256": "557a9fb4a663f3f9cca9b645a9be406c67e29c5c2eb71f7a4568c1d83bd65586",
+   "mtime": 1797671501
+  },
+  "audio/versions/think-of-a-colour/03-guitar-drones.mp3": {
+   "bytes": 5052404,
+   "sha256": "9448eb86afc932a57817c0972e4fd569636a715284e42815ba9b9922696571b7",
+   "mtime": 1797671506
+  },
+  "audio/versions/think-of-a-colour/04-band-rehearsal.mp3": {
+   "bytes": 5022418,
+   "sha256": "41f5412f86528b21b319a57c902e762dafb82b506d4d76b3b3c133cc5d2ecb1a",
+   "mtime": 1797671509
+  },
+  "audio/versions/think-of-a-colour/05-the-2024-version.mp3": {
+   "bytes": 5076754,
+   "sha256": "734bfdfda68e21d56ce52f98049724e01263483fa1c57868a63a561f6855739f",
+   "mtime": 1797671520
+  },
+  "audio/versions/think-of-a-colour/06-album-mix-1.mp3": {
+   "bytes": 5031296,
+   "sha256": "bdaaec55f8cfef221bddca3ca41b96b1010cca324d1836906643e25a311912e1",
+   "mtime": 1797671546
+  },
+  "audio/versions/unholy-communion/01-writing-the-vocal.mp3": {
+   "bytes": 1735065,
+   "sha256": "6c24112f0f480e544c5b695dd66938c9b8c03b5633da06d8414fe6f0d4f02b82",
+   "mtime": 1797671558
+  },
+  "audio/versions/unholy-communion/02-arranged.mp3": {
+   "bytes": 6314949,
+   "sha256": "cf310d0d396bcd7ae7610de273a1c1669c5b719d2c4fafbedda6bdeab11d28d8",
+   "mtime": 1797671564
+  },
+  "audio/versions/unholy-communion/03-mix-1.mp3": {
+   "bytes": 5603893,
+   "sha256": "c33af435c9f0f837d540d9346ea7ac6f596967a14b236dfd2c74c4010b9b4770",
+   "mtime": 1797671568
+  },
+  "audio/versions/unholy-communion/04-album-mix-1.mp3": {
+   "bytes": 5663459,
+   "sha256": "6fdb427adce88e73fbd83cb11330a6503401e997a1941f741a5bb3728daf785a",
+   "mtime": 1797671594
+  },
+  "audio/versions/vulture-in-the-snow/01-ad-lib-run-through.mp3": {
+   "bytes": 10809799,
+   "sha256": "dc80c44bc82b2be2ba4eda10d363dab8dd7e432887fdbb316abe071a53aa3503",
+   "mtime": 1797671302
+  },
+  "audio/versions/vulture-in-the-snow/02-drum-stops.mp3": {
+   "bytes": 4230695,
+   "sha256": "be8b4603106869d600cd86117ae2ef3c36388d64905007120388f41bd15c0d4e",
+   "mtime": 1797671306
+  },
+  "audio/versions/vulture-in-the-snow/03-arrangement-for-the-final-lyrics.mp3": {
+   "bytes": 6238699,
+   "sha256": "98d4b5dd0a3bf0a85c1731e28b19e333e73c0f29993e8fe244da2cf98b1cbffd",
+   "mtime": 1797671310
+  },
+  "audio/versions/vulture-in-the-snow/04-mix-2.mp3": {
+   "bytes": 6117464,
+   "sha256": "f1a991a086262dec5bc326316d0ba3bcd1c73950c63f3f735adc24e36b048f60",
+   "mtime": 1797671315
+  },
+  "audio/versions/what-now/01-first-memo.mp3": {
+   "bytes": 4755641,
+   "sha256": "007ce8589818207d826aafd3d040add77f3a0d046eaefb16e57e96bf8e3d74f1",
+   "mtime": 1797671331
+  },
+  "audio/versions/what-now/02-mix-2.mp3": {
+   "bytes": 5449763,
+   "sha256": "93ab357ce96cd547c651f998b80eb252ec784739f657d1f87bd4dd7767ad8c1e",
+   "mtime": 1797671335
+  },
+  "audio/versions/what-now/03-final-mix.mp3": {
+   "bytes": 5250191,
+   "sha256": "921096c6e19f61a9ec36080bacc85f2874100b15447d0821cbe6ffcfea886ea6",
+   "mtime": 1797671365
   },
   "audio/versions/whats-not-to-like/01-first-memo.mp3": {
    "bytes": 903739,
