@@ -1,4 +1,5 @@
 // album club: ideas newest first, each with one ~key and its recordings (date, stage note, ~bpm, working title), all levelled to -14 LUFS.
+// The deck plays in order by default; shuffle and "most developed" (one recording per idea) are toggles.
 // Filters: a year/month from the grid, a key note and/or major/minor, a tempo range. They combine, and live in the address (#2023-12, or #d=2023&n=d&m=major&t=90-120).
 // A filtered idea keeps its other recordings one click away ("+ 2 more"). Rows play through PList (list.js): one thing at a time.
 (function () {
@@ -18,7 +19,6 @@
         const fileDay = modified && !isNaN(new Date(modified)) ? new Date(modified).toISOString().slice(0, 10) : '';
         const last = fileDay > lastRec ? fileDay : lastRec;
         const thisYear = new Date().getFullYear();
-        if (!document.body.dataset.src) document.getElementById('sk-stats').textContent = `our works in progress; last updated ${day(last)}`;
 
         // month grid: one row per year, a filled square for every month with a recording
         const months = {};
@@ -57,7 +57,7 @@
 
         const list = document.getElementById('sk-list');
         list.innerHTML = ideas.map((idea, i) => `<li class="sk-idea" data-k="${slug(idea.key)}" data-i="${i}" data-t="${esc(idea.title)}" data-q="${esc(norm([idea.title, ...idea.recordings.map(r => r.wt || '')].join(' ')))}">
-                <h3 class="sk-title">${esc(idea.title)} <button type="button" class="sk-ikey" data-k="${slug(idea.key)}" title="show everything in ${idea.key}">~${esc(idea.key)}</button>${idea.link ? ` <a class="sk-link" href="${esc(idea.link.href)}">${esc(idea.link.text)} →</a>` : ''}</h3>
+                <h3 class="sk-title">${idea.photo ? `<img class="sk-thumb" src="${esc(idea.photo)}" alt="" loading="lazy">` : ''}<span>${esc(idea.title)}</span> <button type="button" class="sk-ikey" data-k="${slug(idea.key)}" title="show everything in ${idea.key}">~${esc(idea.key)}</button>${idea.link ? ` <a class="sk-link" href="${esc(idea.link.href)}">${esc(idea.link.text)} →</a>` : ''}</h3>
                 <ol class="sk-recs" id="sk-${i}"></ol>
                 <button type="button" class="sk-more" hidden></button>
             </li>`).join('');
@@ -154,11 +154,22 @@
         const D = id => document.getElementById('sk-d-' + id), clock = s => { const t = Math.floor(s || 0); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
         const inView = () => [...list.querySelectorAll('.p-row')].filter(r => !r.hidden && !r.closest('.sk-idea').hidden);
         const ctl = row => row.closest('.plist').plist, audio = row => ctl(row).el(+row.dataset.i);
+        // "most developed": one recording per idea. Priority: a recording marked "best": true in the json, then the newest
+        // that isn't a band rehearsal (same date: the later one in the list), then the newest of all. The best one still in view plays.
+        const rank = idea => idea.recordings.map((r, k) => ({ r, k })).sort((a, b) =>
+            (!!b.r.best - !!a.r.best) || (/rehearsal/.test(a.r.note || '') - /rehearsal/.test(b.r.note || '')) || b.r.date.localeCompare(a.r.date) || b.k - a.k).map(x => x.k);
+        const ranks = ideas.map(rank);
+        list.querySelectorAll('.sk-idea').forEach(li => li.querySelector(`.p-row[data-i="${ranks[+li.dataset.i][0]}"]`).classList.add('sk-best'));
+        let best = false;
+        const pool = () => {
+            const vis = inView(); if (!best) return vis;
+            return vis.filter(row => { const li = row.closest('.sk-idea'); return ranks[+li.dataset.i].find(k => vis.includes(li.querySelector(`.p-row[data-i="${k}"]`))) === +row.dataset.i; });
+        };
         const about = row => { const idea = ideas[+row.closest('.sk-idea').dataset.i]; return { idea, rec: idea.recordings[+row.dataset.i] }; };
-        let now = null, upNext = null, shuffle = true, bag = [], hist = [];
+        let now = null, upNext = null, shuffle = false, bag = [], hist = [];
         function pickNext() {
-            const vis = inView().filter(r => r !== now); if (!vis.length) return now;
-            if (!shuffle) { const all = inView(), k = all.indexOf(now); return all[(k + 1) % all.length]; }
+            const all = pool(), vis = all.filter(r => r !== now); if (!vis.length) return now;
+            if (!shuffle) { const k = now ? all.findIndex(r => now.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING) : 0; return all[k < 0 ? 0 : k]; }
             bag = bag.filter(r => vis.includes(r));
             if (!bag.length) { bag = vis.slice(); for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; } }
             return bag[0];
@@ -174,33 +185,34 @@
             if (now && now !== row && !hist.includes(now)) hist.push(now);
             now = row; bag = bag.filter(r => r !== row); upNext = pickNext(); paint(true);
         });
-        list.addEventListener('plist-ended', () => { const n = upNext && inView().includes(upNext) ? upNext : pickNext(); if (n && n !== now) start(n); });
+        list.addEventListener('plist-ended', () => { const n = upNext && pool().includes(upNext) ? upNext : pickNext(); if (n && n !== now) start(n); });
         D('play').addEventListener('click', () => {
             if (now) return ctl(now).play(+now.dataset.i);
-            start(upNext && inView().includes(upNext) ? upNext : pickNext());
+            start(upNext && pool().includes(upNext) ? upNext : pickNext());
         });
-        D('next').addEventListener('click', () => start(upNext && inView().includes(upNext) ? upNext : pickNext()));
+        D('next').addEventListener('click', () => start(upNext && pool().includes(upNext) ? upNext : pickNext()));
         D('prev').addEventListener('click', () => {
             if (now && audio(now).currentTime > 3) { audio(now).currentTime = 0; return; }
             const p = hist.pop(); if (p) start(p, false);
         });
         D('shuffle').addEventListener('click', () => { shuffle = !shuffle; bag = []; upNext = pickNext(); paint(true); });
+        D('best').addEventListener('click', () => { best = !best; list.classList.toggle('sk-bestmode', best); bag = []; upNext = pickNext(); paint(true); });
         D('scrub').addEventListener('input', e => { if (!now) return; const a = audio(now); if (isFinite(a.duration)) a.currentTime = e.target.value / 1000 * a.duration; });
         D('title').addEventListener('click', () => now && now.scrollIntoView({ behavior: 'smooth', block: 'center' }));
         function paint(full) {
-            const vis = inView();
+            const vis = pool();
             if (!upNext || upNext === now || !vis.includes(upNext)) upNext = pickNext();
-            D('shuffle').setAttribute('aria-pressed', shuffle);
-            D('count').textContent = `${vis.length} recording${vis.length === 1 ? '' : 's'} in view · ${shuffle ? 'shuffled' : 'in order'}`;
+            D('shuffle').setAttribute('aria-pressed', shuffle); D('best').setAttribute('aria-pressed', best);
+            D('count').textContent = (best ? `${vis.length} idea${vis.length === 1 ? '' : 's'} in view, the most developed recording of each · ${shuffle ? 'shuffled' : 'in order'}`
+                : `${vis.length} recording${vis.length === 1 ? '' : 's'} in view · ${shuffle ? 'shuffled' : 'in order'}`) + ` · last updated ${day(last)}`;
             const nx = upNext && upNext !== now ? about(upNext) : null;
             D('next-up').textContent = nx ? `up next: ${nx.idea.title} (${nx.rec.note || when(nx.rec.date)})` : '';
-            if (!now) return;
+            if (!now) { const ph = nx && nx.idea.photo; if (ph && D('img').getAttribute('src') !== ph) D('img').src = ph; return; }
             const a = audio(now), d = isFinite(a.duration) ? a.duration : about(now).rec.seconds;
             if (full) {
                 const { idea, rec } = about(now);
                 D('title').textContent = idea.title;
                 const art = D('art'), img = D('img');
-                art.hidden = !idea.photo;
                 if (idea.photo && img.getAttribute('src') !== idea.photo) { art.classList.remove('drift'); img.src = idea.photo; void art.offsetWidth; art.classList.add('drift'); }
                 D('sub').textContent = [rec.note, day(rec.date), idea.key && `~${idea.key}`, rec.bpm && `~${rec.bpm} bpm`, rec.wt && `working title: ${rec.wt}`].filter(Boolean).join(' · ');
             }
@@ -219,6 +231,7 @@
             if (e.key === 'n') D('next').click();
             if (e.key === 'p') D('prev').click();
             if (e.key === 's') D('shuffle').click();
+            if (e.key === 'm') D('best').click();
         });
     });
 })();

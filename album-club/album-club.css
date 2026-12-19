@@ -1,5 +1,4 @@
 /* album club (/album-club/, behind a password): the band's works in progress. tokens only. */
-.pilot-lead { max-width: var(--measure-prose); margin: 0 0 var(--s2); }
 .pilot-meta { margin: 0 0 var(--s6); font-size: var(--t-meta); color: var(--muted); max-width: var(--measure-prose); }
 .pilot-list { list-style: none; padding: 0; margin: 0 0 var(--s6); border-bottom: var(--line-rule); }
 .pilot-list > li { border-top: var(--line-rule); padding: var(--s3) 0; }
@@ -20,10 +19,12 @@
 .p-title { grid-area: title; }
 .p-row.current .p-title { font-weight: var(--w-bold); }
 .p-sync { color: var(--muted); margin-left: 1ch; font-weight: var(--w-regular); }
-.p-time { grid-area: time; text-align: right; }
+.p-time { grid-area: time; text-align: right; min-width: 11ch; }   /* room for "0:42 / 3:11", so a row never rewraps when it starts playing */
 .p-get { grid-area: get; font-size: var(--t-meta); }
 .p-note { grid-area: note; font-size: var(--t-meta); color: var(--muted); }
-.p-bar { grid-area: bar; display: none; position: relative; height: 12px; margin-top: var(--s1);
+/* the playing row's seek bar sits on the row's bottom edge, so starting a recording never changes a row's height (no jumping) */
+.p-row { position: relative; }
+.p-bar { display: none; position: absolute; left: var(--s2); right: var(--s2); bottom: -6px; height: 12px; z-index: 1;
          background: linear-gradient(var(--rule), var(--rule)) center / 100% 2px no-repeat; }
 .p-row.current .p-bar { display: block; }
 .p-bar span { position: absolute; left: 0; top: 5px; height: 2px; width: 0; background: var(--ink); }
@@ -42,7 +43,9 @@
 .sk-m.on { background: var(--ink); border-color: var(--ink); }
 .sk-ideas { list-style: none; padding: 0; margin: 0; }
 .sk-idea { margin: 0 0 var(--s5); }
-.sk-title { font-size: var(--t-body); font-weight: var(--w-bold); margin: 0 0 var(--s1); }
+.sk-title { font-size: var(--t-body); font-weight: var(--w-bold); margin: 0 0 var(--s1); display: flex; align-items: center; flex-wrap: wrap; column-gap: var(--s2); }
+/* the idea's photo as a small thumbnail, like rad.io's queue */
+.sk-thumb { width: 40px; height: 40px; object-fit: cover; flex-shrink: 0; background: var(--wash); margin-right: var(--s1); }
 .sk-recs { margin-bottom: 0; }
 .sk-recs .p-title { font-size: var(--t-ui); color: var(--muted); }
 .sk-recs .p-row.current .p-title { color: var(--ink); font-weight: var(--w-regular); }
@@ -87,28 +90,49 @@ button.sk-k:hover, button.sk-k[aria-pressed="true"], .sk-s:hover, .sk-s[aria-pre
 .sk-find input { font: inherit; font-size: var(--t-ui); color: var(--ink); background: var(--paper); border: var(--line-edge); border-radius: var(--radius); padding: var(--s1) var(--s2); width: 18rem; max-width: 100%; }
 .sk-find input:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
 
-/* album club deck: one big player over whatever the filters show (rad.io's layout, no artwork) */
-.sk-deck { border: var(--line-edge); padding: var(--s5); margin: 0 0 var(--s6); display: flex; gap: var(--s5); align-items: flex-start; }
-.sk-d-body { flex: 1; min-width: 0; }
-.sk-d-art { flex: 0 0 200px; aspect-ratio: 3 / 4; margin: 0; overflow: hidden; background: var(--wash); }
-.sk-d-art[hidden] { display: none; }
+/* album club deck: rad.io's proportions. The photo and the controls take half each; on phones the photo
+   shrinks to 128px beside the title and the controls run full width underneath. */
+.sk-deck { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6); align-items: start; margin: var(--s5) 0 var(--s6); }
+.sk-d-art { margin: 0; aspect-ratio: 1; overflow: hidden; background: var(--wash); }
 .sk-d-art img { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 50% 40%; }
+.sk-d-art img:not([src]) { visibility: hidden; }
 /* the photo drifts slowly while a recording plays, and holds still when paused */
 .sk-d-art.drift img { animation: sk-drift 40s ease-in-out infinite alternate; }
 .sk-d-art.still img { animation-play-state: paused; }
 @keyframes sk-drift { from { transform: scale(1.02) translate(0, 0); } to { transform: scale(1.14) translate(-3%, -2%); } }
 @media (prefers-reduced-motion: reduce) { .sk-d-art.drift img { animation: none; } }
-.sk-d-title { font-size: var(--t-display); font-weight: var(--w-bold); margin: var(--s1) 0; }
+.sk-d-body { display: flex; flex-direction: column; gap: var(--s4); min-height: 100%; min-width: 0; }
+.sk-d-head { display: flex; flex-direction: column; gap: var(--s3); }
+.sk-d-metas { display: flex; flex-direction: column; gap: var(--s1); }
+.sk-d-grow { flex: 1; }
+.sk-d-title { font-size: var(--t-display); font-weight: var(--w-bold); margin: 0; overflow-wrap: anywhere; }
 .sk-d-meta { margin: 0; font-size: var(--t-meta); color: var(--muted); min-height: 1.3em; }
-.sk-scrub { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 28px; margin: var(--s3) 0 0; background: transparent; cursor: pointer; --p: 0%; }
+/* fixed room for the lines that change with every recording, so the page below never moves */
+#sk-d-sub { min-height: 3lh; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+#sk-d-next-up { min-height: 2lh; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+@media (min-width: 601px) { .sk-d-title { min-height: 2lh; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .sk-d-body { gap: var(--s3); } }
+#sk-d-count { min-height: 2lh; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.sk-scrub { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 28px; margin: 0; background: transparent; cursor: pointer; --p: 0%; }
 .sk-scrub::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(var(--ink), var(--ink)) 0 / var(--p) 100% no-repeat, var(--rule); }
 .sk-scrub::-moz-range-track { height: 2px; background: var(--rule); }
 .sk-scrub::-moz-range-progress { height: 2px; background: var(--ink); }
 .sk-scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -5px; background: var(--ink); border: 0; border-radius: var(--radius); }
 .sk-scrub::-moz-range-thumb { width: 12px; height: 12px; background: var(--ink); border: 0; border-radius: var(--radius); }
-.sk-d-times { display: flex; justify-content: space-between; font-size: var(--t-meta); color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: var(--s3); }
-.sk-d-transport { display: flex; align-items: center; gap: var(--s2); margin-bottom: var(--s3); }
+.sk-scrub:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sk-d-times { display: flex; justify-content: space-between; font-size: var(--t-meta); color: var(--muted); font-variant-numeric: tabular-nums; }
+.sk-d-transport { display: flex; gap: var(--s2); }
 .sk-d-transport .btn { min-height: 44px; min-width: 44px; }
 .sk-d-play { min-width: 96px; }
-.sk-d-shuffle { margin-left: var(--s3); font-size: var(--t-ui); }
-@media (max-width: 600px) { .sk-deck { padding: var(--s3); flex-direction: column; } .sk-d-art { flex: none; width: 100%; aspect-ratio: 4 / 3; } .sk-d-transport .btn { flex: 1; } .sk-d-play { flex: 2; } }
+.sk-d-toggles { display: flex; gap: var(--s4); font-size: var(--t-ui); }
+.sk-bestmode .p-row.sk-best .p-date::after { content: ' ★'; }
+@media (max-width: 600px) {
+    .sk-deck { grid-template-columns: calc(var(--s8) * 2) minmax(0, 1fr); gap: var(--s4); }
+    .sk-d-body { display: contents; }
+    .sk-d-grow { display: none; }
+    .sk-d-head { align-self: stretch; justify-content: center; height: calc(var(--s8) * 2); overflow: hidden; }
+    .sk-d-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+    .sk-d-body > :not(.sk-d-head) { grid-column: 1 / -1; }
+    .sk-d-transport .btn { flex: 1; }
+    .sk-d-play { flex: 2; }
+}
+.sk-title .sk-ikey, .sk-title .sk-link { margin-left: 0; }
