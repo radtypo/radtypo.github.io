@@ -110,8 +110,7 @@
       }
     ],
     "versions": {
-      "title": "what's in a name",
-      "intro": "the earliest recordings in the archive call it 'wherever the algorithm takes us'. a week later it has a new name.",
+      "title": "i'm happy to go where the algorithm takes us",
       "items": [
         {
           "date": "2021-03-04",
@@ -154,7 +153,7 @@
         {
           "date": "2025-08-06",
           "title": "the release",
-          "note": "as released",
+          "note": "",
           "src": "../audio/bad-fortune.mp3",
           "kind": "master",
           "group": "record",
@@ -258,8 +257,7 @@
       }
     ],
     "versions": {
-      "title": "the vocal",
-      "intro": "it began as 'enriched bread'. most of what's here is the vocal being written: one week in august 2020 took it from a second bridge to the final arrangement.",
+      "title": "the one that took all night to make",
       "items": [
         {
           "date": "2020-06-15",
@@ -302,7 +300,7 @@
         {
           "date": "2020-08-28",
           "title": "no bass",
-          "note": "the demo with the bass taken out: play along",
+          "note": "the demo with the bass taken out",
           "src": "../audio/versions/birthday-cake/05-no-bass.mp3",
           "kind": "play along",
           "group": "demo",
@@ -312,7 +310,7 @@
         {
           "date": "2025-08-20",
           "title": "the release",
-          "note": "as released",
+          "note": "",
           "src": "../audio/birthday-cake.mp3",
           "kind": "master",
           "seconds": 233,
@@ -423,8 +421,7 @@
       }
     ],
     "versions": {
-      "title": "cut to fit",
-      "intro": "a five-and-a-half-minute memo in march 2022; by the june mixes it was just over four.",
+      "title": "why did i stumble when i could have run?",
       "items": [
         {
           "date": "2022-03-28",
@@ -460,7 +457,7 @@
         {
           "date": "2025-10-08",
           "title": "the release",
-          "note": "as released",
+          "note": "",
           "src": "../audio/frontal-lobe-fritz.mp3",
           "kind": "master",
           "group": "record",
@@ -573,8 +570,7 @@
       }
     ],
     "versions": {
-      "title": "simplified",
-      "intro": "from a phone memo in january 2021 to the record, by way of a five-and-a-half-minute demo.",
+      "title": "sometimes you would take the long way round",
       "items": [
         {
           "date": "2021-01-13",
@@ -619,7 +615,7 @@
         {
           "date": "2025-09-17",
           "title": "the release",
-          "note": "as released",
+          "note": "",
           "src": "../audio/hard-hitter.mp3",
           "kind": "master",
           "group": "record",
@@ -719,8 +715,7 @@
       }
     ],
     "versions": {
-      "title": "open tuned",
-      "intro": "a new arrangement in january 2021, then played through on acoustic in an open tuning.",
+      "title": "don't wanna be an alternate",
       "items": [
         {
           "date": "2021-01-29",
@@ -774,7 +769,7 @@
         {
           "date": "2025-09-10",
           "title": "the release",
-          "note": "as released",
+          "note": "",
           "src": "../audio/it-aint-pretty.mp3",
           "kind": "master",
           "group": "record",
@@ -871,8 +866,7 @@
       }
     ],
     "versions": {
-      "title": "mini arrangement",
-      "intro": "a mini arrangement on a phone in february 2021, then two years of mixes.",
+      "title": "so i written you this album",
       "items": [
         {
           "date": "2021-02-14",
@@ -1004,8 +998,7 @@
       }
     ],
     "versions": {
-      "title": "eight minutes",
-      "intro": "a memo in december 2021, then a rough arrangement a week later, played twice in eight minutes.",
+      "title": "except when it doesn't quite fit",
       "items": [
         {
           "date": "2021-12-04",
@@ -1057,7 +1050,7 @@
         {
           "date": "2025-08-27",
           "title": "the release",
-          "note": "as released",
+          "note": "",
           "src": "../audio/rad-typo.mp3",
           "kind": "master",
           "group": "record",
@@ -1150,8 +1143,7 @@
       }
     ],
     "versions": {
-      "title": "three mixes",
-      "intro": "no memos survive in the archive for this one: just the mixes, a year apart.",
+      "title": "his art thrown in a skip",
       "items": [
         {
           "date": "2022-09-07",
@@ -1176,7 +1168,7 @@
         {
           "date": "2025-10-15",
           "title": "the release",
-          "note": "as released",
+          "note": "",
           "src": "../audio/straight-and-narrow.mp3",
           "kind": "master",
           "group": "record",
@@ -1277,8 +1269,8 @@
       }
     ],
     "versions": {
-      "title": "one week in may",
-      "intro": "written on may 7, 2024, the day steve albini died. the memos are from the days after; the demo was done within the fortnight.",
+      "title": "i'm sticking with how i'm feeling",
+      "intro": "written on may 7, 2024, the day steve albini died.",
       "items": [
         {
           "date": "2024-05-10",
@@ -1321,7 +1313,7 @@
         {
           "date": "2024-06-11",
           "title": "instrumental",
-          "note": "the mix without the vocal: play along",
+          "note": "the mix without the vocal",
           "src": "../audio/versions/the-one-we-didnt-get-to-record-with-steve-albini/04-instrumental.mp3",
           "kind": "play along",
           "group": "record",
@@ -1332,7 +1324,7 @@
         {
           "date": "2025-09-24",
           "title": "the release",
-          "note": "as released",
+          "note": "",
           "src": "../audio/the-one-we-didnt-get-to-record-with-steve-albini.mp3",
           "kind": "master",
           "group": "record",
@@ -1506,8 +1498,7 @@
       }
     ],
     "versions": {
-      "title": "ad lib",
-      "intro": "it began as an eleven-minute ad-lib run-through in november 2020.",
+      "title": "i'm scratching for the answer",
       "items": [
         {
           "date": "2020-11-09",
@@ -1550,7 +1541,7 @@
         {
           "date": "2025-10-22",
           "title": "the release",
-          "note": "as released",
+          "note": "",
           "src": "../audio/vulture-in-the-snow.mp3",
           "kind": "master",
           "group": "record",
@@ -1666,8 +1657,7 @@
       }
     ],
     "versions": {
-      "title": "january",
-      "intro": "a phone memo in january 2022, then the mixes.",
+      "title": "just take as long as you think you need",
       "items": [
         {
           "date": "2022-01-08",
@@ -1701,7 +1691,7 @@
         {
           "date": "2025-10-01",
           "title": "the release",
-          "note": "as released",
+          "note": "",
           "src": "../audio/what-now.mp3",
           "kind": "master",
           "group": "record",
@@ -1798,8 +1788,7 @@
       }
     ],
     "versions": {
-      "title": "the long way round",
-      "intro": "from a phone memo in march 2020 to the record: the middle 8 written that summer, a demo for the band to learn, then the mixes.",
+      "title": "learn to swim against the pull of the tide",
       "items": [
         {
           "date": "2020-03-09",
@@ -1832,7 +1821,7 @@
         {
           "date": "2020-07-10",
           "title": "no bass",
-          "note": "the same demo with the bass taken out: play along",
+          "note": "the same demo with the bass taken out",
           "src": "../audio/versions/whats-not-to-like/04-no-bass.mp3",
           "kind": "play along",
           "group": "demo",
@@ -1903,8 +1892,7 @@
       }
     ],
     "versions": {
-      "title": "the opener",
-      "intro": "from a phone memo in february 2025 to the first song on liminal depths.",
+      "title": "a logic i cannot shake",
       "items": [
         {
           "date": "2025-02-11",
@@ -1965,7 +1953,7 @@
         {
           "date": "2026-11-13",
           "title": "the release",
-          "note": "as released",
+          "note": "",
           "src": "../audio/method-to-her-madness.mp3",
           "kind": "master",
           "group": "record",
@@ -2013,8 +2001,7 @@
       }
     ],
     "versions": {
-      "title": "the next day",
-      "intro": "demoed one day in october 2023 and played with the band the next.",
+      "title": "hidden gems at liminal depths",
       "items": [
         {
           "date": "2023-10-06",
@@ -2057,7 +2044,7 @@
         {
           "date": "2026-11-20",
           "title": "the release",
-          "note": "as released",
+          "note": "",
           "src": "../audio/liminal-depths.mp3",
           "kind": "master",
           "group": "record",
@@ -2099,8 +2086,7 @@
       }
     ],
     "versions": {
-      "title": "guitar drones",
-      "intro": "three demos in september 2023, one of them just guitar drones, then the band.",
+      "title": "some songs just write themselves",
       "items": [
         {
           "date": "2023-09-16",
@@ -2161,7 +2147,7 @@
         {
           "date": "2026-11-27",
           "title": "the release",
-          "note": "as released",
+          "note": "",
           "src": "../audio/think-of-a-colour.mp3",
           "kind": "master",
           "group": "record",
@@ -2202,8 +2188,7 @@
       }
     ],
     "versions": {
-      "title": "the vocal first",
-      "intro": "written vocal-first in february 2021; recorded four years later.",
+      "title": "not so fast",
       "items": [
         {
           "date": "2021-02-25",
@@ -2246,7 +2231,7 @@
         {
           "date": "2026-12-04",
           "title": "the release",
-          "note": "as released",
+          "note": "",
           "src": "../audio/unholy-communion.mp3",
           "kind": "master",
           "group": "record",
@@ -2287,8 +2272,7 @@
       }
     ],
     "versions": {
-      "title": "mini arrangement",
-      "intro": "a two-minute memo in april 2021 grew a verse at a time.",
+      "title": "watch life spooling out",
       "items": [
         {
           "date": "2021-04-06",
@@ -2311,7 +2295,7 @@
         {
           "date": "2023",
           "title": "demo",
-          "note": "the demo",
+          "note": "",
           "src": "../audio/versions/force-of-habit/03-demo.mp3",
           "kind": "demo",
           "seconds": 169,
@@ -2340,7 +2324,7 @@
         {
           "date": "2026-12-11",
           "title": "the release",
-          "note": "as released",
+          "note": "",
           "src": "../audio/force-of-habit.mp3",
           "kind": "master",
           "group": "record",
@@ -2382,13 +2366,12 @@
       }
     ],
     "versions": {
-      "title": "take 3",
-      "intro": "a demo in 2023, then the band take from april 2024 that became the record.",
+      "title": "showing up is hard",
       "items": [
         {
           "date": "2023",
           "title": "demo",
-          "note": "the demo",
+          "note": "",
           "src": "../audio/versions/my-happiness-is-not-held-by-others/01-demo.mp3",
           "kind": "demo",
           "seconds": 166,
@@ -2426,7 +2409,7 @@
         {
           "date": "2026-12-18",
           "title": "the release",
-          "note": "as released",
+          "note": "",
           "src": "../audio/my-happiness-is-not-held-by-others.mp3",
           "kind": "master",
           "group": "record",
