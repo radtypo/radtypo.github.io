@@ -2015,9 +2015,9 @@
         {
           "date": "2023-10-07",
           "title": "band rehearsal",
-          "note": "the next day, with the band",
+          "note": "the next day",
           "src": "../audio/versions/liminal-depths/02-band-rehearsal.mp3",
-          "kind": "demo",
+          "kind": "rehearsal",
           "seconds": 254,
           "bytes": 5083019
         },
@@ -2118,9 +2118,9 @@
         {
           "date": "2023",
           "title": "band rehearsal",
-          "note": "with the band",
+          "note": "",
           "src": "../audio/versions/think-of-a-colour/04-band-rehearsal.mp3",
-          "kind": "demo",
+          "kind": "rehearsal",
           "seconds": 251,
           "bytes": 5022418
         },
