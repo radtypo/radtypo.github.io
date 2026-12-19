@@ -19,6 +19,7 @@
     --rule: #e8e8e8;           /* hairlines between rows */
     --wash: #f5f5f5;           /* hover + quiet fills */
     --link: #0000ff;
+    --faint: #8a8a8a;          /* deliberately quieter than --muted (3.5:1): the footer's album club link only */
 
     /* type */
     --t-meta: 12px;            /* dates, details lines, captions, labels */

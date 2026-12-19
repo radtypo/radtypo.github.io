@@ -176,6 +176,8 @@ th { font-weight: var(--w-bold); background: var(--wash); }
     color: var(--muted);
 }
 .footer a { color: var(--muted); }
+/* album club: for the band, so it sits quieter than the rest of the footer */
+.footer-club, .footer-club a { color: var(--faint); }
 
 /* ── phones: spacing tokens shrink in tokens.css; layout changes here ── */
 @media (max-width: 600px) {
@@ -185,6 +187,8 @@ th { font-weight: var(--w-bold); background: var(--wash); }
     .item-info { width: 100%; }
     .album-details { white-space: normal; }
     .footer-long { display: none; }   /* footer reads "infra" so it stays on one line */
+    .footer-club { display: block; margin-top: var(--s1); }   /* its own line, so the main one still fits */
+    .footer-sep { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

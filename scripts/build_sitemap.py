@@ -25,6 +25,7 @@ BASE = "https://radtypo.com"
 SOURCES = ["index.html", "sitemap.html"]
 # top-level pages worth listing even if the homepage doesn't link them
 EXTRA = ["/", "/radio.html", "/sitemap.html", "/infrastructure.html", "/telemetry.html", "/releases.html", "/rss.html"]
+PRIVATE = ("/album-club/",)   # behind a password (linked from the footer): never in the sitemap
 FULL_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -51,7 +52,7 @@ for src in SOURCES:
 seen, urls = set(), []
 for p in paths:
     p = "/" if p == "/index.html" else p
-    if p in seen:
+    if p in seen or p.startswith(PRIVATE):
         continue
     seen.add(p)
     # keep only pages that exist (template-rendered songs/poems/releases always do)

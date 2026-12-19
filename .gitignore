@@ -50,3 +50,8 @@ downloads/*.pdf
 # loudness audit's test master for a released song is kept.
 album-staging/*
 !album-staging/method-to-her-madness-mastertest-300626.mp3
+
+# Album club (behind a password): only its code is in git; scripts/sync_album_club.sh sends the rest
+album-club/album-club.json
+album-club/audio/
+album-club/images/

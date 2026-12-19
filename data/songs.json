@@ -115,9 +115,9 @@
         {
           "date": "2021-03-04",
           "title": "wherever the algorithm takes us",
-          "note": "a phone memo, under its first title",
+          "note": "first sketch, under its first title",
           "src": "../audio/versions/bad-fortune/01-wherever-the-algorithm-takes-us.mp3",
-          "kind": "memo",
+          "kind": "demo",
           "seconds": 56,
           "bytes": 903753
         },
@@ -126,7 +126,7 @@
           "title": "the grandaddy version",
           "note": "twenty seconds of trying it another way",
           "src": "../audio/versions/bad-fortune/02-the-grandaddy-version.mp3",
-          "kind": "memo",
+          "kind": "demo",
           "seconds": 22,
           "bytes": 356635
         },
@@ -135,7 +135,7 @@
           "title": "bad fortune",
           "note": "the same day, under the name it kept",
           "src": "../audio/versions/bad-fortune/03-bad-fortune.mp3",
-          "kind": "memo",
+          "kind": "demo",
           "seconds": 46,
           "bytes": 736961
         },
@@ -264,7 +264,7 @@
           "title": "enriched bread",
           "note": "writing the vocal, under its first title",
           "src": "../audio/versions/birthday-cake/01-enriched-bread.mp3",
-          "kind": "memo",
+          "kind": "demo",
           "seconds": 62,
           "bytes": 998615
         },
@@ -273,7 +273,7 @@
           "title": "a second bridge and chorus",
           "note": "lyric writing: adding a second bridge and chorus",
           "src": "../audio/versions/birthday-cake/02-a-second-bridge-and-chorus.mp3",
-          "kind": "memo",
+          "kind": "demo",
           "seconds": 253,
           "bytes": 4041370
         },
@@ -425,10 +425,10 @@
       "items": [
         {
           "date": "2022-03-28",
-          "title": "first memo",
+          "title": "first sketch",
           "note": "the whole idea, at 5:43",
           "src": "../audio/versions/frontal-lobe-fritz/01-first-memo.mp3",
-          "kind": "memo",
+          "kind": "demo",
           "seconds": 343,
           "bytes": 5481228
         },
@@ -573,11 +573,20 @@
       "title": "sometimes you would take the long way round",
       "items": [
         {
+          "date": "2020-03-29",
+          "title": "do you know what i'm happy",
+          "note": "first sketch, under its first title",
+          "src": "../audio/versions/hard-hitter/00-do-you-know-what-im-happy.mp3",
+          "kind": "demo",
+          "seconds": 355,
+          "bytes": 5681780
+        },
+        {
           "date": "2021-01-13",
-          "title": "first memo",
-          "note": "the idea, on a phone",
+          "title": "hard hitter",
+          "note": "the idea again, under the name it kept",
           "src": "../audio/versions/hard-hitter/01-first-memo.mp3",
-          "kind": "memo",
+          "kind": "demo",
           "seconds": 202,
           "bytes": 3233855
         },
@@ -720,9 +729,9 @@
         {
           "date": "2021-01-29",
           "title": "a new arrangement",
-          "note": "phone memo: the second arrangement",
+          "note": "the second arrangement",
           "src": "../audio/versions/it-aint-pretty/01-a-new-arrangement.mp3",
-          "kind": "memo",
+          "kind": "demo",
           "seconds": 300,
           "bytes": 4802885
         },
@@ -785,7 +794,7 @@
     "date": "2025-09-03",
     "artwork": "muriel-artwork.jpg",
     "audio": "muriel.mp3",
-    "lyrics": "you're the cat's meow\nmy prime article\nmuriel i am sick until i see you\nyou sway me as you please\nyou are the knees of bees\nmuriel i desperately beseech you\nyou're almost thirty-three\ni've just turned seventeen\nmuriel i'm certain i can please you\ni could wash the sheets\nafter we've done the deed\nmuriel i'm happy to be secret\n\ni tried to list out all of your flaws\nit only made things worse\nread books to expand my mind\nthey shrank my universe\nmy magical ideations\nnever seemed to disperse\ni've filled up every journal\nwith unrequited verse\nbecause\n\nmuriel\nmuriel\nyou've always been\nsuch a distraction for me\naren't you curious\nmuriel\nif we could be\ncome on and make me happy\n\nyou could shame the stars\ni dream of you for hours\nmuriel it's obvious you need me\nhalfway through your degree\ndenim dungarees\nsophisticated woman of no equal\n\ni'd drop all of my friends for you\nwithout any remorse\ni'd monitor your parking space\nto watch how you reverse\nyou know just how to hit me\nexactly where it hurts\nso i written you this album\nwhere every track just works\nyou know\n\nmuriel\ni'll cause a scene\nsuch a distraction for me\naren't you curious\nmuriel\ndon't be so mean\ni know i'll make you happy",
+    "lyrics": "you're the cat's meow\nmy prime article\nmuriel i am sick until i see you\nyou sway me as you please\nyou are the knees of bees\nmuriel i desperately beseech you\nyou're almost thirty-three\ni've just turned seventeen\nmuriel i'm certain i can please you\ni could wash the sheets\nafter we've done the deed\nmuriel i'm happy to be secret\n\ni tried to list out all of your flaws\nit only made things worse\nread books to expand my mind\nthey shrank my universe\nmy magical ideations\nnever seemed to disperse\ni've filled up every journal\nwith unrequited verse\nbecause\n\nmuriel\nmuriel\nyou've always been\nsuch a distraction for me\naren't you curious\nmuriel\nif we could be\ncome on and make me happy\n\nyou could shame the stars\ni dream of you for hours\nmuriel it's obvious you need me\nhalfway through your degree\ndenim dungarees\nsophisticated woman of no equal\n\ni'd drop all of my friends for you\nwithout any remorse\ni'd monitor your parking space\nto watch how you reverse\nyou know just how to hit me\nexactly where it hurts\nso i've written you this album\nwhere every track just works\nyou know\n\nmuriel\ni'll cause a scene\nsuch a distraction for me\naren't you curious\nmuriel\ndon't be so mean\ni know i'll make you happy",
     "details": {
       "track": {
         "composition_date": "september 10, 2020",
@@ -866,14 +875,14 @@
       }
     ],
     "versions": {
-      "title": "so i written you this album",
+      "title": "so i've written you this album",
       "items": [
         {
           "date": "2021-02-14",
           "title": "mini arrangement",
-          "note": "phone memo: the third go at it",
+          "note": "the third go at it",
           "src": "../audio/versions/muriel/01-mini-arrangement.mp3",
-          "kind": "memo",
+          "kind": "demo",
           "seconds": 319,
           "bytes": 5110493
         },
@@ -1002,10 +1011,10 @@
       "items": [
         {
           "date": "2021-12-04",
-          "title": "first memo",
-          "note": "the idea, on a phone",
+          "title": "first sketch",
+          "note": "the idea",
           "src": "../audio/versions/rad-typo/01-first-memo.mp3",
-          "kind": "memo",
+          "kind": "demo",
           "seconds": 311,
           "bytes": 4969636
         },
@@ -1014,7 +1023,7 @@
           "title": "rough arrangement",
           "note": "a week later, at 4:42",
           "src": "../audio/versions/rad-typo/02-rough-arrangement.mp3",
-          "kind": "memo",
+          "kind": "demo",
           "seconds": 282,
           "bytes": 4517829
         },
@@ -1023,7 +1032,7 @@
           "title": "rough arrangement, again",
           "note": "eight minutes later, already shorter",
           "src": "../audio/versions/rad-typo/03-rough-arrangement-again.mp3",
-          "kind": "memo",
+          "kind": "demo",
           "seconds": 259,
           "bytes": 4137076
         },
@@ -1274,19 +1283,19 @@
       "items": [
         {
           "date": "2024-05-10",
-          "title": "first memo",
+          "title": "first sketch",
           "note": "three days in",
           "src": "../audio/versions/the-one-we-didnt-get-to-record-with-steve-albini/01-first-memo.mp3",
-          "kind": "memo",
+          "kind": "demo",
           "seconds": 264,
           "bytes": 4231143
         },
         {
           "date": "2024-05-16",
-          "title": "memo, 16 may",
+          "title": "demo, 16 may",
           "note": "the arrangement at its longest",
           "src": "../audio/versions/the-one-we-didnt-get-to-record-with-steve-albini/02-memo-16-may.mp3",
-          "kind": "memo",
+          "kind": "demo",
           "seconds": 321,
           "bytes": 5143967
         },
@@ -1505,7 +1514,7 @@
           "title": "ad-lib run-through",
           "note": "eleven minutes, finding it",
           "src": "../audio/versions/vulture-in-the-snow/01-ad-lib-run-through.mp3",
-          "kind": "memo",
+          "kind": "demo",
           "seconds": 676,
           "bytes": 10809799
         },
@@ -1514,7 +1523,7 @@
           "title": "drum stops",
           "note": "the fifth version, with the drum stops",
           "src": "../audio/versions/vulture-in-the-snow/02-drum-stops.mp3",
-          "kind": "memo",
+          "kind": "demo",
           "seconds": 264,
           "bytes": 4230695
         },
@@ -1661,10 +1670,10 @@
       "items": [
         {
           "date": "2022-01-08",
-          "title": "first memo",
-          "note": "the idea, on a phone",
+          "title": "first sketch",
+          "note": "the idea",
           "src": "../audio/versions/what-now/01-first-memo.mp3",
-          "kind": "memo",
+          "kind": "demo",
           "seconds": 297,
           "bytes": 4755641
         },
@@ -1792,10 +1801,10 @@
       "items": [
         {
           "date": "2020-03-09",
-          "title": "first memo",
-          "note": "the riff and the idea, on a phone",
+          "title": "first sketch",
+          "note": "the riff and the idea",
           "src": "../audio/versions/whats-not-to-like/01-first-memo.mp3",
-          "kind": "memo",
+          "kind": "demo",
           "seconds": 56,
           "bytes": 903739
         },
@@ -1804,7 +1813,7 @@
           "title": "writing the middle 8",
           "note": "working the middle 8 out",
           "src": "../audio/versions/whats-not-to-like/02-writing-the-middle-8.mp3",
-          "kind": "memo",
+          "kind": "demo",
           "seconds": 113,
           "bytes": 1806959
         },
@@ -1896,10 +1905,10 @@
       "items": [
         {
           "date": "2025-02-11",
-          "title": "first memo",
-          "note": "the idea, on a phone",
+          "title": "first sketch",
+          "note": "the idea",
           "src": "../audio/versions/method-to-her-madness/01-first-memo.mp3",
-          "kind": "memo",
+          "kind": "demo",
           "seconds": 248,
           "bytes": 3969473
         },
@@ -2111,7 +2120,7 @@
           "title": "guitar drones",
           "note": "just the guitar drones",
           "src": "../audio/versions/think-of-a-colour/03-guitar-drones.mp3",
-          "kind": "memo",
+          "kind": "demo",
           "seconds": 316,
           "bytes": 5052404
         },
@@ -2193,9 +2202,9 @@
         {
           "date": "2021-02-25",
           "title": "writing the vocal",
-          "note": "phone memo: vocal writing and arrangement",
+          "note": "vocal writing and arrangement",
           "src": "../audio/versions/unholy-communion/01-writing-the-vocal.mp3",
-          "kind": "memo",
+          "kind": "demo",
           "seconds": 108,
           "bytes": 1735065
         },
@@ -2276,10 +2285,10 @@
       "items": [
         {
           "date": "2021-04-06",
-          "title": "first memo",
-          "note": "two minutes, on a phone",
+          "title": "first sketch",
+          "note": "two minutes of the idea",
           "src": "../audio/versions/force-of-habit/01-first-memo.mp3",
-          "kind": "memo",
+          "kind": "demo",
           "seconds": 125,
           "bytes": 1997117
         },
@@ -2288,7 +2297,7 @@
           "title": "mini arrangement",
           "note": "three months later",
           "src": "../audio/versions/force-of-habit/02-mini-arrangement.mp3",
-          "kind": "memo",
+          "kind": "demo",
           "seconds": 175,
           "bytes": 2805874
         },
@@ -2453,38 +2462,6 @@
       }
     }
   },
-  "fullness-of-time": {
-    "title": "fullness of time",
-    "date": "2026",
-    "artwork": "fullness-of-time-artwork.jpg",
-    "audio": "fullness-of-time.mp3",
-    "lyrics": "industry has plagued us for an age\nignoring all warnings of a fall\nthey cornered our attention with five dollar bills\nthe model can no longer thaw\nthe empire has played its hand well\nand buried its wealth in the squall\nthey sequestered our depression in young severed limbs\ndefiled and defiled in bag vaults in bag vaults\n\nthe crystal secluded our view\nto cope with the murderous news\nin the fullness of time all will be clear\nsay something more than a simile in fear\nin the blink of an eye gaia will fail to save her\nsay something real in the coldness of time\noh we'll be clear\nthe punishment beating has lasted for years\nin the blink of an eye\n\nthe higher we'll go the deeper we'll sink\nsay something real in the coldness of time\nwe're as old as the crumbling nitrogen factories\nthe content that kept us amused\nwas a stream\na nebulous kayfabe distraction\nin the fullness of time\nall will be clear\nsay something more than a simile in fear\nin the blink of an eye\ngaia will fail to say the word\n\nin the fullness of time all will be clear\na punishment beating that's lasted for years in the blink of an eye\ngaia will fail to see something say something say something real\ni'm not gonna chill\ni'm not gonna chill\ni'm not gonna chill\nbefore the mountain\ni'm not gonna chill\ni'm not gonna chill\ni'm not gonna chill\ni'm a gonna chill i'm a gonna chill before the melting\nin the fullness of time all will be clear\nsay something more than a single fear in the blink of an eye\ngaia will fail to see the light of the sun\nall will be clear\nthe punishment be tamed\nwhat's lasted for years\nand the blood got applied\ngaia will fail to see the light of the sun",
-    "details": {
-      "track": {
-        "isrc": "gxdwy2600010"
-      }
-    }
-  },
-  "second-sleep": {
-    "title": "second sleep",
-    "date": "2026",
-    "artwork": "second-sleep-artwork-2.jpg",
-    "audio": "second-sleep.mp3",
-    "lyrics": "are we zen like\nor comatose\ndying on our feet\nthe stretch in the evenings\nis forking like a lotus flower\n\nfloridian\nalligators\nsnapping at our heels\ntrump-like inviolate\nback into the mud\n\nhave i told you\nabout doctors\nsaving limbs in syrian caves\nor the nile's length\nit's run from south to north\nin eastern africa?\n\ndo you feel like\nyou're an insect?\nmounted on four pins\nmandibles raised in constant terror\npetrified in some restaurant toilet\n\ni close my eyes and count to ten\nthis cul de sac is wearing thin\nits sediment subconsciousness\nis more than breathing out again\n\ndon't move\ncome back\nmove your hand\nbut just not there\nplease just one more time\nand let me dream my second sleep",
-    "details": {
-      "track": {
-        "isrc": "gxdwy2600011"
-      }
-    }
-  },
-  "open-brackets": {
-    "title": "open brackets",
-    "date": "2026",
-    "artwork": null,
-    "audio": null,
-    "lyrics": null,
-    "details": {}
-  },
   "late-stage-capitalismz": {
     "title": "late stage capitalismz",
     "date": "2026",
@@ -2492,70 +2469,6 @@
     "artwork": null,
     "audio": "jets-to-oblivia/late-stage-capitalismz.mp3",
     "lyrics": "step one pretend they're not there\npretend the shadows under your ribs\nare the shadows from the venetian blinds\nhe's eating rice in his maga hat shipped from guangdong\nshe's feeling fly in her protest tee from bangladesh\ni am writing this song\non a box that will kill the planet\ni'm going crazy for that\nlate-stage capitalism\nlate-stage capitalism\nmy mind has been algor-arithmed\nby late-stage capitalism\n\nstep two buy a book on mindfulness\ndon't open it\nleave on the nightstand\nlike a paper crucifix\ni'm clicking buy on some boots that i want but don't need\ndoomscrolling past the new person i was meant to be\ni am rounding up my cart\nfor the recommended charity donation\ni'm going crazy for that\nlate-stage capitalism\nlate-stage capitalism\nmy mind has been algor-arithmed\nby late-stage capitalism\n\nterminal decline\nterminal decline\ni don't care about what you need\ni just want what's mine\nhere's a new course\nthat will optimize your crypto-trading\nwhile you're cleansing your chakras\nwith rocks cut from a congolese pit\ni can type on my phone\nwith two thumbs\nwithout even looking\ni'm going crazy for that\nlate-stage capitalism\nlate-stage capitalism\nmy mind has been algor-arithmed\nby late-stage capitalism\n\nstep 3\nbreathe in\nbreathe out",
-    "details": {}
-  },
-  "99-repeating": {
-    "title": "99 repeating",
-    "date": "2026",
-    "artwork": null,
-    "audio": null,
-    "lyrics": null,
-    "details": {}
-  },
-  "the-mighty-nothing": {
-    "title": "the mighty nothing",
-    "date": "2026",
-    "artwork": null,
-    "audio": null,
-    "lyrics": null,
-    "details": {}
-  },
-  "pieces-that-fit": {
-    "title": "pieces that fit",
-    "date": "2026",
-    "artwork": null,
-    "audio": null,
-    "lyrics": null,
-    "details": {}
-  },
-  "a-v-of-geese": {
-    "title": "a v of geese",
-    "date": "2026",
-    "artwork": null,
-    "audio": null,
-    "lyrics": null,
-    "details": {}
-  },
-  "hold-on-tight": {
-    "title": "hold on tight",
-    "date": "2026",
-    "artwork": null,
-    "audio": null,
-    "lyrics": null,
-    "details": {}
-  },
-  "revisionist-history": {
-    "title": "revisionist history",
-    "date": "2026",
-    "artwork": null,
-    "audio": null,
-    "lyrics": null,
-    "details": {}
-  },
-  "pet-cloud": {
-    "title": "pet cloud",
-    "date": "2026",
-    "artwork": null,
-    "audio": null,
-    "lyrics": null,
-    "details": {}
-  },
-  "my-future-self": {
-    "title": "my future self",
-    "date": "2026",
-    "artwork": null,
-    "audio": null,
-    "lyrics": null,
     "details": {}
   }
 }

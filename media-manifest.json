@@ -251,6 +251,11 @@
    "sha256": "4507f8832f253ce34fb7d3d46ddca3f867db4d58b10024c02e703beb125f5e6d",
    "mtime": 1797670988
   },
+  "audio/versions/hard-hitter/00-do-you-know-what-im-happy.mp3": {
+   "bytes": 5681780,
+   "sha256": "f15614d04d6594997c82aa2bff8252b56887ce4a6923bdd82f1321d2683ee35d",
+   "mtime": 1797685425
+  },
   "audio/versions/hard-hitter/01-first-memo.mp3": {
    "bytes": 3233855,
    "sha256": "360d9548c849588f9fcc423340b082a96a904e86e606bc9af4917d4236b95b24",

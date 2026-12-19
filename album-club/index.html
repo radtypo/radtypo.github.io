@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>album club — rad.typo</title>
+    <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/fonts.css">
+    <link rel="stylesheet" href="/css/tokens.css?v=4">
+    <link rel="stylesheet" href="/css/site.css?v=10">
+    <link rel="stylesheet" href="/album-club/album-club.css?v=1">
+    <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+    <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+</head>
+<body>
+    <header class="header">
+        <a href="/" class="back">← home</a>
+        <h1><a href="/" class="site-title">rad.typo</a></h1>
+        <div class="status">
+            derry: <span id="weather-temp">-</span>°C <span id="weather-icon">⛅</span> |
+            kp: <span class="kp-circle"></span><span id="kp-value">-</span> |
+            cpu: <span id="cpu-temp">-</span>°C<span class="breathing-dots"></span>
+        </div>
+    </header>
+
+    <h2>album club</h2>
+    <p class="pilot-lead" id="sk-stats">our works in progress</p>
+    <section class="sk-deck" id="sk-deck" aria-label="player">
+        <figure class="sk-d-art" id="sk-d-art" hidden><img id="sk-d-img" alt=""></figure>
+        <div class="sk-d-body">
+        <p class="sk-d-meta" id="sk-d-count">press play to wander through everything</p>
+        <h3 class="sk-d-title" id="sk-d-title" aria-live="polite">album club</h3>
+        <p class="sk-d-meta" id="sk-d-sub">&nbsp;</p>
+        <input type="range" class="sk-scrub" id="sk-d-scrub" min="0" max="1000" value="0" aria-label="position">
+        <div class="sk-d-times"><span id="sk-d-cur">0:00</span><span id="sk-d-dur">0:00</span></div>
+        <div class="sk-d-transport">
+            <button type="button" class="btn" id="sk-d-prev" aria-label="previous">◂◂</button>
+            <button type="button" class="btn sk-d-play" id="sk-d-play">play</button>
+            <button type="button" class="btn" id="sk-d-next" aria-label="next">▸▸</button>
+            <button type="button" class="sk-s sk-d-shuffle" id="sk-d-shuffle" aria-pressed="true">shuffle</button>
+        </div>
+        <p class="sk-d-meta" id="sk-d-next-up">&nbsp;</p>
+        </div>
+    </section>
+    <div class="sk-grid" id="sk-grid" aria-label="months with a recording"></div>
+    <ol class="sk-ideas" id="sk-list"></ol>
+
+    <footer class="footer">
+        └─ <a href="/infrastructure.html">infra<span class="footer-long">structure</span></a> | <a href="/telemetry.html">telemetry</a> | <a href="/sitemap.html">sitemap</a> | <a href="/rss.html">rss</a><span class="footer-club"><span class="footer-sep"> | </span><a href="/album-club/">album club</a></span>
+    </footer>
+    <script src="/js/status.js?v=2"></script>
+    <script src="/album-club/list.js?v=1"></script>
+    <script src="/album-club/album-club.js?v=1"></script>
+</body>
+</html>

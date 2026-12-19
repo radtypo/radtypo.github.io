@@ -1,0 +1,30 @@
+# album club: the band's works in progress, behind one shared login (user "band").
+# The password file lives on the Pi only, never in git:
+#   sudo htpasswd -B -c /etc/apache2/.htpasswd-album-club band
+# The song list, audio and photos aren't in git either (the repo is public): they're copied
+# to the Pi by scripts/sync_album_club.sh.
+
+# The login only ever travels over https. Apache asks for a password before any redirect
+# would run, so a plain-http visit is refused outright and its error page is the https address
+# (a full-URL ErrorDocument is sent as a redirect). Cloudflare reports the visitor's scheme
+# in CF-Visitor; anything without it (e.g. a visit straight to the Pi) is treated as http.
+<If "%{HTTP:CF-Visitor} =~ /\"scheme\":\"https\"/">
+    AuthType Basic
+    AuthName "album club"
+    AuthUserFile /etc/apache2/.htpasswd-album-club
+    Require valid-user
+</If>
+<Else>
+    Require all denied
+</Else>
+ErrorDocument 403 https://radtypo.com/album-club/
+
+# Private: no shared cache (Cloudflare) may keep a copy; browsers check back each time.
+<IfModule mod_expires.c>
+    ExpiresActive Off
+</IfModule>
+<IfModule mod_headers.c>
+    # same header table as the root .htaccess ("set", not "always"), so this one replaces it
+    Header set Cache-Control "private, no-cache"
+    Header always set X-Robots-Tag "noindex, nofollow"
+</IfModule>
