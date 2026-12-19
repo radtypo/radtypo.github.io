@@ -11,13 +11,8 @@
     const norm = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9#]+/g, ' ').trim();
     const keyOrder = k => { const [p, m] = k.split(' '); return (m === 'minor') * 12 + PITCH.indexOf(p); };
 
-    let modified = null;
-    fetch(document.body.dataset.src || '/album-club/album-club.json', { cache: 'no-cache' }).then(r => { modified = r.headers.get('last-modified'); return r.json(); }).then(ideas => {
+    fetch(document.body.dataset.src || '/album-club/album-club.json', { cache: 'no-cache' }).then(r => r.json()).then(ideas => {
         const recs = ideas.flatMap(i => i.recordings);
-        const lastRec = recs.map(r => r.date).sort().at(-1);
-        // the file's own date, so adding an old recording still moves it
-        const fileDay = modified && !isNaN(new Date(modified)) ? new Date(modified).toISOString().slice(0, 10) : '';
-        const last = fileDay > lastRec ? fileDay : lastRec;
         const thisYear = new Date().getFullYear();
 
         // month grid: one row per year, a filled square for every month with a recording
@@ -203,8 +198,6 @@
             const vis = pool();
             if (!upNext || upNext === now || !vis.includes(upNext)) upNext = pickNext();
             D('shuffle').setAttribute('aria-pressed', shuffle); D('best').setAttribute('aria-pressed', best);
-            D('count').textContent = (best ? `${vis.length} idea${vis.length === 1 ? '' : 's'} in view, the most developed recording of each · ${shuffle ? 'shuffled' : 'in order'}`
-                : `${vis.length} recording${vis.length === 1 ? '' : 's'} in view · ${shuffle ? 'shuffled' : 'in order'}`) + ` · last updated ${day(last)}`;
             const nx = upNext && upNext !== now ? about(upNext) : null;
             D('next-up').textContent = nx ? `up next: ${nx.idea.title} (${nx.rec.note || when(nx.rec.date)})` : '';
             if (!now) { const ph = nx && nx.idea.photo; if (ph && D('img').getAttribute('src') !== ph) D('img').src = ph; return; }
