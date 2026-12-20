@@ -8,7 +8,7 @@
 // State lives in the address (#s=forgotten&md=1&d=2024&n=d&m=minor&t=90-120&q=…), so links and the back button work.
 // A recording known only by its year carries "approx": true: it sits at the middle of its year and shows just the year.
 // One <audio> per recording, made on first use. Recordings sharing a `group` are the same take: switching between them keeps your place
-// (with `offset`), crossfading over 150ms, or showing "buffering" while the old one plays on until the new file is ready (as v1's list.js did).
+// (with `offset`), crossfading over 150ms, or showing "buffering" while the old one plays on until the new file is ready.
 (function () {
     const MONTHS = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
     const PITCH = 'c c# d eb e f f# g ab a bb b'.split(' ');
