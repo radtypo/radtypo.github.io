@@ -1,5 +1,6 @@
 // album club: ideas newest first, each with one ~key and its recordings (date, stage note, ~bpm, working title), all levelled to -14 LUFS.
 // The deck plays in order by default; shuffle and "most developed" (one recording per idea) are toggles.
+// A recording known only to its year carries "approx": true and shows just the year.
 // Filters: a year/month from the grid, a key note and/or major/minor, a tempo range. They combine, and live in the address (#2023-12, or #d=2023&n=d&m=major&t=90-120).
 // A filtered idea keeps its other recordings one click away ("+ 2 more"). Rows play through PList (list.js): one thing at a time.
 (function () {
@@ -17,7 +18,8 @@
 
         // month grid: one row per year, a filled square for every month with a recording
         const months = {};
-        recs.forEach(r => { const k = r.date.slice(0, 7); months[k] = (months[k] || 0) + 1; });
+        recs.forEach(r => { if (r.approx) return; const k = r.date.slice(0, 7);   // a year-only date (approx) lights no month
+            months[k] = (months[k] || 0) + 1; });
         const y0 = +recs.map(r => r.date).sort()[0].slice(0, 4);
         let grid = '';
         for (let y = thisYear; y >= y0; y--) {
@@ -58,7 +60,7 @@
             </li>`).join('');
         ideas.forEach((idea, i) => {
             const ol = document.getElementById(`sk-${i}`);
-            PList.mount(ol, idea.recordings.map(r => ({ date: r.date, title: r.note || '', src: r.src, seconds: r.seconds, group: r.group, offset: r.offset || 0,
+            PList.mount(ol, idea.recordings.map(r => ({ date: r.approx ? r.date.slice(0, 4) : r.date, title: r.note || '', src: r.src, seconds: r.seconds, group: r.group, offset: r.offset || 0,
                 note: `~${r.bpm} bpm` + (r.wt ? ` · working title: ${r.wt}` : '') })));
             ol.querySelectorAll('.p-row').forEach((row, k) => { row.dataset.date = idea.recordings[k].date; row.dataset.bpm = idea.recordings[k].bpm; });
         });
@@ -207,7 +209,7 @@
                 D('title').textContent = idea.title;
                 const art = D('art'), img = D('img');
                 if (idea.photo && img.getAttribute('src') !== idea.photo) { art.classList.remove('drift'); img.src = idea.photo; void art.offsetWidth; art.classList.add('drift'); }
-                D('sub').textContent = [rec.note, day(rec.date), idea.key && `~${idea.key}`, rec.bpm && `~${rec.bpm} bpm`, rec.wt && `working title: ${rec.wt}`].filter(Boolean).join(' · ');
+                D('sub').textContent = [rec.note, rec.approx ? rec.date.slice(0, 4) : day(rec.date), idea.key && `~${idea.key}`, rec.bpm && `~${rec.bpm} bpm`, rec.wt && `working title: ${rec.wt}`].filter(Boolean).join(' · ');
             }
             D('play').textContent = a.paused ? 'play' : 'pause';
             D('art').classList.toggle('still', a.paused);

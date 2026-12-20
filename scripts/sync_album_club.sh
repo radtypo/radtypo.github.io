@@ -1,5 +1,5 @@
 #!/bin/sh
-# Copy album club's private files (song list, audio, photos) to the Pi.
+# Copy album club's private files (song list, record running orders, audio, photos) to the Pi.
 # They aren't in git (the repo is public); the page's code is, and arrives with git pull.
 # The whole folder sits behind the band's login (album-club/.htaccess).
 #
@@ -15,14 +15,14 @@ WEBROOT="${WEBROOT:-/var/www/html}"
 DRY=""
 [ "${1:-}" = "--dry-run" ] && DRY="--dry-run --itemize-changes"
 
-python3 -c "import json; json.load(open('album-club/album-club.json'))"   # never send a broken list
+python3 -c "import json; json.load(open('album-club/album-club.json')); json.load(open('album-club/records.json'))"   # never send a broken list
 ssh "$PI" "mkdir -p $WEBROOT/album-club/audio $WEBROOT/album-club/images"
 # shellcheck disable=SC2086
 rsync -a $DRY --delete album-club/audio/ "$PI:$WEBROOT/album-club/audio/"
 # shellcheck disable=SC2086
 rsync -a $DRY --delete album-club/images/ "$PI:$WEBROOT/album-club/images/"
 # shellcheck disable=SC2086
-rsync -a $DRY album-club/album-club.json "$PI:$WEBROOT/album-club/album-club.json"
+rsync -a $DRY album-club/album-club.json album-club/records.json "$PI:$WEBROOT/album-club/"
 if [ -z "$DRY" ]; then
   echo "album club synced: $(python3 -c "import json;a=json.load(open('album-club/album-club.json'));print(len(a),'ideas,',sum(len(i['recordings']) for i in a),'recordings')")"
 fi

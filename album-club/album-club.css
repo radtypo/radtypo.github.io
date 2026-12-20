@@ -134,3 +134,28 @@ button.sk-k:hover, button.sk-k[aria-pressed="true"], .sk-s:hover, .sk-s[aria-pre
     .sk-d-play { flex: 2; }
 }
 .sk-title .sk-ikey, .sk-title .sk-link { margin-left: 0; }
+
+/* links to the record pages, under the heading */
+.sk-records { margin: 0 0 var(--s4); font-size: var(--t-ui); color: var(--muted); }
+
+/* record pages (rt3.5, rt4): a release page's layout, title, details line, artwork, numbered tracklist */
+.rec-title { margin-bottom: var(--s2); }
+.rec-art { margin: var(--s6) 0; height: 400px; display: flex; justify-content: center; background: var(--paper); }
+.rec-art img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.rec-head { display: flex; justify-content: space-between; align-items: center; margin: var(--s7) 0 var(--s4); }
+.rec-head h3 { margin: 0; }
+.rec-tracks { list-style: none; padding: 0; margin: 0 0 var(--s7); }
+.rec-track { position: relative; display: flex; align-items: baseline; gap: var(--s3); padding: var(--s2) var(--s3); margin: 0 calc(-1 * var(--s3)); border-bottom: 1px solid var(--wash); cursor: pointer; }
+.rec-track:hover, .rec-track.current { background: var(--wash); }
+.rec-track.current .rec-t { font-weight: var(--w-bold); }
+.rec-track.gone { cursor: default; color: var(--muted); }
+.rec-n { color: var(--muted); min-width: 3ch; }
+.rec-t { flex: 1; min-width: 0; }
+.rec-sub { display: block; font-size: var(--t-meta); color: var(--muted); font-weight: var(--w-regular); }
+.rec-time { font-size: var(--t-meta); color: var(--muted); font-variant-numeric: tabular-nums; min-width: 11ch; text-align: right; }
+/* the seek line sits on the row's bottom edge, so playing never changes a row's height */
+.rec-bar { display: none; position: absolute; left: var(--s3); right: var(--s3); bottom: -6px; height: 12px; z-index: 1;
+           background: linear-gradient(var(--rule), var(--rule)) center / 100% 2px no-repeat; }
+.rec-track.current .rec-bar { display: block; }
+.rec-bar span { position: absolute; left: 0; top: 5px; height: 2px; width: 0; background: var(--ink); }
+@media (max-width: 600px) { .rec-art { height: auto; } .rec-art img { width: 100%; } }
