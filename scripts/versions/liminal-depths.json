@@ -1,0 +1,44 @@
+{
+  "slug": "liminal-depths",
+  "folder": "liminal depths",
+  "title": "hidden gems at liminal depths",
+  "items": [
+    {
+      "date": "2023-10-06",
+      "title": "demo",
+      "note": "the song, alone",
+      "kind": "demo",
+      "source": "A3. Liminal Depths - Demo.m4a"
+    },
+    {
+      "date": "2023-10-07",
+      "title": "band rehearsal",
+      "note": "the next day",
+      "kind": "rehearsal",
+      "source": "A3. Liminal Depths - Band Rehearsal.mp3"
+    },
+    {
+      "date": "2025-09-15",
+      "title": "first mix",
+      "note": "the first mix of the recording",
+      "kind": "mix",
+      "source": "Mixes/2025-09-15 liminal depths – Liminal Depths - Mix 1 150925 [Loud].mp3",
+      "sync": true
+    },
+    {
+      "date": "2026-04-17",
+      "title": "album mix 1",
+      "note": "the first mix for the album",
+      "kind": "mix",
+      "source": "Mixes/2026-04-17 liminal depths – Liminal Depths - Mix 1 170426 [no limiter] 2444.wav",
+      "sync": true
+    },
+    {
+      "title": "the release",
+      "note": "",
+      "kind": "master",
+      "source": "release",
+      "sync": true
+    }
+  ]
+}
