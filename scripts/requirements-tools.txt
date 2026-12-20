@@ -1,0 +1,6 @@
+# Mac-only tools (album_club.py): not needed by the site, which has no dependencies.
+# python3 -m venv ~/.venvs/radtypo-tools && ~/.venvs/radtypo-tools/bin/pip install -r scripts/requirements-tools.txt
+librosa==0.11.0
+numpy==2.0.2
+opencv-python-headless==4.11.0.86
+pillow==11.3.0
