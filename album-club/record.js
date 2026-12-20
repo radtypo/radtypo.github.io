@@ -1,5 +1,5 @@
-// album club record page (rt3.5, rt4): Chris's running order of album club recordings, laid out like a release page:
-// title, details, artwork, then the numbered tracklist. Press a track (or "play the record") and it plays through in order.
+// album club curated playlist page (cc_rt3.5, cc_rt4): Chris's running order of album club recordings, laid out like a release page:
+// title, details, artwork, then the numbered tracklist. Press a track (or "play the playlist") and it plays through in order.
 // The running orders live in /album-club/records.json (private, like album-club.json): each track is either
 // {idea, date}, pointing at one album club recording, or a released song {title, song, src, seconds}.
 (function () {
@@ -27,7 +27,7 @@
                 <h2 class="rec-title">${esc(rec.title)}</h2>
                 <p class="meta">${tracks.length} songs · ${clock(total)} · chris's running order · work in progress</p>
                 ${rec.cover ? `<figure class="rec-art"><img src="${esc(rec.cover)}" alt=""></figure>` : ''}
-                <div class="rec-head"><h3>tracklist</h3><button type="button" class="btn" id="rec-play">play the record</button></div>
+                <div class="rec-head"><h3>tracklist</h3><button type="button" class="btn" id="rec-play">play the playlist</button></div>
                 <ol class="rec-tracks">${tracks.map((t, i) => `
                     <li class="rec-track${t.missing ? ' gone' : ''}" data-i="${i}"${t.missing ? '' : ' role="button" tabindex="0"'}>
                         <span class="rec-n">${i + 1}.</span>
@@ -54,7 +54,7 @@
                     r.querySelector('.rec-time').textContent = i === cur ? `${clock(audio.currentTime)} / ${clock(d)}` : (tracks[i].seconds ? clock(tracks[i].seconds) : '');
                     r.querySelector('.rec-bar span').style.width = i === cur && d ? Math.min(100, 100 * audio.currentTime / d) + '%' : '0';
                 });
-                document.getElementById('rec-play').textContent = cur < 0 ? 'play the record' : audio.paused ? 'play' : 'pause';
+                document.getElementById('rec-play').textContent = cur < 0 ? 'play the playlist' : audio.paused ? 'play' : 'pause';
             }
             ['play', 'pause', 'timeupdate', 'loadedmetadata'].forEach(e => audio.addEventListener(e, paint));
             audio.addEventListener('ended', () => play(cur + 1));
