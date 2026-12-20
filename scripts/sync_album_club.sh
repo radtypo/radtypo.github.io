@@ -6,6 +6,9 @@
 #   scripts/sync_album_club.sh            send new/changed files, remove ones dropped here
 #   scripts/sync_album_club.sh --dry-run  show what would change, change nothing
 #
+# Drive is the master: scripts/check_album_club.py runs first and stops the sync if any recording
+# has no original in the Music Archive (or a file, photo or record track is missing).
+#
 # Unlike sync_media.sh this does delete, but only inside album-club/audio/ and
 # album-club/images/: an idea taken out here (not Andrew's, dropped) comes off the Pi too.
 set -eu
@@ -15,7 +18,8 @@ WEBROOT="${WEBROOT:-/var/www/html}"
 DRY=""
 [ "${1:-}" = "--dry-run" ] && DRY="--dry-run --itemize-changes"
 
-python3 -c "import json; json.load(open('album-club/album-club.json')); json.load(open('album-club/records.json'))"   # never send a broken list
+# never send a broken list, or anything without its original in the Music Archive on Drive
+python3 scripts/check_album_club.py
 ssh "$PI" "mkdir -p $WEBROOT/album-club/audio $WEBROOT/album-club/images"
 # shellcheck disable=SC2086
 rsync -a $DRY --delete album-club/audio/ "$PI:$WEBROOT/album-club/audio/"
