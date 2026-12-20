@@ -144,7 +144,10 @@
     .ac-idea .ac-thumb { grid-row: 1; }
     /* the stations row wraps here: drop the divider so no line starts with a stray dot */
     .ac-dot { display: none; }
-    .ac-mdgrp { flex-basis: 100%; }   /* then "clear all filters" and "more filters" share the last line, on the right */
+    .ac-mdgrp { flex-basis: 100%; }
+    /* an open row's takes use the full width, lined up with the thumbnail's left edge */
+    .ac-stack { grid-column: 1 / -1; }
+    .ac-pick { padding-left: 0; padding-right: 0; }   /* then "clear all filters" and "more filters" share the last line, on the right */
     /* small text links and the key: a bigger invisible target for thumbs, without moving anything */
     .ac-ikey, #sk-d-sub a, .ac-head a { position: relative; }
     .ac-ikey::after, #sk-d-sub a::after, .ac-head a::after { content: ''; position: absolute; inset: calc(var(--s3) * -1) calc(var(--s1) * -1); }
