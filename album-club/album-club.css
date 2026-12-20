@@ -1,94 +1,13 @@
-/* album club (/album-club/, behind a password): the band's works in progress. tokens only. */
-.pilot-meta { margin: 0 0 var(--s6); font-size: var(--t-meta); color: var(--muted); max-width: var(--measure-prose); }
-.pilot-list { list-style: none; padding: 0; margin: 0 0 var(--s6); border-bottom: var(--line-rule); }
-.pilot-list > li { border-top: var(--line-rule); padding: var(--s3) 0; }
-.pilot-list a.pilot-name { font-weight: var(--w-bold); }
-.pilot-list p { margin: var(--s1) 0 0; font-size: var(--t-ui); color: var(--muted); max-width: var(--measure-prose); }
+/* album club (/album-club/, behind a password): the band's works in progress. tokens only.
+   v2 (2026-12-20): a player deck, a stations row, then one row per idea on a shared timeline. */
 
-/* list player (album club) */
-.chip { padding: 0 var(--s1); border: var(--line-rule); color: var(--muted); font-size: var(--t-meta); }
-.plist { list-style: none; padding: 0; margin: 0 0 var(--s6); border-bottom: var(--line-rule); }
-.p-row { display: grid; grid-template-columns: 2ch 8ch 1fr auto auto; column-gap: var(--s3); align-items: baseline;
-         grid-template-areas: "state date title time get" ". . note note note" ". . bar bar bar";
-         margin: 0 calc(-1 * var(--s2)); padding: var(--s2); border-top: var(--line-rule); cursor: pointer; }
-.p-row:hover, .p-row.current { background: var(--wash); }
-.p-state { grid-area: state; visibility: hidden; font-size: var(--t-meta); }
-.p-row:hover .p-state, .p-row:focus-visible .p-state, .p-row.current .p-state { visibility: visible; }
-.p-date { grid-area: date; }
-.p-date, .p-time { font-size: var(--t-meta); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.p-title { grid-area: title; }
-.p-row.current .p-title { font-weight: var(--w-bold); }
-.p-sync { color: var(--muted); margin-left: 1ch; font-weight: var(--w-regular); }
-.p-time { grid-area: time; text-align: right; min-width: 11ch; }   /* room for "0:42 / 3:11", so a row never rewraps when it starts playing */
-.p-get { grid-area: get; font-size: var(--t-meta); }
-.p-note { grid-area: note; font-size: var(--t-meta); color: var(--muted); }
-/* the playing row's seek bar sits on the row's bottom edge, so starting a recording never changes a row's height (no jumping) */
-.p-row { position: relative; }
-.p-bar { display: none; position: absolute; left: var(--s2); right: var(--s2); bottom: -6px; height: 12px; z-index: 1;
-         background: linear-gradient(var(--rule), var(--rule)) center / 100% 2px no-repeat; }
-.p-row.current .p-bar { display: block; }
-.p-bar span { position: absolute; left: 0; top: 5px; height: 2px; width: 0; background: var(--ink); }
-.plist-head { font-size: var(--t-body); font-weight: var(--w-bold); margin: var(--s6) 0 var(--s1); }
-.plist-sub { margin: 0 0 var(--s3); font-size: var(--t-meta); color: var(--muted); max-width: var(--measure-prose); }
-@media (max-width: 600px) {
-    .p-row { grid-template-columns: 2ch 1fr auto; column-gap: var(--s2);
-             grid-template-areas: "state title time" ". date get" ". note note" ". bar bar"; }
-}
+/* the approved design's fixed sizes: the 40px thumb, the 210px text column, the 10px squares (20px to press) */
+:root { --ac-thumb: 40px; --ac-text: 210px; --ac-sq: 10px; --ac-hit: 20px; --ac-bar-img: 44px; }
 
-/* album club */
-.sk-grid { margin: 0 0 var(--s6); font-size: var(--t-meta); color: var(--muted); }
-.sk-year { display: flex; align-items: center; gap: 3px; margin-bottom: 3px; }
-.sk-y { width: 5ch; font-variant-numeric: tabular-nums; }
-.sk-m { width: 12px; height: 12px; border: var(--line-rule); }
-.sk-m.on { background: var(--ink); border-color: var(--ink); }
-.sk-ideas { list-style: none; padding: 0; margin: 0; }
-.sk-idea { margin: 0 0 var(--s5); }
-.sk-title { font-size: var(--t-body); font-weight: var(--w-bold); margin: 0 0 var(--s1); display: flex; align-items: center; flex-wrap: wrap; column-gap: var(--s2); }
-/* the idea's photo as a small thumbnail, like rad.io's queue */
-.sk-thumb { width: 40px; height: 40px; object-fit: cover; flex-shrink: 0; background: var(--wash); margin-right: var(--s1); }
-.sk-recs { margin-bottom: 0; }
-.sk-recs .p-title { font-size: var(--t-ui); color: var(--muted); }
-.sk-recs .p-row.current .p-title { color: var(--ink); font-weight: var(--w-regular); }
-/* album club grid as a filter */
-.sk-y { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; }
-button.sk-y { cursor: pointer; }
-button.sk-y:hover, button.sk-y[aria-pressed="true"] { color: var(--ink); text-decoration: underline; }
-button.sk-m { padding: 0; cursor: pointer; }
-button.sk-m:hover { outline: 2px solid var(--ink); outline-offset: 1px; }
-.sk-grid.filtering button.sk-m:not([aria-pressed="true"]) { background: var(--muted); border-color: var(--muted); }
-.sk-grid.filtering button.sk-y[aria-pressed="true"] ~ button.sk-m { background: var(--ink); border-color: var(--ink); }
-button.sk-m[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 1px; }
-.sk-filter { margin: var(--s2) 0 0; min-height: 1.3em; color: var(--muted); }
-.sk-all { margin-right: var(--s3); }
-.sk-filter { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2) 0; color: var(--ink); }
-.p-row[hidden], .sk-idea[hidden] { display: none; }
-
-/* album club: key + tempo filters, idea key, "more recordings" */
-.sk-keys, .sk-tempo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); margin-top: var(--s3); }
-.sk-lab { width: 5ch; }
-.sk-k, .sk-s, .sk-ikey, .sk-more { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-.sk-none { color: var(--rule); }
-.sk-keys + .sk-keys { margin-top: var(--s1); }
-.sk-k { min-width: 2ch; }
-button.sk-k:hover, button.sk-k[aria-pressed="true"], .sk-s:hover, .sk-s[aria-pressed="true"] { color: var(--ink); text-decoration: underline; }
-.sk-range { position: relative; width: 12rem; height: 16px; }
-.sk-range::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 2px; background: var(--rule); }
-.sk-range input { position: absolute; inset: 0; width: 100%; margin: 0; background: none; pointer-events: none; -webkit-appearance: none; appearance: none; }
-.sk-range input::-webkit-slider-runnable-track { background: none; height: 16px; }
-.sk-range input::-moz-range-track { background: none; }
-.sk-range input::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 12px; height: 12px; margin-top: 2px; background: var(--ink); border: 0; cursor: pointer; }
-.sk-range input::-moz-range-thumb { pointer-events: auto; width: 12px; height: 12px; background: var(--ink); border: 0; border-radius: 0; cursor: pointer; }
-.sk-tempo output { color: var(--ink); font-variant-numeric: tabular-nums; }
-.sk-ikey { font-size: var(--t-meta); font-weight: var(--w-regular); color: var(--muted); margin-left: var(--s2); }
-.sk-ikey:hover { color: var(--ink); text-decoration: underline; }
-.sk-link { font-size: var(--t-meta); font-weight: var(--w-regular); margin-left: var(--s2); }
-.sk-more { font-size: var(--t-meta); color: var(--link); text-decoration: underline; margin: var(--s1) 0 0 calc(2ch + var(--s3)); }
-.sk-idea.open .p-row.sk-out .p-title { color: var(--muted); }
-.sk-more[hidden] { display: none; }
-.sk-sort { margin-top: var(--s3); }
-.sk-find { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s4); }
-.sk-find input { font: inherit; font-size: var(--t-ui); color: var(--ink); background: var(--paper); border: var(--line-edge); border-radius: var(--radius); padding: var(--s1) var(--s2); width: 18rem; max-width: 100%; }
-.sk-find input:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+/* heading line: "album club" left, the playlists right */
+.ac-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--s2); }
+.ac-head h2 { margin: 0; font-size: var(--t-title); }
+.ac-lists { margin: 0; font-size: var(--t-ui); color: var(--muted); }
 
 /* album club deck: rad.io's proportions. The photo and the controls take half each; on phones the photo
    shrinks to 128px beside the title and the controls run full width underneath. */
@@ -133,10 +52,121 @@ button.sk-k:hover, button.sk-k[aria-pressed="true"], .sk-s:hover, .sk-s[aria-pre
     .sk-d-transport .btn { flex: 1; }
     .sk-d-play { flex: 2; }
 }
-.sk-title .sk-ikey, .sk-title .sk-link { margin-left: 0; }
+.sk-d-transport .ac-shuffle { margin-left: auto; border-color: var(--rule); color: var(--muted); }
+.sk-d-transport .ac-shuffle:hover { color: var(--ink); background: var(--wash); }
+.sk-d-transport .ac-shuffle[aria-pressed="true"] { color: var(--ink); border-color: var(--ink); text-decoration: underline; }
+#sk-d-count { min-height: 0; }
+@media (max-width: 600px) { .sk-d-transport .ac-shuffle { flex: 1; margin-left: 0; } }
 
-/* links to the record pages, under the heading */
-.sk-records { margin: 0 0 var(--s4); font-size: var(--t-ui); color: var(--muted); }
+/* stations: what plays next. The pressed one is ink and underlined. */
+.ac-stations { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s4); padding: var(--s3) 0; border-top: var(--line-edge); border-bottom: var(--line-rule); font-size: var(--t-ui); color: var(--muted); }
+.ac-playing { color: var(--ink); }
+.ac-st, .ac-k, .ac-yr, .ac-ikey, .ac-all, .ac-title, .ac-mk { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; border-radius: var(--radius); }
+.ac-st:hover, .ac-st[aria-pressed="true"], .ac-k:hover, .ac-k[aria-pressed="true"], .ac-yr:hover, .ac-all:hover, .ac-ikey:hover { color: var(--ink); text-decoration: underline; }
+.ac-clear { margin-left: auto; }
+.ac-more[aria-expanded="true"] { color: var(--ink); text-decoration: underline; }
+/* only there when something is set; it keeps its room so the row never shifts */
+.ac-clear.off { visibility: hidden; }
+.ac-mdgrp { white-space: nowrap; }
+.ac-dot { color: var(--muted); margin-right: var(--s3); }
+
+/* more filters: pushes the list down (not a modal) */
+.ac-filters { display: grid; grid-template-columns: 6ch minmax(0, 1fr); gap: var(--s3) var(--s4); align-items: center; padding: var(--s4) 0; border-bottom: var(--line-rule); font-size: var(--t-ui); color: var(--muted); }
+.ac-filters[hidden] { display: none; }
+.ac-filters input[type="search"] { font: inherit; color: var(--ink); background: var(--paper); border: var(--line-edge); border-radius: var(--radius); padding: var(--s1) var(--s2); width: 18rem; max-width: 100%; }
+.ac-filters input[type="search"]:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+.ac-keys { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); }
+.ac-k { min-width: 2ch; }
+.ac-none { color: var(--rule); }
+.ac-tempo { display: flex; align-items: center; gap: var(--s3); }
+.ac-tempo output { color: var(--ink); font-variant-numeric: tabular-nums; }
+.sk-range { position: relative; width: 12rem; height: 16px; }
+.sk-range::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 2px; background: var(--rule); }
+.sk-range input { position: absolute; inset: 0; width: 100%; margin: 0; background: none; pointer-events: none; -webkit-appearance: none; appearance: none; }
+.sk-range input::-webkit-slider-runnable-track { background: none; height: 16px; }
+.sk-range input::-moz-range-track { background: none; }
+.sk-range input::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 12px; height: 12px; margin-top: 2px; background: var(--ink); border: 0; cursor: pointer; }
+.sk-range input::-moz-range-thumb { pointer-events: auto; width: 12px; height: 12px; background: var(--ink); border: 0; border-radius: 0; cursor: pointer; }
+
+/* the shared timeline header and the rows: thumb | text | timeline */
+.ac-axis, .ac-idea { display: grid; grid-template-columns: var(--ac-thumb) var(--ac-text) minmax(0, 1fr); column-gap: var(--s4); margin: 0 calc(-1 * var(--s2)); padding-left: var(--s2); padding-right: var(--s2); }
+.ac-axis { align-items: end; padding-top: var(--s4); padding-bottom: var(--s1); font-size: var(--t-meta); color: var(--muted); }
+.ac-axis-text { grid-column: 2; }
+.ac-track { position: relative; margin: 0 calc(var(--ac-sq) / 2); min-width: 0; }
+.ac-axis .ac-track { grid-column: 3; height: var(--s5); }
+.ac-tick { position: absolute; top: 0; bottom: 0; border-left: var(--line-rule); padding-left: var(--s1); line-height: var(--s5); white-space: nowrap; }
+.ac-tl { position: relative; z-index: 1; background: var(--paper); padding-right: var(--s1); }
+.ac-ideas { list-style: none; padding: 0; margin: 0; border-bottom: var(--line-rule); }
+.ac-idea { align-items: center; padding-top: var(--s3); padding-bottom: var(--s3); border-top: var(--line-rule); }
+.ac-idea { cursor: pointer; }
+.ac-idea.now { background: var(--wash); }
+.ac-thumb { display: block; width: var(--ac-thumb); height: var(--ac-thumb); object-fit: cover; background: var(--wash); }
+.ac-text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; line-height: var(--leading-tight); }
+.ac-title { font-weight: var(--w-bold); text-align: left; overflow-wrap: anywhere; }
+.ac-title:hover { text-decoration: underline; }
+.ac-sub { font-size: var(--t-meta); color: var(--muted); }
+.ac-idea .ac-track { height: var(--s5); }
+.ac-line { position: absolute; top: calc(50% - 1px); height: 2px; background: var(--rule); }
+/* a recording: a 10px square on a 20px button, hollow with a muted edge; filled ink while it plays */
+.ac-mk { position: absolute; top: calc(50% - var(--ac-hit) / 2); width: var(--ac-hit); height: var(--ac-hit); margin-left: calc(var(--ac-hit) / -2); display: flex; align-items: center; justify-content: center; }
+.ac-sq { width: var(--ac-sq); height: var(--ac-sq); box-sizing: border-box; border: 1px solid var(--muted); background: var(--paper); }
+.ac-mk.dim .ac-sq { border-color: var(--rule); }
+.ac-mk.on .ac-sq { border-color: var(--ink); background: var(--ink); }
+.ac-mk:hover .ac-sq, .ac-mk.open .ac-sq { outline: 2px solid var(--ink); outline-offset: 1px; }
+.ac-mk:not(.dim), .ac-mk.on { z-index: 1; }
+.ac-mk:hover, .ac-mk:focus-visible { z-index: 2; }
+.ac-mk:focus-visible { outline: 2px solid var(--link); outline-offset: 0; }
+/* touching squares merge into one numbered marker; pressing it opens the stack of those recordings under the row */
+.ac-cl .ac-sq { width: var(--s4); height: var(--s4); display: flex; align-items: center; justify-content: center; font-size: var(--t-meta); line-height: 1; font-variant-numeric: tabular-nums; color: var(--ink); }
+.ac-cl.dim .ac-sq { color: var(--muted); }
+.ac-cl.on .ac-sq { color: var(--paper); }
+.ac-line { z-index: 0; }
+.ac-stack { grid-column: 2 / -1; list-style: none; padding: 0; margin: var(--s2) 0 0; border-bottom: var(--line-rule); }
+.ac-pick { display: flex; align-items: center; gap: var(--s2); width: 100%; min-height: 44px; padding: var(--s1) var(--s2); font: inherit; font-size: var(--t-ui); text-align: left; color: var(--ink); background: none; border: 0; border-top: var(--line-rule); border-radius: var(--radius); cursor: pointer; }
+.ac-pick::before { content: ""; flex-shrink: 0; width: var(--ac-sq); height: var(--ac-sq); box-sizing: border-box; border: 1px solid var(--muted); background: var(--paper); }
+.ac-pick.dim { color: var(--muted); }
+.ac-md-note { color: var(--muted); font-weight: var(--w-regular); }
+.ac-showall { color: var(--muted); }
+.ac-showall::before { visibility: hidden; }
+.ac-pick.dim::before { border-color: var(--rule); }
+.ac-pick:hover { background: var(--paper); text-decoration: underline; }
+.ac-pick[aria-current="true"] { font-weight: var(--w-bold); }
+.ac-pick[aria-current="true"]::before { border-color: var(--ink); background: var(--ink); }
+.ac-empty { font-size: var(--t-ui); color: var(--muted); margin: var(--s4) 0; }
+.ac-empty[hidden] { display: none; }
+
+/* phones: the timeline drops to its own line under the title */
+@media (max-width: 600px) {
+    .ac-axis, .ac-idea { grid-template-columns: var(--ac-thumb) minmax(0, 1fr); column-gap: var(--s3); }
+    .ac-axis-text, .ac-axis .ac-track, .ac-idea .ac-track { grid-column: 2; }
+    .ac-axis-text:empty { display: none; }
+    .ac-idea { row-gap: var(--s2); }
+    .ac-idea .ac-thumb { grid-row: 1; }
+    /* the stations row wraps here: drop the divider so no line starts with a stray dot */
+    .ac-dot { display: none; }
+    .ac-mdgrp { flex-basis: 100%; }   /* then "clear all filters" and "more filters" share the last line, on the right */
+    /* small text links and the key: a bigger invisible target for thumbs, without moving anything */
+    .ac-ikey, #sk-d-sub a, .ac-head a { position: relative; }
+    .ac-ikey::after, #sk-d-sub a::after, .ac-head a::after { content: ''; position: absolute; inset: calc(var(--s3) * -1) calc(var(--s1) * -1); }
+}
+
+/* the mini bar: fixed to the foot of the screen while the deck is scrolled away */
+.ac-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--paper); border-top: var(--line-edge); animation: ac-up 0.15s ease-out; }
+.ac-bar[hidden] { display: none; }
+@keyframes ac-up { from { transform: translateY(100%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ac-bar { animation: none; } }
+.ac-bar-line { height: 2px; background: var(--rule); }
+.ac-bar-line span { display: block; height: 100%; width: 0; background: var(--ink); }
+.ac-bar-in { display: flex; align-items: center; gap: var(--s3); max-width: var(--measure); margin: 0 auto; padding: var(--s2) var(--page-pad); }
+.ac-bar-img { width: var(--ac-bar-img); height: var(--ac-bar-img); flex-shrink: 0; object-fit: cover; background: var(--wash); }
+.ac-bar-img:not([src]) { visibility: hidden; }
+.ac-bar-text { flex: 1; min-width: 0; line-height: var(--leading-tight); }
+.ac-bar-title, .ac-bar-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ac-bar-title { font-weight: var(--w-bold); font-size: var(--t-ui); }
+.ac-bar-sub { font-size: var(--t-meta); color: var(--muted); font-variant-numeric: tabular-nums; }
+.ac-bar .btn { min-height: var(--ac-bar-img); min-width: var(--ac-bar-img); padding: 0 var(--s3); }
+.ac-bar .ac-bar-play { min-width: calc(var(--s8)); }
+body.ac-barred { padding-bottom: calc(var(--s8) + var(--s5)); }
 
 /* record pages (rt3.5, rt4): a release page's layout, title, details line, artwork, numbered tracklist */
 .rec-title { margin-bottom: var(--s2); }

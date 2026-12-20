@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="/css/fonts.css">
     <link rel="stylesheet" href="/css/tokens.css?v=4">
     <link rel="stylesheet" href="/css/site.css?v=10">
-    <link rel="stylesheet" href="/album-club/album-club.css?v=6">
+    <link rel="stylesheet" href="/album-club/album-club.css?v=18">
     <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
     <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
@@ -25,12 +25,15 @@
         </div>
     </header>
 
-    <h2>album club</h2>
-    <p class="sk-records">curated playlists: <a href="/album-club/rt3-5/">cc_rt3.5</a> · <a href="/album-club/rt4/">cc_rt4</a></p>
+    <div class="ac-head">
+        <h2>album club</h2>
+        <p class="ac-lists">playlists: <a href="/album-club/rt3-5/">cc_rt3.5</a>, <a href="/album-club/rt4/">cc_rt4</a></p>
+    </div>
     <section class="sk-deck" id="sk-deck" aria-label="player">
         <figure class="sk-d-art" id="sk-d-art"><img id="sk-d-img" alt=""></figure>
         <div class="sk-d-body">
             <div class="sk-d-head">
+                <p class="sk-d-meta" id="sk-d-count">&nbsp;</p>
                 <h3 class="sk-d-title" id="sk-d-title" aria-live="polite">album club</h3>
             </div>
             <div class="sk-d-metas">
@@ -45,22 +48,44 @@
                 <button type="button" class="btn" id="sk-d-prev" aria-label="previous">◂◂</button>
                 <button type="button" class="btn sk-d-play" id="sk-d-play">play</button>
                 <button type="button" class="btn" id="sk-d-next" aria-label="next">▸▸</button>
-            </div>
-            <div class="sk-d-toggles">
-                <button type="button" class="sk-s" id="sk-d-shuffle" aria-pressed="false">shuffle</button>
-                <button type="button" class="sk-s" id="sk-d-best" aria-pressed="false" title="one recording per idea: the most developed">most developed</button>
+                <button type="button" class="btn ac-shuffle" id="sk-d-shuffle" aria-pressed="false">shuffle</button>
             </div>
             <p class="sk-d-meta" id="sk-d-next-up">&nbsp;</p>
         </div>
     </section>
-    <div class="sk-grid" id="sk-grid" aria-label="months with a recording"></div>
-    <ol class="sk-ideas" id="sk-list"></ol>
+
+    <nav class="ac-stations" id="ac-stations" aria-label="stations">
+        <span class="ac-playing">playing</span>
+        <button type="button" class="ac-st" data-s="everything" aria-pressed="true">everything</button>
+        <button type="button" class="ac-st" data-s="recent" aria-pressed="false">recent</button>
+        <button type="button" class="ac-st" data-s="forgotten" aria-pressed="false">forgotten</button>
+        <span class="ac-mdgrp"><span class="ac-dot" aria-hidden="true">·</span> <button type="button" class="ac-st" id="ac-md" aria-pressed="false">most developed only</button></span>
+        <button type="button" class="ac-st ac-clear" id="ac-clear">clear all filters</button>
+        <button type="button" class="ac-st ac-more" id="ac-more" aria-expanded="false" aria-controls="ac-filters">more filters</button>
+    </nav>
+    <div class="ac-filters" id="ac-filters" hidden></div>
+
+    <div class="ac-axis" id="ac-axis"></div>
+    <ol class="ac-ideas" id="sk-list"></ol>
+    <p class="ac-empty" id="ac-empty" hidden>nothing here yet. pick another station or year.</p>
+
+    <div class="ac-bar" id="ac-bar" role="region" aria-label="now playing" hidden>
+        <div class="ac-bar-line" aria-hidden="true"><span id="ac-bar-p"></span></div>
+        <div class="ac-bar-in">
+            <img class="ac-bar-img" id="ac-bar-img" alt="">
+            <div class="ac-bar-text">
+                <div class="ac-bar-title" id="ac-bar-title"></div>
+                <div class="ac-bar-sub" id="ac-bar-sub"></div>
+            </div>
+            <button type="button" class="btn ac-bar-play" id="ac-bar-play">play</button>
+            <button type="button" class="btn" id="ac-bar-next" aria-label="next">▸▸</button>
+        </div>
+    </div>
 
     <footer class="footer">
         └─ <a href="/infrastructure.html">infra<span class="footer-long">structure</span></a> | <a href="/telemetry.html">telemetry</a> | <a href="/sitemap.html">sitemap</a> | <a href="/rss.html">rss</a><span class="footer-club"><span class="footer-sep"> | </span><a href="/album-club/">album club</a></span>
     </footer>
     <script src="/js/status.js?v=2"></script>
-    <script src="/album-club/list.js?v=1"></script>
-    <script src="/album-club/album-club.js?v=4"></script>
+    <script src="/album-club/album-club.js?v=15"></script>
 </body>
 </html>

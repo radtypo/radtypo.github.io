@@ -1,232 +1,424 @@
-// album club: ideas newest first, each with one ~key and its recordings (date, stage note, ~bpm, working title), all levelled to -14 LUFS.
-// The deck plays in order by default; shuffle and "most developed" (one recording per idea) are toggles.
-// A recording known only to its year carries "approx": true and shows just the year.
-// Filters: a year/month from the grid, a key note and/or major/minor, a tempo range. They combine, and live in the address (#2023-12, or #d=2023&n=d&m=major&t=90-120).
-// A filtered idea keeps its other recordings one click away ("+ 2 more"). Rows play through PList (list.js): one thing at a time.
+// album club v2: one row per idea (newest idea first), each with its recordings as squares on one shared timeline.
+// A scope sets what plays: everything (every recording), recent (ideas with a recording
+// in the last 3 months), forgotten (nothing recorded for over 12 months). "most developed only" is a separate toggle that combines with
+// any scope, year or filter: one recording per idea, the most developed among those the year and filters let through.
+// "more filters" adds find, key and tempo. Pressing a row opens it, with all its takes stacked under it;
+// squares closer than 20px merge into a numbered marker, and pressing a marker or a square opens the row with just those takes.
+// A year on the timeline narrows the list and the queue to that year and zooms the timeline to months.
+// State lives in the address (#s=forgotten&md=1&d=2024&n=d&m=minor&t=90-120&q=…), so links and the back button work.
+// A recording known only by its year carries "approx": true: it sits at the middle of its year and shows just the year.
+// One <audio> per recording, made on first use. Recordings sharing a `group` are the same take: switching between them keeps your place
+// (with `offset`), crossfading over 150ms, or showing "buffering" while the old one plays on until the new file is ready (as v1's list.js did).
 (function () {
     const MONTHS = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
     const PITCH = 'c c# d eb e f f# g ab a bb b'.split(' ');
+    const STATIONS = { 'everything': 'everything', 'recent': 'recent', 'forgotten': 'forgotten' };
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const day = d => `${+d.slice(8, 10)} ${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
-    const slug = k => k.replace(' ', '-');
     const norm = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9#]+/g, ' ').trim();
-    const keyOrder = k => { const [p, m] = k.split(' '); return (m === 'minor') * 12 + PITCH.indexOf(p); };
+    const clock = s => { const t = Math.floor(s || 0); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+    const day = r => r.approx ? r.date.slice(0, 4) : `${+r.date.slice(8, 10)} ${MONTHS[+r.date.slice(5, 7) - 1]} ${r.date.slice(0, 4)}`;
+    const month = r => r.approx ? r.date.slice(0, 4) : `${MONTHS[+r.date.slice(5, 7) - 1]} ${r.date.slice(0, 4)}`;
+    const stage = r => r.note || 'recording';
+    // where a recording sits on the timeline: its day, or the middle of its year when only the year is known
+    const when = r => r.approx ? Date.UTC(+r.date.slice(0, 4), 6, 1) : Date.UTC(+r.date.slice(0, 4), +r.date.slice(5, 7) - 1, +r.date.slice(8, 10));
+    const iso = d => d.toISOString().slice(0, 10);
+    const monthsAgo = n => { const d = new Date(); d.setUTCMonth(d.getUTCMonth() - n); return iso(d); };
+    const $ = id => document.getElementById(id);
 
     fetch(document.body.dataset.src || '/album-club/album-club.json', { cache: 'no-cache' }).then(r => r.json()).then(ideas => {
         const recs = ideas.flatMap(i => i.recordings);
-        const thisYear = new Date().getFullYear();
-
-        // month grid: one row per year, a filled square for every month with a recording
-        const months = {};
-        recs.forEach(r => { if (r.approx) return; const k = r.date.slice(0, 7);   // a year-only date (approx) lights no month
-            months[k] = (months[k] || 0) + 1; });
-        const y0 = +recs.map(r => r.date).sort()[0].slice(0, 4);
-        let grid = '';
-        for (let y = thisYear; y >= y0; y--) {
-            const inYear = recs.some(r => r.date.startsWith(y));
-            grid += `<div class="sk-year">${inYear ? `<button type="button" class="sk-y" data-f="${y}" title="show ${y}">${y}</button>` : `<span class="sk-y">${y}</span>`}` + MONTHS.map((m, i) => {
-                const k = `${y}-${String(i + 1).padStart(2, '0')}`, n = months[k] || 0;
-                const label = `${m} ${y}: ${n} recording${n === 1 ? '' : 's'}`;
-                return n ? `<button type="button" class="sk-m on" data-f="${k}" title="${label}" aria-label="show ${label}"></button>`
-                         : `<span class="sk-m" title="${label}"></span>`;
-            }).join('') + '</div>';
-        }
-
-        // key and tempo
-        const keys = [...new Set(ideas.map(i => i.key))].sort((a, b) => keyOrder(a) - keyOrder(b));
+        const firstYear = Math.min(...recs.map(r => +r.date.slice(0, 4)));
+        const thisYear = new Date().getUTCFullYear();
+        const years = new Set(recs.map(r => +r.date.slice(0, 4)));
         const bpms = recs.map(r => r.bpm), lo = Math.floor(Math.min(...bpms) / 5) * 5, hi = Math.ceil(Math.max(...bpms) / 5) * 5;
+        // "most developed": a recording marked "best": true wins, then the newest that isn't a band rehearsal
+        // (same date: the later one in the list), then the newest of all
+        const ranks = ideas.map(idea => idea.recordings.map((r, k) => ({ r, k })).sort((a, b) =>
+            (!!b.r.best - !!a.r.best) || (/rehearsal/.test(a.r.note || '') - /rehearsal/.test(b.r.note || '')) || b.r.date.localeCompare(a.r.date) || b.k - a.k).map(x => x.k));
+        const lastDate = ideas.map(i => i.recordings.map(r => r.date).sort().pop());
+        const search = ideas.map(i => norm([i.title, ...i.recordings.map(r => r.wt || '')].join(' ')));
+        const id = (i, k) => `${i}:${k}`, unid = s => s.split(':').map(Number);
+
+        // ── the "more filters" panel: find, key (note + major/minor), tempo ──
         const count = (n, m) => ideas.filter(i => (!n || i.key.split(' ')[0] === n) && (!m || i.key.split(' ')[1] === m)).length;
-        grid += `<div class="sk-find"><label class="sk-lab" for="sk-q">find</label><input type="search" id="sk-q" placeholder="a title or working title" autocomplete="off" spellcheck="false"></div>
-            <div class="sk-keys" role="group" aria-label="key note"><span class="sk-lab">key</span>${PITCH.map(n => count(n)
-                ? `<button type="button" class="sk-k" data-n="${n}" title="${count(n)} idea${count(n) === 1 ? '' : 's'} in ${n}">${n}</button>`
-                : `<span class="sk-k sk-none" title="nothing in ${n}">${n}</span>`).join('')}</div>
-            <div class="sk-keys" role="group" aria-label="major or minor"><span class="sk-lab"></span>${['major', 'minor'].map(m =>
-                `<button type="button" class="sk-k" data-m="${m}" title="${count('', m)} ideas in a ${m} key">${m}</button>`).join('')}</div>
-            <div class="sk-tempo"><span class="sk-lab">tempo</span>
-                <span class="sk-range"><input type="range" id="sk-t0" min="${lo}" max="${hi}" step="1" value="${lo}" aria-label="slowest bpm">
+        $('ac-filters').innerHTML = `
+            <label class="ac-lab" for="sk-q">find</label>
+            <input type="search" id="sk-q" placeholder="a title or working title" autocomplete="off" spellcheck="false">
+            <span class="ac-lab" id="ac-key-lab">key</span>
+            <span class="ac-keys" role="group" aria-labelledby="ac-key-lab">${PITCH.map(n => count(n)
+                ? `<button type="button" class="ac-k" data-n="${n}" aria-pressed="false">${n}</button>`
+                : `<span class="ac-k ac-none">${n}</span>`).join('')}<span class="ac-none" aria-hidden="true">|</span>${['major', 'minor'].map(m =>
+                `<button type="button" class="ac-k" data-m="${m}" aria-pressed="false">${m}</button>`).join('')}</span>
+            <span class="ac-lab">tempo</span>
+            <span class="ac-tempo"><span class="sk-range"><input type="range" id="sk-t0" min="${lo}" max="${hi}" step="1" value="${lo}" aria-label="slowest bpm">
                 <input type="range" id="sk-t1" min="${lo}" max="${hi}" step="1" value="${hi}" aria-label="fastest bpm"></span>
-                <output id="sk-tv"></output></div>
-            <div class="sk-keys sk-sort" role="group" aria-label="sort"><span class="sk-lab">sort</span>
-                <button type="button" class="sk-s" data-s="date">latest</button><button type="button" class="sk-s" data-s="az">a–z</button></div>
-            <p class="sk-filter" id="sk-filter" aria-live="polite"></p>`;
-        const gridEl = document.getElementById('sk-grid');
-        gridEl.innerHTML = grid;
+                <output id="sk-tv"></output></span>`;
+        const qEl = $('sk-q'), t0 = $('sk-t0'), t1 = $('sk-t1');
 
-        const list = document.getElementById('sk-list');
-        list.innerHTML = ideas.map((idea, i) => `<li class="sk-idea" data-k="${slug(idea.key)}" data-i="${i}" data-t="${esc(idea.title)}" data-q="${esc(norm([idea.title, ...idea.recordings.map(r => r.wt || '')].join(' ')))}">
-                <h3 class="sk-title">${idea.photo ? `<img class="sk-thumb" src="${esc(idea.photo)}" alt="" loading="lazy">` : ''}<span>${esc(idea.title)}</span> <button type="button" class="sk-ikey" data-k="${slug(idea.key)}" title="show everything in ${idea.key}">~${esc(idea.key)}</button>${idea.link ? ` <a class="sk-link" href="${esc(idea.link.href)}">${esc(idea.link.text)} →</a>` : ''}</h3>
-                <ol class="sk-recs" id="sk-${i}"></ol>
-                <button type="button" class="sk-more" hidden></button>
-            </li>`).join('');
-        ideas.forEach((idea, i) => {
-            const ol = document.getElementById(`sk-${i}`);
-            PList.mount(ol, idea.recordings.map(r => ({ date: r.approx ? r.date.slice(0, 4) : r.date, title: r.note || '', src: r.src, seconds: r.seconds, group: r.group, offset: r.offset || 0,
-                note: `~${r.bpm} bpm` + (r.wt ? ` · working title: ${r.wt}` : '') })));
-            ol.querySelectorAll('.p-row').forEach((row, k) => { row.dataset.date = idea.recordings[k].date; row.dataset.bpm = idea.recordings[k].bpm; });
-        });
-
-        // filtering
-        const status = document.getElementById('sk-filter'), t0 = document.getElementById('sk-t0'), t1 = document.getElementById('sk-t1'), tv = document.getElementById('sk-tv');
-        const st = { d: '', n: '', m: '', t0: lo, t1: hi, s: 'date', q: '' };
-        const qEl = document.getElementById('sk-q');
+        // ── state, and the address ──
+        const st = { s: 'everything', md: false, d: 0, n: '', m: '', t0: lo, t1: hi, q: '' };
+        let moreOpen = false, open = null;   // open: the expanded row, { i, only: null (all its takes) or [k…] (a marker's or a square's) }
+        const slugOf = i => norm(ideas[i].title).replace(/ /g, '-');
         const tempoOn = () => st.t0 > lo || st.t1 < hi;
-        function sortList() {
-            const lis = [...list.children];
-            lis.sort(st.s === 'az' ? (a, b) => a.dataset.t.localeCompare(b.dataset.t) : (a, b) => a.dataset.i - b.dataset.i);
-            lis.forEach(li => list.appendChild(li));
+        const filtered = () => st.s !== 'everything' || st.md || st.d || st.q || st.n || st.m || tempoOn();
+        const hashOf = () => [st.s !== 'everything' && `s=${st.s}`, st.md && 'md=1', open && `o=${slugOf(open.i)}`, st.d && `d=${st.d}`, st.q && `q=${encodeURIComponent(st.q)}`,
+            st.n && `n=${encodeURIComponent(st.n)}`, st.m && `m=${st.m}`, tempoOn() && `t=${st.t0}-${st.t1}`].filter(Boolean).join('&');
+        function commit(push) {
+            const h = hashOf(), url = h ? `#${h}` : location.pathname + location.search;
+            if (('#' + h) !== (location.hash || '#')) history[push ? 'pushState' : 'replaceState'](null, '', url);
+            render();
         }
-        function apply(write = true) {
-            let shown = 0;
-            if (list.dataset.s !== st.s) { sortList(); list.dataset.s = st.s; }
-            gridEl.querySelectorAll('.sk-s').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === st.s));
-            document.querySelectorAll('.sk-idea').forEach(li => {
-                let hit = 0, off = 0;
-                const [kn, km] = li.dataset.k.split('-'); const keyOk = (!st.n || kn === st.n) && (!st.m || km === st.m) && (!st.q || li.dataset.q.includes(norm(st.q)));
-                li.querySelectorAll('.p-row').forEach(row => {
-                    const on = keyOk && (!st.d || row.dataset.date.startsWith(st.d)) && +row.dataset.bpm >= st.t0 && +row.dataset.bpm <= st.t1;
-                    row.classList.toggle('sk-out', !on); hit += on; off += !on;
-                });
-                li.hidden = !hit; shown += !!hit;
-                const open = li.classList.contains('open');
-                li.querySelectorAll('.p-row').forEach(row => { row.hidden = row.classList.contains('sk-out') && !open; });
-                const more = li.querySelector('.sk-more');
-                more.hidden = !hit || !off;
-                more.textContent = open ? 'show fewer' : `+ ${off} more recording${off === 1 ? '' : 's'} of this song`;
+        function fromHash() {
+            const h = location.hash.slice(1), dec = v => { try { return decodeURIComponent(v); } catch { return v; } };
+            Object.assign(st, { s: 'everything', md: false, d: 0, n: '', m: '', t0: lo, t1: hi, q: '' });
+            // v1 links: #2023 or #2023-12 (a year or a month): open that year
+            const p = /^\d{4}(-\d{2})?$/.test(h) ? { d: h } : Object.fromEntries(h.split('&').filter(Boolean).map(s => { const i = s.indexOf('='); return i < 0 ? [s, ''] : [s.slice(0, i), dec(s.slice(i + 1))]; }));
+            if (STATIONS[p.s]) st.s = p.s;
+            if (p.md === '1' || p.s === 'most-developed') st.md = true;   // old links: #s=most-developed = everything + most developed only
+            if (p.d && years.has(+p.d.slice(0, 4))) st.d = +p.d.slice(0, 4);
+            if (p.q) st.q = p.q;
+            if (p.n && PITCH.includes(p.n)) st.n = p.n;
+            if (p.m === 'major' || p.m === 'minor') st.m = p.m;
+            if (p.k) { const [n, m] = p.k.split('-'); if (PITCH.includes(n)) st.n = n; if (m === 'major' || m === 'minor') st.m = m; }
+            if (p.t && /^\d+-\d+$/.test(p.t)) { const [a, b] = p.t.split('-').map(Number); st.t0 = Math.max(lo, Math.min(a, b)); st.t1 = Math.min(hi, Math.max(a, b)); }
+            if (st.q || st.n || st.m || tempoOn()) moreOpen = true;
+            const oi = p.o ? ideas.findIndex((_, i) => slugOf(i) === p.o) : -1;
+            open = oi >= 0 ? { i: oi, only: open && open.i === oi ? open.only : null } : null;
+            if (p.s === 'most-developed') history.replaceState(null, '', '#' + hashOf());
+            render();
+        }
+
+        // ── what the station and filters let through ──
+        let view = null;
+        function compute() {
+            const recentCut = monthsAgo(3), forgotCut = monthsAgo(12);
+            const A = Date.UTC(st.d || firstYear, 0, 1), B = Date.UTC(st.d ? st.d + 1 : thisYear + 1, 0, 1);
+            const recOk = r => r.bpm >= st.t0 && r.bpm <= st.t1 && (!st.d || +r.date.slice(0, 4) === st.d);
+            const ideaOk = (idea, i) => {
+                const [kn, km] = idea.key.split(' ');
+                if ((st.n && kn !== st.n) || (st.m && km !== st.m) || (norm(st.q) && !search[i].includes(norm(st.q)))) return false;
+                if (st.s === 'recent') return lastDate[i] >= recentCut;
+                if (st.s === 'forgotten') return lastDate[i] < forgotCut;
+                return true;
+            };
+            const rows = [], queue = [];
+            ideas.forEach((idea, i) => {
+                if (!ideaOk(idea, i)) return;
+                const ok = idea.recordings.map(recOk);
+                if (!ok.some(Boolean)) return;
+                const best = ranks[i].find(k => ok[k]);
+                rows.push({ i, ok, best });
+                if (st.md) queue.push(id(i, best));
+                else idea.recordings.forEach((r, k) => ok[k] && queue.push(id(i, k)));
             });
-            gridEl.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === st.d));
-            gridEl.querySelectorAll('button.sk-k').forEach(b => b.setAttribute('aria-pressed', b.dataset.n ? b.dataset.n === st.n : b.dataset.m === st.m));
-            gridEl.classList.toggle('filtering', !!st.d);
-            t0.value = st.t0; t1.value = st.t1;
-            tv.textContent = `${st.t0}–${st.t1} bpm`;
-            const parts = [];
-            if (norm(st.q)) parts.push(`“${st.q.trim()}”`);
-            if (qEl.value !== st.q) qEl.value = st.q;
-            if (st.d) parts.push(st.d.length === 7 ? `${MONTHS[+st.d.slice(5) - 1]} ${st.d.slice(0, 4)}` : st.d);
-            if (st.n || st.m) parts.push([st.n, st.m || (st.n ? 'major or minor' : '')].filter(Boolean).join(' ') + (st.n ? '' : ' keys'));
-            if (tempoOn()) parts.push(`${st.t0}–${st.t1} bpm`);
-            status.innerHTML = parts.length ? `<button type="button" class="btn sk-all">× reset filters</button> showing ${parts.map(esc).join(', ')}: ${shown} idea${shown === 1 ? '' : 's'}` : '';
-            if (!write) return;
-            const h = !st.n && !st.m && !tempoOn() && st.s === 'date' && !st.q ? st.d : [st.q && `q=${encodeURIComponent(st.q)}`, st.d && `d=${st.d}`, st.s === 'az' && 's=az', st.n && `n=${encodeURIComponent(st.n)}`, st.m && `m=${st.m}`, tempoOn() && `t=${st.t0}-${st.t1}`].filter(Boolean).join('&');
-            history.replaceState(null, '', h ? `#${h}` : location.pathname + location.search);
+            return { A, B, rows, queue };
         }
-        const closeAll = () => document.querySelectorAll('.sk-idea.open').forEach(li => li.classList.remove('open'));
+        const pct = t => ((Math.min(Math.max(t, view.A), view.B) - view.A) / (view.B - view.A) * 100).toFixed(3) + '%';
+
+        // ── drawing: the stations, the timeline header, the rows ──
+        const list = $('sk-list'), axis = $('ac-axis');
+        function render() {
+            view = compute();
+            document.querySelectorAll('.ac-st[data-s]').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === st.s));
+            $('ac-md').setAttribute('aria-pressed', st.md);
+            $('ac-more').setAttribute('aria-expanded', moreOpen);
+            $('ac-clear').classList.toggle('off', !filtered());
+            $('ac-filters').hidden = !moreOpen;
+            document.querySelectorAll('.ac-k').forEach(b => b.dataset.n ? b.setAttribute('aria-pressed', b.dataset.n === st.n) : b.dataset.m && b.setAttribute('aria-pressed', b.dataset.m === st.m));
+            if (qEl.value !== st.q) qEl.value = st.q;
+            t0.value = st.t0; t1.value = st.t1; $('sk-tv').textContent = `${st.t0}–${st.t1} bpm`;
+
+            // the timeline header: a tick per year from the first recording's to this one (it grows by itself);
+            // label every year up to 8 years, every 2nd up to 16, every 5th beyond. Zoomed: a tick per month.
+            let ticks = '';
+            if (st.d) {
+                ticks = MONTHS.map((m, k) => `<span class="ac-tick" style="left:${pct(Date.UTC(st.d, k, 1))}">${k === 0 ? `<span class="ac-tl">jan ${st.d}</span>` : k % 3 === 0 ? `<span class="ac-tl">${m}</span>` : ''}</span>`).join('');
+            } else {
+                const n = thisYear - firstYear + 1, step = n <= 8 ? 1 : n <= 16 ? 2 : 5;
+                for (let y = firstYear; y <= thisYear; y++) {
+                    const lab = (y - firstYear) % step === 0;
+                    ticks += `<span class="ac-tick" style="left:${pct(Date.UTC(y, 0, 1))}">${!lab ? '' : years.has(y)
+                        ? `<button type="button" class="ac-yr ac-tl" data-y="${y}" aria-pressed="false" aria-label="show ${y} only">${y}</button>` : `<span class="ac-tl">${y}</span>`}</span>`;
+                }
+            }
+            axis.innerHTML = `<span class="ac-axis-text">${st.d ? '<button type="button" class="ac-all">← all years</button>' : ''}</span><span class="ac-track">${ticks}</span>`;
+
+            const most = st.md;
+            // squares closer than their 20px hit area merge into one numbered marker; the scale changes with zoom and width, so this runs every render
+            const W = axis.querySelector('.ac-track').clientWidth || 1, HIT = 20;
+            const span = rs => { const f = month(rs[0].r), l = month(rs[rs.length - 1].r);
+                if (f === l) return f;
+                const [fm, fy] = f.split(' '), [lm, ly] = l.split(' ');
+                return fy === ly && fm && lm && ly ? `${fm}–${lm} ${ly}` : `${f}–${l}`; };
+            const focused = document.activeElement && list.contains(document.activeElement) ? document.activeElement : null;
+            const refocus = focused && (focused.dataset.o ? `.ac-title[data-o="${focused.dataset.o}"]` : focused.dataset.all ? `[data-all="${focused.dataset.all}"]` : focused.dataset.cl ? `[data-cl="${focused.dataset.cl}"]` : focused.dataset.r ? `.${focused.classList[0]}[data-r="${focused.dataset.r}"]` : null);
+            if (open && !view.rows.some(r => r.i === open.i)) { open = null; const h = hashOf(); history.replaceState(null, '', h ? `#${h}` : location.pathname + location.search); }
+            list.innerHTML = view.rows.map(({ i, ok, best }) => {
+                const idea = ideas[i], recs = idea.recordings;
+                const inSpan = recs.map((r, k) => ({ r, k })).filter(({ r }) => !st.d || +r.date.slice(0, 4) === st.d).sort((p, q) => when(p.r) - when(q.r) || p.k - q.k);
+                const ts = inSpan.map(({ r }) => when(r)), a = Math.min(...ts), z = Math.max(...ts);
+                const playing = cur && cur[0] === i;
+                const isOn = k => playing && cur[1] === k, isDim = k => (most && k !== best) || !ok[k];
+                const groups = [];
+                inSpan.forEach(m => { const px = (when(m.r) - view.A) / (view.B - view.A) * W, g = groups[groups.length - 1];
+                    if (g && px - g.last < HIT) { g.m.push(m); g.last = px; } else groups.push({ m: [m], last: px }); });
+                const isOpen = open && open.i === i, same = ks => isOpen && open.only && open.only.join() === ks.join();
+                const marks = groups.map(({ m }) => {
+                    const t = m.reduce((sum, x) => sum + when(x.r), 0) / m.length;
+                    if (m.length === 1) {
+                        const { r, k } = m[0];
+                        const cls = ['ac-mk', k === best ? 'best' : '', isDim(k) ? 'dim' : '', isOn(k) ? 'on' : ''].filter(Boolean).join(' ');
+                        return `<button type="button" class="${cls}${same([k]) ? ' open' : ''}" style="left:${pct(when(r))}" data-r="${id(i, k)}" aria-label="play ${esc(idea.title)}: ${esc(stage(r))}, ${day(r)}"${isOn(k) ? ' aria-current="true"' : ''}><span class="ac-sq"></span></button>`;
+                    }
+                    const ks = m.map(x => x.k), key = `${i}:${ks.join(',')}`, isMine = same(ks), when2 = span(m);
+                    const cls = ['ac-mk', 'ac-cl', m.some(x => x.k === best) ? 'best' : '', m.every(x => isDim(x.k)) ? 'dim' : '', m.some(x => isOn(x.k)) ? 'on' : '', isMine ? 'open' : ''].filter(Boolean).join(' ');
+                    return `<button type="button" class="${cls}" style="left:${pct(t)}" data-cl="${key}" aria-expanded="${isMine}" aria-controls="ac-stack-${i}" aria-label="${esc(idea.title)}: ${m.length} recordings, ${when2}, show"><span class="ac-sq">${m.length}</span></button>`;
+                }).join('');
+                const top = recs[ranks[i][0]];
+                // the expanded row: every take, oldest first (or only a marker's or a square's), each a 44px button that plays it
+                let stack = '';
+                if (isOpen) {
+                    const all = recs.map((r, k) => ({ r, k })).sort((p, q) => when(p.r) - when(q.r) || p.k - q.k);
+                    const takes = open.only ? all.filter(x => open.only.includes(x.k)) : all;
+                    stack = `<ol class="ac-stack" id="ac-stack-${i}">${takes.map(({ r, k }) => `<li><button type="button" class="ac-pick${isDim(k) ? ' dim' : ''}" data-r="${id(i, k)}"${isOn(k) ? ' aria-current="true"' : ''}><span>${esc(stage(r))}, ${day(r)} · ${clock(r.seconds)}${k === best ? ' <span class="ac-md-note">most developed</span>' : ''}</span></button></li>`).join('')}${
+                        open.only && takes.length < all.length ? `<li><button type="button" class="ac-pick ac-showall" data-all="${i}">show all ${all.length} takes</button></li>` : ''}</ol>`;
+                }
+                return `<li class="ac-idea${playing ? ' now' : ''}${isOpen ? ' open' : ''}" data-i="${i}">
+                    ${idea.photo ? `<img class="ac-thumb" src="${esc(idea.photo)}" alt="" loading="lazy">` : '<span class="ac-thumb"></span>'}
+                    <span class="ac-text">
+                        <button type="button" class="ac-title" data-o="${i}" aria-expanded="${!!isOpen}" aria-controls="ac-stack-${i}">${esc(idea.title)}</button>
+                        <span class="ac-sub"><button type="button" class="ac-ikey" data-k="${esc(idea.key)}" aria-label="show ideas in ${esc(idea.key)}">~${esc(idea.key)}</button>, ~${top.bpm} bpm</span>
+                    </span>
+                    <span class="ac-track"><span class="ac-line" style="left:${pct(a)};width:calc(${pct(z)} - ${pct(a)})"></span>${marks}</span>
+                    ${stack}
+                </li>`;
+            }).join('');
+            if (refocus) { const f = list.querySelector(refocus); f && f.focus({ preventScroll: true }); }
+            $('ac-empty').hidden = view.rows.length > 0;
+            bag = bag.filter(x => view.queue.includes(x));
+            // nothing playing yet (or paused on something the station no longer holds): cue the station's first recording
+            if ((!cur || (audio.paused && !view.queue.includes(id(...cur)))) && view.queue.length && !audio.currentTime) cue(unid(view.queue[0]));
+            paint(true);
+        }
+
+        // ── the player: one <audio> per recording, made on first use; `audio` is the one sounding ──
+        const VOL = (() => { const a = document.createElement('audio'); a.volume = 0.5; return a.volume === 0.5; })();   // iOS can't set volume: no crossfade there
+        const recOf = s => { const [i, k] = unid(s); return ideas[i].recordings[k]; };
+        // recordings sharing a `group` are the same take; `offset` is how much later the music starts in that file
+        const partners = rid => { const g = recOf(rid).group; return !g ? [] : ideas.flatMap((idea, i) => idea.recordings.map((r, k) => r.group === g ? id(i, k) : null)).filter(x => x && x !== rid); };
+        const aligned = (from, to, t) => Math.max(0, t - (recOf(from).offset || 0) + (recOf(to).offset || 0));
+        const has = (a, t, ahead) => { for (let j = 0; j < a.buffered.length; j++) if (a.buffered.start(j) <= t + 0.05 && a.buffered.end(j) >= Math.min(t + ahead, (a.duration || 1e9) - 0.1)) return true; return false; };
+        const els = new Map();
+        function el(rid) {
+            if (els.has(rid)) return els.get(rid);
+            const a = new Audio(); a.preload = 'metadata'; a.src = recOf(rid).src;
+            ['play', 'pause', 'loadedmetadata', 'waiting', 'playing'].forEach(e => a.addEventListener(e, () => paint(false)));
+            a.addEventListener('ended', () => { if (a === audio && !pending) next(); });
+            els.set(rid, a); return a;
+        }
+        let audio = new Audio(), audioId = null, pending = null, fading = null;
+        let cur = null, shuffle = false, bag = [], hist = [];
+        const D = k => $('sk-d-' + k);
+        function cue(ik, play = false) {
+            const rid = id(...ik), was = cur ? id(...cur) : null;
+            if (was === rid && !pending) { if (play && audio.paused) audio.play().catch(() => {}); return render(); }
+            if (was && was !== rid) { hist.push(was); if (hist.length > 200) hist.shift(); }
+            cur = ik; bag = bag.filter(x => x !== rid); pending = null;
+            const old = audio, oldId = audioId, a = el(rid);
+            const same = oldId && oldId !== rid && !old.paused && recOf(rid).group && recOf(rid).group === recOf(oldId).group;
+            if (!same) {
+                if (old !== a) old.pause();
+                if (fading && fading !== a) { fading.pause(); fading.volume = 1; } fading = null;
+                audio = a; audioId = rid; a.volume = 1;
+                if (old !== a && a.currentTime) a.currentTime = 0;
+                if (play) a.play().catch(() => {});
+                return render();
+            }
+            // the same take: the old one keeps playing until the new file has audio at the matching moment, then a 150ms crossfade
+            pending = rid; a.preload = 'auto';
+            const target = () => aligned(oldId, rid, old.currentTime), t0 = performance.now();
+            const swap = () => {
+                if (pending !== rid) return; pending = null;
+                a.currentTime = target(); audio = a; audioId = rid;
+                if (old.paused) { a.volume = 1; return paint(false); }
+                fading = old; a.volume = VOL ? 0 : 1;
+                a.play().then(() => {
+                    if (!VOL) { old.pause(); fading = null; return paint(false); }
+                    const s0 = performance.now();
+                    const f = n => { const k = Math.min(1, (n - s0) / 150); a.volume = k; old.volume = 1 - k;
+                        if (k < 1) requestAnimationFrame(f); else { old.pause(); old.volume = 1; fading = null; paint(false); } };
+                    requestAnimationFrame(f);
+                }, () => { fading = null; old.pause(); });
+            };
+            render();
+            if (has(a, target(), 1.5)) return swap();
+            let lead = 0.4;   // aim a little ahead; double it each time the playing version catches up
+            a.currentTime = target() + lead;
+            const wait = () => {
+                if (pending !== rid) return;
+                const t = target();
+                if (has(a, t, 1) || performance.now() - t0 > 8000) return swap();
+                if (a.currentTime < t && !a.seeking) a.currentTime = t + (lead = Math.min(lead * 2, 6));
+                setTimeout(wait, 120);
+            };
+            wait();
+        }
+        // while a grouped recording plays, its partners load quietly at the matching moment, so a switch can crossfade at once
+        setInterval(() => {
+            if (!audioId || audio.paused || pending) return;
+            partners(audioId).forEach(p => {
+                const pa = el(p), t = aligned(audioId, p, audio.currentTime);
+                pa.preload = 'auto';
+                if (!pa.seeking && Math.abs(pa.currentTime - t) > 4) pa.currentTime = t;
+            });
+        }, 1000);
+        const pos = () => cur ? view.queue.indexOf(id(...cur)) : -1;
+        function upNext() {
+            const q = view.queue; if (!q.length) return null;
+            if (!shuffle) { const p = pos(); return q[(p + 1) % q.length]; }
+            const pool = q.filter(x => !cur || x !== id(...cur)); if (!pool.length) return q[0];
+            if (!bag.length) { bag = pool.slice(); for (let j = bag.length - 1; j > 0; j--) { const r = Math.floor(Math.random() * (j + 1)); [bag[j], bag[r]] = [bag[r], bag[j]]; } }
+            return bag[0];
+        }
+        const next = () => { const n = upNext(); if (n) cue(unid(n), true); };
+        function prev() {
+            if (audio.currentTime > 3) { audio.currentTime = 0; return; }
+            const h = hist.pop() || (pos() > 0 ? view.queue[pos() - 1] : null);
+            if (h) { cue(unid(h), true); hist.pop(); }
+        }
+        const toggle = () => { if (!cur) return next(); if (!audioId) return cue(cur, true); audio.paused ? audio.play().catch(() => {}) : audio.pause(); };
+        const seek = t => { if (isFinite(audio.duration)) audio.currentTime = Math.max(0, Math.min(audio.duration - 0.1, t)); };
+
+        function paint(full) {
+            const q = view.queue, p = pos(), name = STATIONS[st.s] + (st.md ? ', most developed only' : '') + (st.d ? ` in ${st.d}` : '');
+            D('count').textContent = `${name}: ${p >= 0 ? p + 1 : '–'} of ${q.length}`;
+            D('shuffle').setAttribute('aria-pressed', shuffle);
+            const n = upNext(), nx = n && (!cur || n !== id(...cur)) ? unid(n) : null;
+            D('next-up').textContent = nx ? `next: ${ideas[nx[0]].title}, ${stage(ideas[nx[0]].recordings[nx[1]])}` : '';
+            const playLabel = audio.paused ? 'play' : 'pause';
+            D('play').textContent = playLabel; $('ac-bar-play').textContent = playLabel;
+            if (!cur) return;
+            const idea = ideas[cur[0]], r = idea.recordings[cur[1]];
+            if (full) {
+                D('title').textContent = idea.title; $('ac-bar-title').textContent = idea.title;
+                const art = D('art'), img = D('img');
+                if (img.getAttribute('src') !== (idea.photo || null)) {
+                    art.classList.remove('drift');
+                    if (idea.photo) { img.src = idea.photo; $('ac-bar-img').src = idea.photo; } else { img.removeAttribute('src'); $('ac-bar-img').removeAttribute('src'); }
+                    void art.offsetWidth; art.classList.add('drift');
+                }
+                D('sub').innerHTML = `${esc(stage(r))}, ${day(r)}<br>~${r.bpm} bpm, ~${esc(idea.key)}${r.wt ? `, working title: ${esc(r.wt)}` : ''}${idea.link ? ` · <a href="${esc(idea.link.href)}">${esc(idea.link.text)}</a>` : ''} · <a href="${esc(r.src)}" download>mp3</a>`;
+            }
+            D('art').classList.toggle('still', audio.paused);
+            const d = isFinite(audio.duration) ? audio.duration : r.seconds, t = audio.currentTime || 0;
+            D('cur').textContent = pending ? 'buffering' : clock(t); D('dur').textContent = clock(d);
+            const pr = d ? Math.min(1000, 1000 * t / d) : 0;
+            if (document.activeElement !== D('scrub')) D('scrub').value = pr;
+            D('scrub').style.setProperty('--p', pr / 10 + '%');
+            $('ac-bar-p').style.width = pr / 10 + '%';
+            $('ac-bar-sub').textContent = `${stage(r)}, ${day(r)} · ${pending ? 'buffering' : clock(t)}`;
+            lockScreen(idea, r, d, t);
+        }
+        setInterval(() => paint(false), 250);
+
+        // ── lock screen and media keys (as rad.io): the idea's photo, its title, the stage and date ──
+        // var, not const: paint() can run before this line during setup, and must then just skip
+        var MS = 'mediaSession' in navigator ? navigator.mediaSession : null, msId = null, msKey = '', msAt = 0;
+        function lockScreen(idea, r, d, t) {
+            if (!MS) return;
+            const rid = id(...cur);
+            if (rid !== msId && typeof MediaMetadata === 'function') {
+                msId = rid;
+                const src = idea.photo ? new URL(idea.photo, location.href).href : new URL('/apple-touch-icon.png', location.href).href;
+                const type = /\.png$/i.test(src) ? 'image/png' : 'image/jpeg';
+                MS.metadata = new MediaMetadata({ title: idea.title, artist: 'rad.typo', album: `album club · ${stage(r)}, ${day(r)}`,
+                    artwork: [96, 128, 256, 512].map(n => ({ src, sizes: `${n}x${n}`, type })) });
+            }
+            MS.playbackState = audio.paused ? 'paused' : 'playing';
+            // the lock screen's progress bar: refresh on any change, otherwise every few seconds
+            const key = `${rid}|${audio.paused}|${Math.round(d)}`, now = performance.now();
+            if (MS.setPositionState && isFinite(d) && d > 0 && (key !== msKey || now - msAt > 5000)) {
+                msKey = key; msAt = now;
+                try { MS.setPositionState({ duration: d, position: Math.min(t, d), playbackRate: audio.playbackRate || 1 }); } catch (e) {}
+            }
+        }
+        if (MS) {
+            const h = { play: toggle, pause: () => audio.pause(), nexttrack: next, previoustrack: prev,
+                seekbackward: e => seek(audio.currentTime - (e.seekOffset || 10)), seekforward: e => seek(audio.currentTime + (e.seekOffset || 10)),
+                seekto: e => { seek(e.seekTime); msKey = ''; } };
+            for (const [a, f] of Object.entries(h)) try { MS.setActionHandler(a, f); } catch (e) {}
+        }
+
+        // ── the mini bar: shown while the deck is scrolled out of view ──
+        const bar = $('ac-bar');
+        new IntersectionObserver(([e]) => {
+            const show = !e.isIntersecting && !!cur;
+            bar.hidden = !show; document.body.classList.toggle('ac-barred', show);
+        }).observe($('sk-deck'));
+
+        // ── input ──
+        D('play').addEventListener('click', toggle); $('ac-bar-play').addEventListener('click', toggle);
+        D('next').addEventListener('click', next); $('ac-bar-next').addEventListener('click', next);
+        D('prev').addEventListener('click', prev);
+        D('shuffle').addEventListener('click', () => { shuffle = !shuffle; bag = []; paint(false); });
+        D('scrub').addEventListener('input', e => seek(e.target.value / 1000 * audio.duration));
+        D('title').addEventListener('click', () => { const li = cur && list.querySelector(`.ac-idea[data-i="${cur[0]}"]`); li && li.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); });
         document.addEventListener('click', e => {
-            if (e.target.closest('.sk-all')) { Object.assign(st, { d: '', n: '', m: '', t0: lo, t1: hi, q: '' }); closeAll(); return apply(); }
-            const so = e.target.closest('.sk-s');
-            if (so) { st.s = so.dataset.s; return apply(); }
-            const more = e.target.closest('.sk-more');
-            if (more) { more.closest('.sk-idea').classList.toggle('open'); return apply(false); }
-            const f = e.target.closest('[data-f]');
-            if (f) { st.d = st.d === f.dataset.f ? '' : f.dataset.f; closeAll(); return apply(); }
-            const ik = e.target.closest('.sk-ikey');
-            if (ik) { const [n, m] = ik.dataset.k.split('-'); const same = st.n === n && st.m === m; st.n = same ? '' : n; st.m = same ? '' : m; closeAll(); apply(); return gridEl.scrollIntoView({ behavior: 'smooth' }); }
-            const k = e.target.closest('button.sk-k');
-            if (k && k.dataset.n) { st.n = st.n === k.dataset.n ? '' : k.dataset.n; closeAll(); return apply(); }
-            if (k && k.dataset.m) { st.m = st.m === k.dataset.m ? '' : k.dataset.m; closeAll(); return apply(); }
+            const setOpen = o => { open = o; commit(false); };
+            const t = e.target.closest('.ac-title[data-o]');
+            if (t) { const i = +t.dataset.o; return setOpen(open && open.i === i && !open.only ? null : { i, only: null }); }
+            const all = e.target.closest('[data-all]');
+            if (all) return setOpen({ i: +all.dataset.all, only: null });
+            const cl = e.target.closest('[data-cl]');
+            if (cl) { const [i, ks] = cl.dataset.cl.split(':'); const only = ks.split(',').map(Number);
+                return setOpen(open && open.i === +i && open.only && open.only.join() === only.join() ? null : { i: +i, only }); }
+            const sq = e.target.closest('.ac-mk[data-r]');
+            if (sq) { const [i, k] = unid(sq.dataset.r);
+                if (open && open.i === i && open.only && open.only.join() === String(k)) return setOpen(null);
+                open = { i, only: [k] }; history.replaceState(null, '', '#' + hashOf()); return cue([i, k], true); }
+            const r = e.target.closest('[data-r]');
+            if (r) return cue(unid(r.dataset.r), true);
+            const s = e.target.closest('.ac-st[data-s]');
+            if (s) { st.s = s.dataset.s; return commit(true); }
+            if (e.target.closest('#ac-md')) { st.md = !st.md; return commit(true); }
+            if (e.target.closest('#ac-more')) { moreOpen = !moreOpen; return render(); }
+            if (e.target.closest('#ac-clear')) { Object.assign(st, { s: 'everything', md: false, d: 0, n: '', m: '', t0: lo, t1: hi, q: '' }); moreOpen = false; return commit(true); }
+            const y = e.target.closest('.ac-yr');
+            if (y) { st.d = +y.dataset.y; return commit(true); }
+            if (e.target.closest('.ac-all')) { st.d = 0; return commit(true); }
+            const ik = e.target.closest('.ac-ikey');
+            if (ik) { const [n, m] = ik.dataset.k.split(' '); const same = st.n === n && st.m === m; st.n = same ? '' : n; st.m = same ? '' : m; moreOpen = true; return commit(true); }
+            const k = e.target.closest('button.ac-k');
+            if (k && k.dataset.n) { st.n = st.n === k.dataset.n ? '' : k.dataset.n; return commit(false); }
+            if (k && k.dataset.m) { st.m = st.m === k.dataset.m ? '' : k.dataset.m; return commit(false); }
         });
+        qEl.addEventListener('input', () => { st.q = qEl.value; commit(false); });
         const onTempo = e => {
             let a = +t0.value, b = +t1.value;
             if (a > b) { if (e.target === t0) a = b; else b = a; }
-            st.t0 = a; st.t1 = b; closeAll(); apply();
+            st.t0 = a; st.t1 = b; commit(false);
         };
-        qEl.addEventListener('input', () => { st.q = qEl.value; closeAll(); apply(); });
         t0.addEventListener('input', onTempo); t1.addEventListener('input', onTempo);
-        const fromHash = () => {
-            const h = location.hash.slice(1), dec = v => { try { return decodeURIComponent(v); } catch { return v; } };
-            Object.assign(st, { d: '', n: '', m: '', t0: lo, t1: hi, s: 'date', q: '' });
-            const p = /^\d{4}(-\d{2})?$/.test(h) ? { d: h } : Object.fromEntries(h.split('&').filter(Boolean).map(s => { const i = s.indexOf('='); return i < 0 ? [s, ''] : [s.slice(0, i), dec(s.slice(i + 1))]; }));
-            if (p.d && gridEl.querySelector(`[data-f="${p.d}"]`)) st.d = p.d;
-            if (p.n && PITCH.includes(p.n)) st.n = p.n;
-            if (p.s === 'az') st.s = 'az';
-            if (p.q) st.q = p.q;
-            if (p.m === 'major' || p.m === 'minor') st.m = p.m;
-            if (p.k && keys.some(k => slug(k) === p.k)) [st.n, st.m] = p.k.split('-');
-            if (p.t && /^\d+-\d+$/.test(p.t)) { const [a, b] = p.t.split('-').map(Number); st.t0 = Math.max(lo, Math.min(a, b)); st.t1 = Math.min(hi, Math.max(a, b)); }
-            closeAll(); apply(false);
-        };
+        // rad.io's keys: space plays/pauses, ←/→ seek 10s (with shift: previous/next), n/p next/previous, s shuffle
+        document.addEventListener('keydown', e => {
+            const el = e.target instanceof Element ? e.target : document.body;
+            if (e.key === 'Escape' && open) { const i = open.i; open = null; commit(false); const t = list.querySelector(`.ac-title[data-o="${i}"]`); t && t.focus(); return; }
+            if (e.metaKey || e.ctrlKey || e.altKey || el.closest('input, textarea, select')) return;
+            if (e.key === ' ' && !el.closest('button, a')) { e.preventDefault(); toggle(); }
+            else if (e.key === 'ArrowRight') { e.preventDefault(); e.shiftKey ? next() : seek(audio.currentTime + 10); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); e.shiftKey ? prev() : seek(audio.currentTime - 10); }
+            else if (e.key === 'n') next();
+            else if (e.key === 'p') prev();
+            else if (e.key === 's') D('shuffle').click();
+        });
+        // pressing anywhere else on a row (thumb, text, empty timeline) opens it, through its title button
+        list.addEventListener('click', e => {
+            if (e.target.closest('button, a, input')) return;
+            const li = e.target.closest('.ac-idea'); li && li.querySelector('.ac-title').click();
+        });
+        let resizing; window.addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(render, 150); });
+        window.addEventListener('popstate', fromHash);
         window.addEventListener('hashchange', fromHash);
         fromHash();
-
-        // the deck: one big player over whatever the filters show. Shuffle (a bag: nothing repeats until everything in view has played) or in order.
-        const D = id => document.getElementById('sk-d-' + id), clock = s => { const t = Math.floor(s || 0); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
-        const inView = () => [...list.querySelectorAll('.p-row')].filter(r => !r.hidden && !r.closest('.sk-idea').hidden);
-        const ctl = row => row.closest('.plist').plist, audio = row => ctl(row).el(+row.dataset.i);
-        // "most developed": one recording per idea. Priority: a recording marked "best": true in the json, then the newest
-        // that isn't a band rehearsal (same date: the later one in the list), then the newest of all. The best one still in view plays.
-        const rank = idea => idea.recordings.map((r, k) => ({ r, k })).sort((a, b) =>
-            (!!b.r.best - !!a.r.best) || (/rehearsal/.test(a.r.note || '') - /rehearsal/.test(b.r.note || '')) || b.r.date.localeCompare(a.r.date) || b.k - a.k).map(x => x.k);
-        const ranks = ideas.map(rank);
-        list.querySelectorAll('.sk-idea').forEach(li => li.querySelector(`.p-row[data-i="${ranks[+li.dataset.i][0]}"]`).classList.add('sk-best'));
-        let best = false;
-        const pool = () => {
-            const vis = inView(); if (!best) return vis;
-            return vis.filter(row => { const li = row.closest('.sk-idea'); return ranks[+li.dataset.i].find(k => vis.includes(li.querySelector(`.p-row[data-i="${k}"]`))) === +row.dataset.i; });
-        };
-        const about = row => { const idea = ideas[+row.closest('.sk-idea').dataset.i]; return { idea, rec: idea.recordings[+row.dataset.i] }; };
-        let now = null, upNext = null, shuffle = false, bag = [], hist = [];
-        function pickNext() {
-            const all = pool(), vis = all.filter(r => r !== now); if (!vis.length) return now;
-            if (!shuffle) { const k = now ? all.findIndex(r => now.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING) : 0; return all[k < 0 ? 0 : k]; }
-            bag = bag.filter(r => vis.includes(r));
-            if (!bag.length) { bag = vis.slice(); for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; } }
-            return bag[0];
-        }
-        function start(row, remember = true) {
-            if (!row) return;
-            if (now && now !== row) { const a = audio(now); a.pause(); a.currentTime = 0; if (remember) hist.push(now); }
-            if (now === row && !audio(row).paused) return;
-            ctl(row).play(+row.dataset.i);
-        }
-        list.addEventListener('plist-play', e => {
-            const row = e.detail.root.querySelector(`.p-row[data-i="${e.detail.i}"]`);
-            if (now && now !== row && !hist.includes(now)) hist.push(now);
-            now = row; bag = bag.filter(r => r !== row); upNext = pickNext(); paint(true);
-        });
-        list.addEventListener('plist-ended', () => { const n = upNext && pool().includes(upNext) ? upNext : pickNext(); if (n && n !== now) start(n); });
-        D('play').addEventListener('click', () => {
-            if (now) return ctl(now).play(+now.dataset.i);
-            start(upNext && pool().includes(upNext) ? upNext : pickNext());
-        });
-        D('next').addEventListener('click', () => start(upNext && pool().includes(upNext) ? upNext : pickNext()));
-        D('prev').addEventListener('click', () => {
-            if (now && audio(now).currentTime > 3) { audio(now).currentTime = 0; return; }
-            const p = hist.pop(); if (p) start(p, false);
-        });
-        D('shuffle').addEventListener('click', () => { shuffle = !shuffle; bag = []; upNext = pickNext(); paint(true); });
-        D('best').addEventListener('click', () => { best = !best; list.classList.toggle('sk-bestmode', best); bag = []; upNext = pickNext(); paint(true); });
-        D('scrub').addEventListener('input', e => { if (!now) return; const a = audio(now); if (isFinite(a.duration)) a.currentTime = e.target.value / 1000 * a.duration; });
-        D('title').addEventListener('click', () => now && now.scrollIntoView({ behavior: 'smooth', block: 'center' }));
-        function paint(full) {
-            const vis = pool();
-            if (!upNext || upNext === now || !vis.includes(upNext)) upNext = pickNext();
-            D('shuffle').setAttribute('aria-pressed', shuffle); D('best').setAttribute('aria-pressed', best);
-            const nx = upNext && upNext !== now ? about(upNext) : null;
-            D('next-up').textContent = nx ? `up next: ${nx.idea.title} (${nx.rec.note || when(nx.rec.date)})` : '';
-            if (!now) { const ph = nx && nx.idea.photo; if (ph && D('img').getAttribute('src') !== ph) D('img').src = ph; return; }
-            const a = audio(now), d = isFinite(a.duration) ? a.duration : about(now).rec.seconds;
-            if (full) {
-                const { idea, rec } = about(now);
-                D('title').textContent = idea.title;
-                const art = D('art'), img = D('img');
-                if (idea.photo && img.getAttribute('src') !== idea.photo) { art.classList.remove('drift'); img.src = idea.photo; void art.offsetWidth; art.classList.add('drift'); }
-                D('sub').textContent = [rec.note, rec.approx ? rec.date.slice(0, 4) : day(rec.date), idea.key && `~${idea.key}`, rec.bpm && `~${rec.bpm} bpm`, rec.wt && `working title: ${rec.wt}`].filter(Boolean).join(' · ');
-            }
-            D('play').textContent = a.paused ? 'play' : 'pause';
-            D('art').classList.toggle('still', a.paused);
-            D('cur').textContent = clock(a.currentTime); D('dur').textContent = clock(d);
-            const p = d ? Math.min(1000, 1000 * a.currentTime / d) : 0;
-            if (document.activeElement !== D('scrub')) D('scrub').value = p;
-            D('scrub').style.setProperty('--p', p / 10 + '%');
-        }
-        const when = d => `${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
-        setInterval(() => paint(false), 250); paint(true);
-        document.addEventListener('keydown', e => {
-            if (e.target.closest('input, button, .p-row, textarea')) return;
-            if (e.key === ' ') { e.preventDefault(); D('play').click(); }
-            if (e.key === 'n') D('next').click();
-            if (e.key === 'p') D('prev').click();
-            if (e.key === 's') D('shuffle').click();
-            if (e.key === 'm') D('best').click();
-        });
     });
 })();
