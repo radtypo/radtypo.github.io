@@ -12,6 +12,7 @@ songs, poems and releases with a full date on or before today. Entries marked
 "upcoming" or dated in the future are left out until the script is run again.
 
 Run from anywhere after adding content:  python3 scripts/build_sitemap.py
+(it runs scripts/build_lists.py first and scripts/build_pages.py last)
 """
 import json
 import re
@@ -27,6 +28,11 @@ SOURCES = ["index.html", "sitemap.html"]
 EXTRA = ["/", "/radio.html", "/sitemap.html", "/infrastructure.html", "/telemetry.html", "/releases.html", "/rss.html"]
 PRIVATE = ("/album-club/",)   # behind a password (linked from the footer): never in the sitemap
 FULL_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+# the homepage list and sitemap.html's lists are generated from data/*.json: refresh them first,
+# since everything below reads their links
+import subprocess as _sp, sys as _sys
+_sp.run([_sys.executable, str(ROOT / "scripts" / "build_lists.py")], check=True)
 
 
 def load(name):

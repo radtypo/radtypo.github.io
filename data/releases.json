@@ -42,6 +42,7 @@
     "title": "we'll be lucky if i don't bust out crying",
     "visible": true,
     "type": "painting",
+    "listed": "2026-03-18",
     "date": "2024",
     "format": { "size": "A2", "type": "acrylic on paper" },
     "releaseArtwork": "/images/well-be-lucky-if-i-dont-bust-out-crying-artwork.jpg",
@@ -111,6 +112,7 @@
     "title": "cheap milk, what price?",
     "visible": true,
     "type": "painting",
+    "listed": "2026-03-28",
     "date": "2026",
     "format": { "size": "A2", "type": "acrylic on paper" },
     "releaseArtwork": "/images/cheap-milk-what-price-artwork.jpg",
@@ -159,6 +161,7 @@
   },
   "phonetic-rhythms": {
     "type": "page",
+    "listed": "2026-04-29",
     "visible": true,
     "title": "phonetic rhythms",
     "binary": "□□□□□■□■",
