@@ -4,7 +4,10 @@
   python3 scripts/build_pages.py           write songs/<slug>.html, poems/<slug>.html, releases/<slug>.html
   python3 scripts/build_pages.py --check   exit 1 if any page is missing, stale or orphaned (pre-commit hook)
 
-Each page is its template with the <head> filled in: title, description, artwork and URL.
+Each page is its template with the <head> filled in: title, description, artwork and URL, plus a
+preload for the first image the page shows, so the browser fetches it alongside the script
+instead of waiting for the script to read data/*.json and find it (the artwork is most of a
+page's bytes).
 Link previews (iMessage, WhatsApp, Slack, social) and search engines read the head without
 running JavaScript, so without these every shared link showed "loading... - rad.typo".
 The page body is untouched: the template's script still reads the slug from the URL and
@@ -53,13 +56,15 @@ def song_head(slug, s):
     bpm = track.get("bpm") or ""
     desc = f"{line}. {key} — {bpm}bpm. rad.typo, {year}." if key and bpm else f"{line}. rad.typo, {year}."
     return dict(title=f"{s['title']} — rad.typo", og_title=s["title"], description=desc,
-                image=f"{BASE}/images/{s['artwork']}" if s.get("artwork") else CARD)
+                image=f"{BASE}/images/{s['artwork']}" if s.get("artwork") else CARD,
+                preload=f"/images/{s['artwork']}" if s.get("artwork") else None)
 
 
 def poem_head(slug, p):
     desc = f"{first_line(p.get('text'))}. a poem by rad.typo. {str(p.get('date', ''))[:4]}."
     return dict(title=f"{p['title']} — rad.typo", og_title=p["title"], description=desc,
-                image=f"{BASE}/images/{p['artwork']}" if p.get("artwork") else CARD)
+                image=f"{BASE}/images/{p['artwork']}" if p.get("artwork") else CARD,
+                preload=f"/images/{p['artwork']}" if p.get("artwork") else None)
 
 
 def release_desc(r):
@@ -89,7 +94,13 @@ def release_head(slug, r):
         first = next((c for c in r.get("carousel") or [] if c.get("type") == "image"), None)
         img = first["src"] if first else r.get("artwork")
     t = r.get("type")
-    return dict(title=f"{r['title']} — rad.typo", og_title=f"{r['title']} — rad.typo",
+    # what the template shows first: a painting's artwork, otherwise the carousel's first slide
+    if t == "painting":
+        shown = r.get("releaseArtwork")
+    else:
+        slide = (r.get("carousel") or [{}])[0]
+        shown = slide.get("src") if slide.get("type") == "image" or (t == "page" and slide.get("src")) else None
+    return dict(preload=shown, title=f"{r['title']} — rad.typo", og_title=f"{r['title']} — rad.typo",
                 description=release_desc(r), image=f"{BASE}{img}" if img else CARD,
                 og_type="music.album" if t == "vinyl" else "product" if t == "painting" else "website")
 
@@ -114,6 +125,9 @@ def page(kind, template, slug, h):
          r'\1' + '\n    <meta name="twitter:card" content="summary_large_image">'),
         (r"<head>", f"<head>\n    <!-- generated from {template} by scripts/build_pages.py: edit the template, not this file -->"),
     ]
+    if h.get("preload"):
+        font = r'(<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal\.woff2"[^>]*>)'
+        swaps.append((font, r'\1' + f'\n    <link rel="preload" href="{a(h["preload"])}" as="image" fetchpriority="high">'))
     if h.get("og_type"):
         swaps.append((r'<meta property="og:type" content="[^"]*">', f'<meta property="og:type" content="{h["og_type"]}">'))
     out = template_text[template]

@@ -1,6 +1,8 @@
 #!/bin/sh
 # Refuse a commit that adds an image carrying camera metadata (GPS above all), or that
-# leaves the generated song/poem/release pages out of step with the templates or data.
+# leaves the generated song/poem/release pages out of step with the templates or data, or fails
+# scripts/check_site.py (JSON, JavaScript, missing or unused files, image size).
 # Install once per clone:  ln -sf ../../scripts/pre-commit .git/hooks/pre-commit
 python3 scripts/clean_images.py --check-staged || exit 1
+python3 scripts/check_site.py || exit 1
 exec python3 scripts/build_pages.py --check
