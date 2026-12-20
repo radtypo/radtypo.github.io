@@ -1,9 +1,14 @@
 #!/bin/sh
 # Refuse a commit that adds an image carrying camera metadata (GPS above all), or that
 # leaves the generated song/poem/release pages, homepage list or sitemap out of step with the templates or data, or fails
-# scripts/check_site.py (JSON, JavaScript, missing or unused files, image size).
+# scripts/check_site.py (JSON, JavaScript, missing or unused files, image size), or whose sample
+# pages don't render in headless Chrome (scripts/check_render.py).
 # Install once per clone:  ln -sf ../../scripts/pre-commit .git/hooks/pre-commit
 python3 scripts/clean_images.py --check-staged || exit 1
 python3 scripts/check_site.py || exit 1
 python3 scripts/build_lists.py --check || exit 1
-exec python3 scripts/build_pages.py --check
+python3 scripts/build_pages.py --check || exit 1
+# render a sample in headless Chrome when anything a page runs on is being committed
+if git diff --cached --name-only | grep -qE '\.(html|js|css|json)$'; then
+  exec python3 scripts/check_render.py
+fi
