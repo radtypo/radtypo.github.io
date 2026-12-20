@@ -59,16 +59,23 @@
 @media (max-width: 600px) { .sk-d-transport .ac-shuffle { flex: 1; margin-left: 0; } }
 
 /* stations: what plays next. The pressed one is ink and underlined. */
-.ac-stations { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s4); padding: var(--s3) 0; border-top: var(--line-edge); border-bottom: var(--line-rule); font-size: var(--t-ui); color: var(--muted); }
+/* no grey flash on tap: every control here shows its own state */
+.ac-stations, .ac-filters, .ac-ideas, .sk-deck, .ac-bar, .ac-axis { -webkit-tap-highlight-color: transparent; }
+.ac-stations { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s3) 0; border-top: var(--line-edge); border-bottom: var(--line-rule); font-size: var(--t-ui); color: var(--muted); }
 .ac-playing { color: var(--ink); }
-.ac-st, .ac-k, .ac-yr, .ac-ikey, .ac-all, .ac-title, .ac-mk { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; border-radius: var(--radius); }
-.ac-st:hover, .ac-st[aria-pressed="true"], .ac-k:hover, .ac-k[aria-pressed="true"], .ac-yr:hover, .ac-all:hover, .ac-ikey:hover { color: var(--ink); text-decoration: underline; }
-.ac-clear { margin-left: auto; }
-.ac-more[aria-expanded="true"] { color: var(--ink); text-decoration: underline; }
-/* only there when something is set; it keeps its room so the row never shifts */
-.ac-clear.off { visibility: hidden; }
-.ac-mdgrp { white-space: nowrap; }
-.ac-dot { color: var(--muted); margin-right: var(--s3); }
+.ac-st, .ac-k, .ac-yr, .ac-ikey, .ac-all, .ac-title, .ac-mk, .ac-clear { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; border-radius: var(--radius); }
+.ac-yr:hover, .ac-all:hover, .ac-ikey:hover, .ac-clear:hover { color: var(--ink); text-decoration: underline; }
+/* the stations and filters are buttons: boxed, filled ink when on. The three scopes join into one group. */
+.ac-stations .ac-st, .ac-k:not(.ac-none) { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 var(--s3); border: var(--line-edge); color: var(--ink); background: var(--paper); }
+.ac-scope { display: inline-flex; }
+.ac-scope .ac-st + .ac-st { margin-left: -1px; }
+.ac-stations .ac-st:hover, .ac-k:not(.ac-none):hover { background: var(--wash); }
+.ac-stations .ac-st[aria-pressed="true"], .ac-more[aria-expanded="true"], .ac-k[aria-pressed="true"] { color: var(--paper); background: var(--ink); }
+.ac-stations .ac-st:focus-visible, .ac-k:focus-visible { position: relative; z-index: 1; }
+.ac-more { margin-left: auto; }
+/* its own line, on the right, only while something is set (it appears as you set a filter, which changes the list anyway) */
+.ac-clear { order: 9; flex-basis: 100%; text-align: right; text-decoration: underline; }
+.ac-clear.off { display: none; }
 
 /* more filters: pushes the list down (not a modal) */
 .ac-filters { display: grid; grid-template-columns: 6ch minmax(0, 1fr); gap: var(--s3) var(--s4); align-items: center; padding: var(--s4) 0; border-bottom: var(--line-rule); font-size: var(--t-ui); color: var(--muted); }
@@ -76,7 +83,8 @@
 .ac-filters input[type="search"] { font: inherit; color: var(--ink); background: var(--paper); border: var(--line-edge); border-radius: var(--radius); padding: var(--s1) var(--s2); width: 18rem; max-width: 100%; }
 .ac-filters input[type="search"]:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
 .ac-keys { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); }
-.ac-k { min-width: 2ch; }
+.ac-k { min-width: 36px; }
+.ac-none { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; }
 .ac-none { color: var(--rule); }
 .ac-tempo { display: flex; align-items: center; gap: var(--s3); }
 .ac-tempo output { color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -142,9 +150,17 @@
     .ac-axis-text:empty { display: none; }
     .ac-idea { row-gap: var(--s2); }
     .ac-idea .ac-thumb { grid-row: 1; }
-    /* the stations row wraps here: drop the divider so no line starts with a stray dot */
-    .ac-dot { display: none; }
-    .ac-mdgrp { flex-basis: 100%; }
+    /* phones: the scopes span the width; the two toggles share the next line; clear all filters only when something is set */
+    .ac-playing { flex-basis: 100%; }
+    .ac-scope { display: flex; flex-basis: 100%; }
+    .ac-scope .ac-st { flex: 1; }
+    .ac-stations .ac-st, .ac-k:not(.ac-none), .ac-none { min-height: 44px; }
+    .ac-k { min-width: 44px; }
+    #ac-md, .ac-more { flex: 1 1 auto; white-space: nowrap; }
+    .ac-clear { min-height: 44px; }
+    #ac-md, .ac-more { padding: 0 var(--s2); }
+    /* iPhones zoom the whole page into a text box under 16px: keep find at 16px */
+    .ac-filters input[type="search"] { font-size: var(--t-body); }
     /* an open row's takes use the full width, lined up with the thumbnail's left edge */
     .ac-stack { grid-column: 1 / -1; }
     .ac-pick { padding-left: 0; padding-right: 0; }   /* then "clear all filters" and "more filters" share the last line, on the right */

@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="/css/fonts.css">
     <link rel="stylesheet" href="/css/tokens.css?v=4">
     <link rel="stylesheet" href="/css/site.css?v=10">
-    <link rel="stylesheet" href="/album-club/album-club.css?v=19">
+    <link rel="stylesheet" href="/album-club/album-club.css?v=23">
     <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
     <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
@@ -55,13 +55,13 @@
     </section>
 
     <nav class="ac-stations" id="ac-stations" aria-label="stations">
-        <span class="ac-playing">playing</span>
-        <button type="button" class="ac-st" data-s="everything" aria-pressed="true">everything</button>
-        <button type="button" class="ac-st" data-s="recent" aria-pressed="false">recent</button>
-        <button type="button" class="ac-st" data-s="forgotten" aria-pressed="false">forgotten</button>
-        <span class="ac-mdgrp"><span class="ac-dot" aria-hidden="true">·</span> <button type="button" class="ac-st" id="ac-md" aria-pressed="false">most developed only</button></span>
-        <button type="button" class="ac-st ac-clear" id="ac-clear">clear all filters</button>
-        <button type="button" class="ac-st ac-more" id="ac-more" aria-expanded="false" aria-controls="ac-filters">more filters</button>
+        <span class="ac-playing" id="ac-playing-lab">playing</span>
+        <span class="ac-scope" role="group" aria-labelledby="ac-playing-lab">
+            <button type="button" class="ac-st" data-s="everything" aria-pressed="true">everything</button><button type="button" class="ac-st" data-s="recent" aria-pressed="false">recent</button><button type="button" class="ac-st" data-s="forgotten" aria-pressed="false">forgotten</button>
+        </span>
+        <button type="button" class="ac-st ac-tog" id="ac-md" aria-pressed="false">most developed only</button>
+        <button type="button" class="ac-clear" id="ac-clear">clear all filters</button>
+        <button type="button" class="ac-st ac-tog ac-more" id="ac-more" aria-expanded="false" aria-controls="ac-filters">more filters</button>
     </nav>
     <div class="ac-filters" id="ac-filters" hidden></div>
 
@@ -86,6 +86,6 @@
         └─ <a href="/infrastructure.html">infra<span class="footer-long">structure</span></a> | <a href="/telemetry.html">telemetry</a> | <a href="/sitemap.html">sitemap</a> | <a href="/rss.html">rss</a><span class="footer-club"><span class="footer-sep"> | </span><a href="/album-club/">album club</a></span>
     </footer>
     <script src="/js/status.js?v=2"></script>
-    <script src="/album-club/album-club.js?v=15"></script>
+    <script src="/album-club/album-club.js?v=17"></script>
 </body>
 </html>

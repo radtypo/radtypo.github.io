@@ -122,6 +122,8 @@
             document.querySelectorAll('.ac-st[data-s]').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === st.s));
             $('ac-md').setAttribute('aria-pressed', st.md);
             $('ac-more').setAttribute('aria-expanded', moreOpen);
+            const nf = [st.q, st.n, st.m, tempoOn()].filter(Boolean).length;
+            $('ac-more').textContent = nf ? `more filters (${nf})` : 'more filters';
             $('ac-clear').classList.toggle('off', !filtered());
             $('ac-filters').hidden = !moreOpen;
             document.querySelectorAll('.ac-k').forEach(b => b.dataset.n ? b.setAttribute('aria-pressed', b.dataset.n === st.n) : b.dataset.m && b.setAttribute('aria-pressed', b.dataset.m === st.m));
@@ -363,8 +365,16 @@
         D('shuffle').addEventListener('click', () => { shuffle = !shuffle; bag = []; paint(false); });
         D('scrub').addEventListener('input', e => seek(e.target.value / 1000 * audio.duration));
         D('title').addEventListener('click', () => { const li = cur && list.querySelector(`.ac-idea[data-i="${cur[0]}"]`); li && li.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); });
+        // an opened row that unfolds below the screen (or under the mini bar) scrolls up just enough to show its takes, never past its own top
+        function reveal() {
+            if (!open) return;
+            const li = list.querySelector(`.ac-idea[data-i="${open.i}"]`); if (!li) return;
+            const r = li.getBoundingClientRect(), room = innerHeight - (bar.hidden ? 0 : bar.offsetHeight);
+            const by = Math.min(r.bottom - room + 8, r.top - 8);
+            if (r.bottom > room && by > 0) scrollBy({ top: by, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        }
         document.addEventListener('click', e => {
-            const setOpen = o => { open = o; commit(false); };
+            const setOpen = o => { open = o; commit(false); requestAnimationFrame(reveal); };
             const t = e.target.closest('.ac-title[data-o]');
             if (t) { const i = +t.dataset.o; return setOpen(open && open.i === i && !open.only ? null : { i, only: null }); }
             const all = e.target.closest('[data-all]');
@@ -375,7 +385,7 @@
             const sq = e.target.closest('.ac-mk[data-r]');
             if (sq) { const [i, k] = unid(sq.dataset.r);
                 if (open && open.i === i && open.only && open.only.join() === String(k)) return setOpen(null);
-                open = { i, only: [k] }; history.replaceState(null, '', '#' + hashOf()); return cue([i, k], true); }
+                open = { i, only: [k] }; history.replaceState(null, '', '#' + hashOf()); cue([i, k], true); return requestAnimationFrame(reveal); }
             const r = e.target.closest('[data-r]');
             if (r) return cue(unid(r.dataset.r), true);
             const s = e.target.closest('.ac-st[data-s]');
