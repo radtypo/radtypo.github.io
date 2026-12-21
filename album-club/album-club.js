@@ -408,9 +408,12 @@
             st.t0 = a; st.t1 = b; commit(false);
         };
         t0.addEventListener('input', onTempo); t1.addEventListener('input', onTempo);
-        // space plays/pauses anywhere but a text box (site-wide rule): a button you clicked keeps no hold on it; one reached with Tab still presses
+        // space plays/pauses anywhere but a text box (site-wide rule): after a click, space is the player's; after Tab, it presses the focused control
+        let spaceVia = 'pointer';   // how you last moved: a click/tap hands space to the player, Tab hands it to the focused control
+        addEventListener('pointerdown', () => { spaceVia = 'pointer'; }, true);
+        addEventListener('keydown', e => { if (e.key === 'Tab') spaceVia = 'keyboard'; }, true);
         const spaceIsOurs = e => { const t = e.target instanceof Element ? e.target : document.body;
-            return e.key === ' ' && !e.metaKey && !e.ctrlKey && !e.altKey && !t.closest('input, textarea, select, [contenteditable], audio, video') && !(t !== document.body && t.matches(':focus-visible')); };
+            return e.key === ' ' && !e.metaKey && !e.ctrlKey && !e.altKey && !t.closest('input, textarea, select, [contenteditable], audio, video') && (t === document.body || spaceVia === 'pointer'); };
         document.addEventListener('keydown', e => { if (spaceIsOurs(e)) { e.preventDefault(); e.stopPropagation(); toggle(); } }, true);
         // rad.io's keys: space plays/pauses, ←/→ seek 10s (with shift: previous/next), n/p next/previous, s shuffle
         document.addEventListener('keydown', e => {

@@ -561,11 +561,14 @@
         }
 
         // space plays/pauses anywhere but a text box (site-wide rule): whatever is playing stops; otherwise the last
-        // thing played (the song or a version) carries on, else the song starts. A row or button reached with Tab still uses it.
+        // thing played (the song or a version) carries on, else the song starts. After Tab, it presses the focused row or button.
         let lastAudio = null;
         document.addEventListener('play', e => { if (e.target.tagName === 'AUDIO') lastAudio = e.target; }, true);
+        let spaceVia = 'pointer';   // how you last moved: a click/tap hands space to the player, Tab hands it to the focused control
+        addEventListener('pointerdown', () => { spaceVia = 'pointer'; }, true);
+        addEventListener('keydown', e => { if (e.key === 'Tab') spaceVia = 'keyboard'; }, true);
         const spaceIsOurs = e => { const t = e.target instanceof Element ? e.target : document.body;
-            return e.key === ' ' && !e.metaKey && !e.ctrlKey && !e.altKey && !t.closest('input, textarea, select, [contenteditable], audio, video') && !(t !== document.body && t.matches(':focus-visible')); };
+            return e.key === ' ' && !e.metaKey && !e.ctrlKey && !e.altKey && !t.closest('input, textarea, select, [contenteditable], audio, video') && (t === document.body || spaceVia === 'pointer'); };
         document.addEventListener('keydown', e => {
             if (!spaceIsOurs(e)) return;
             const all = [...document.querySelectorAll('#song-content audio')], on = all.filter(a => !a.paused);

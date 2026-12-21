@@ -68,9 +68,12 @@
                 if (bar && i === cur && isFinite(audio.duration)) { const b = bar.getBoundingClientRect(); audio.currentTime = (e.clientX - b.left) / b.width * audio.duration; return; }
                 play(i);
             });
-            // space plays/pauses anywhere but a text box (site-wide rule); a row or button reached with Tab still uses it
+            // space plays/pauses anywhere but a text box (site-wide rule); after Tab, it presses the focused row or button
+            let spaceVia = 'pointer';   // how you last moved: a click/tap hands space to the player, Tab hands it to the focused control
+            addEventListener('pointerdown', () => { spaceVia = 'pointer'; }, true);
+            addEventListener('keydown', e => { if (e.key === 'Tab') spaceVia = 'keyboard'; }, true);
             const spaceIsOurs = e => { const t = e.target instanceof Element ? e.target : document.body;
-                return e.key === ' ' && !e.metaKey && !e.ctrlKey && !e.altKey && !t.closest('input, textarea, select, [contenteditable], audio, video') && !(t !== document.body && t.matches(':focus-visible')); };
+                return e.key === ' ' && !e.metaKey && !e.ctrlKey && !e.altKey && !t.closest('input, textarea, select, [contenteditable], audio, video') && (t === document.body || spaceVia === 'pointer'); };
             document.addEventListener('keydown', e => { if (spaceIsOurs(e)) { e.preventDefault(); e.stopPropagation(); play(cur < 0 ? 0 : cur); } }, true);
             el.addEventListener('keydown', e => {
                 const row = e.target.closest('.rec-track');
