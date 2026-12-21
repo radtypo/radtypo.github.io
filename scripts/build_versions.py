@@ -40,7 +40,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 ARCHIVE = Path(os.environ.get('MUSIC_ARCHIVE', '')) if os.environ.get('MUSIC_ARCHIVE') else next(
     iter(Path.home().glob('Library/CloudStorage/GoogleDrive-*/My Drive/Music Archive/rad.typo')), None)
-KINDS = {'demo', 'play along', 'rehearsal', 'mix', 'master'}
+KINDS = {'demo', 'play along', 'rehearsal', 'mix', 'master', 'sample'}   # sample: someone else's recording that fed into the song; credit it in the note
 SR = 8000                        # plenty for lining up music, and quick
 POINTS = (0.2, 0.35, 0.5, 0.65, 0.8)  # where in the song to measure the offset
 WIN, SEARCH = 10, 20             # seconds of version matched, +/- seconds searched in the release

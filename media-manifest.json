@@ -376,6 +376,11 @@
    "sha256": "353a5c6e0e0cf812ef1b04535953c8b44fb6c8ddcde137da4c2e6c18be21e081",
    "mtime": 1797671156
   },
+  "audio/versions/my-happiness-is-not-held-by-others/00-instrumental.mp3": {
+   "bytes": 3201088,
+   "sha256": "92e94c27bec1b58da23da5eb9a2361cb9cab94877bd552d9d93e6e03f2b00587",
+   "mtime": 1797876439
+  },
   "audio/versions/my-happiness-is-not-held-by-others/01-demo.mp3": {
    "bytes": 3319763,
    "sha256": "f10b739f7db86580db73b785fa68b866d6614f7e525b84fc43897bc1701b7460",

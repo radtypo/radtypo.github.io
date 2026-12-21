@@ -2433,6 +2433,15 @@
       "items": [
         {
           "date": "2023",
+          "title": "instrumental",
+          "note": "recorded to write the vocals over, trying out a chase bliss tape emulator pedal",
+          "src": "../audio/versions/my-happiness-is-not-held-by-others/00-instrumental.mp3",
+          "kind": "demo",
+          "seconds": 160,
+          "bytes": 3201088
+        },
+        {
+          "date": "2023",
           "title": "demo",
           "note": "",
           "src": "../audio/versions/my-happiness-is-not-held-by-others/01-demo.mp3",
