@@ -260,12 +260,15 @@
         $('lyr').onclick = () => showLyrics($('lyrics').hidden);
         $('scrub').addEventListener('input', e => seek(e.target.value / 1000 * dur()));
         $('queue').addEventListener('click', e => { const b = e.target.closest('button'); if (b) cue(+b.dataset.i); });
+        // space plays/pauses anywhere but a text box (site-wide rule): a button you clicked keeps no hold on it; one reached with Tab still presses
+        const spaceIsOurs = e => { const t = e.target instanceof Element ? e.target : document.body;
+            return e.key === ' ' && !e.metaKey && !e.ctrlKey && !e.altKey && !t.closest('input, textarea, select, [contenteditable], audio, video') && !(t !== document.body && t.matches(':focus-visible')); };
+        document.addEventListener('keydown', e => { if (idx !== -1 && spaceIsOurs(e)) { e.preventDefault(); e.stopPropagation(); toggle(); } }, true);
         // keys: space play/pause · ← → 10 s · shift+← → or p/n previous/next · s shuffle · l loop
         document.addEventListener('keydown', e => {
             if (e.metaKey || e.ctrlKey || e.altKey || idx === -1) return;
             const onRange = e.target.type === 'range';
-            if (e.key === ' ' && !e.target.closest('button, a, input')) { toggle(); e.preventDefault(); }
-            else if (e.key === 'ArrowRight' && !onRange) { e.shiftKey ? next() : seek(audio.currentTime + 10); e.preventDefault(); }
+            if (e.key === 'ArrowRight' && !onRange) { e.shiftKey ? next() : seek(audio.currentTime + 10); e.preventDefault(); }
             else if (e.key === 'ArrowLeft' && !onRange) { e.shiftKey ? prev() : seek(audio.currentTime - 10); e.preventDefault(); }
             else if (e.key === 'n') next();
             else if (e.key === 'p') prev();

@@ -558,6 +558,21 @@
             }));
         }
 
+        // space plays/pauses anywhere but a text box (site-wide rule): whatever is playing stops; otherwise the last
+        // thing played (the song or a version) carries on, else the song starts. A row or button reached with Tab still uses it.
+        let lastAudio = null;
+        document.addEventListener('play', e => { if (e.target.tagName === 'AUDIO') lastAudio = e.target; }, true);
+        const spaceIsOurs = e => { const t = e.target instanceof Element ? e.target : document.body;
+            return e.key === ' ' && !e.metaKey && !e.ctrlKey && !e.altKey && !t.closest('input, textarea, select, [contenteditable], audio, video') && !(t !== document.body && t.matches(':focus-visible')); };
+        document.addEventListener('keydown', e => {
+            if (!spaceIsOurs(e)) return;
+            const all = [...document.querySelectorAll('#song-content audio')], on = all.filter(a => !a.paused);
+            const a = lastAudio && lastAudio.isConnected ? lastAudio : document.querySelector('.player-container audio');
+            if (!on.length && !a) return;
+            e.preventDefault(); e.stopPropagation();
+            on.length ? on.forEach(x => x.pause()) : a.play().catch(() => {});
+        }, true);
+
         function toggleSection(id) {
             const content = document.getElementById(id);
             const toggle = document.getElementById(id + '-toggle');

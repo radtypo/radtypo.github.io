@@ -174,8 +174,9 @@
 .ac-bar[hidden] { display: none; }
 @keyframes ac-up { from { transform: translateY(100%); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .ac-bar { animation: none; } }
-.ac-bar-line { height: 2px; background: var(--rule); }
-.ac-bar-line span { display: block; height: 100%; width: 0; background: var(--ink); }
+/* the mini bar's scrubber: the deck's, lined up with the bar's contents */
+.ac-bar-seek { max-width: var(--measure); margin: 0 auto; padding: 0 var(--page-pad); }
+.ac-bar-scrub { height: 20px; }
 .ac-bar-in { display: flex; align-items: center; gap: var(--s3); max-width: var(--measure); margin: 0 auto; padding: var(--s2) var(--page-pad); }
 .ac-bar-img { width: var(--ac-bar-img); height: var(--ac-bar-img); flex-shrink: 0; object-fit: cover; background: var(--wash); }
 .ac-bar-img:not([src]) { visibility: hidden; }

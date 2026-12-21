@@ -68,6 +68,10 @@
                 if (bar && i === cur && isFinite(audio.duration)) { const b = bar.getBoundingClientRect(); audio.currentTime = (e.clientX - b.left) / b.width * audio.duration; return; }
                 play(i);
             });
+            // space plays/pauses anywhere but a text box (site-wide rule); a row or button reached with Tab still uses it
+            const spaceIsOurs = e => { const t = e.target instanceof Element ? e.target : document.body;
+                return e.key === ' ' && !e.metaKey && !e.ctrlKey && !e.altKey && !t.closest('input, textarea, select, [contenteditable], audio, video') && !(t !== document.body && t.matches(':focus-visible')); };
+            document.addEventListener('keydown', e => { if (spaceIsOurs(e)) { e.preventDefault(); e.stopPropagation(); play(cur < 0 ? 0 : cur); } }, true);
             el.addEventListener('keydown', e => {
                 const row = e.target.closest('.rec-track');
                 if (row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); play(+row.dataset.i); }

@@ -315,9 +315,8 @@
             const d = isFinite(audio.duration) ? audio.duration : r.seconds, t = audio.currentTime || 0;
             D('cur').textContent = pending ? 'buffering' : clock(t); D('dur').textContent = clock(d);
             const pr = d ? Math.min(1000, 1000 * t / d) : 0;
-            if (document.activeElement !== D('scrub')) D('scrub').value = pr;
-            D('scrub').style.setProperty('--p', pr / 10 + '%');
-            $('ac-bar-p').style.width = pr / 10 + '%';
+            // the deck's scrubber and the mini bar's move together; the one being dragged is left alone
+            [D('scrub'), $('ac-bar-scrub')].forEach(s => { if (document.activeElement !== s) s.value = pr; s.style.setProperty('--p', pr / 10 + '%'); });
             $('ac-bar-sub').textContent = `${stage(r)}, ${day(r)} · ${pending ? 'buffering' : clock(t)}`;
             lockScreen(idea, r, d, t);
         }
@@ -363,7 +362,7 @@
         D('next').addEventListener('click', next); $('ac-bar-next').addEventListener('click', next);
         D('prev').addEventListener('click', prev);
         D('shuffle').addEventListener('click', () => { shuffle = !shuffle; bag = []; paint(false); });
-        D('scrub').addEventListener('input', e => seek(e.target.value / 1000 * audio.duration));
+        [D('scrub'), $('ac-bar-scrub')].forEach(s => s.addEventListener('input', e => seek(e.target.value / 1000 * audio.duration)));
         D('title').addEventListener('click', () => { const li = cur && list.querySelector(`.ac-idea[data-i="${cur[0]}"]`); li && li.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); });
         // an opened row that unfolds below the screen (or under the mini bar) scrolls up just enough to show its takes, never past its own top
         function reveal() {
@@ -409,13 +408,16 @@
             st.t0 = a; st.t1 = b; commit(false);
         };
         t0.addEventListener('input', onTempo); t1.addEventListener('input', onTempo);
+        // space plays/pauses anywhere but a text box (site-wide rule): a button you clicked keeps no hold on it; one reached with Tab still presses
+        const spaceIsOurs = e => { const t = e.target instanceof Element ? e.target : document.body;
+            return e.key === ' ' && !e.metaKey && !e.ctrlKey && !e.altKey && !t.closest('input, textarea, select, [contenteditable], audio, video') && !(t !== document.body && t.matches(':focus-visible')); };
+        document.addEventListener('keydown', e => { if (spaceIsOurs(e)) { e.preventDefault(); e.stopPropagation(); toggle(); } }, true);
         // rad.io's keys: space plays/pauses, ←/→ seek 10s (with shift: previous/next), n/p next/previous, s shuffle
         document.addEventListener('keydown', e => {
             const el = e.target instanceof Element ? e.target : document.body;
             if (e.key === 'Escape' && open) { const i = open.i; open = null; commit(false); const t = list.querySelector(`.ac-title[data-o="${i}"]`); t && t.focus(); return; }
             if (e.metaKey || e.ctrlKey || e.altKey || el.closest('input, textarea, select')) return;
-            if (e.key === ' ' && !el.closest('button, a')) { e.preventDefault(); toggle(); }
-            else if (e.key === 'ArrowRight') { e.preventDefault(); e.shiftKey ? next() : seek(audio.currentTime + 10); }
+            if (e.key === 'ArrowRight') { e.preventDefault(); e.shiftKey ? next() : seek(audio.currentTime + 10); }
             else if (e.key === 'ArrowLeft') { e.preventDefault(); e.shiftKey ? prev() : seek(audio.currentTime - 10); }
             else if (e.key === 'n') next();
             else if (e.key === 'p') prev();
