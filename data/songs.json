@@ -1992,6 +1992,7 @@
         "release_date": "november 20, 2026",
         "key": "c# minor",
         "bpm": "152",
+        "tuning": "eadabe (standard, g string up to a)",
         "isrc": "gxdwy2600003"
       },
       "credits": {
@@ -2010,7 +2011,7 @@
       }
     ],
     "versions": {
-      "title": "hidden gems at liminal depths",
+      "title": "hidden gems",
       "items": [
         {
           "date": "2023-10-06",
@@ -2029,6 +2030,21 @@
           "kind": "rehearsal",
           "seconds": 254,
           "bytes": 5083019
+        },
+        {
+          "date": "2023-10-11",
+          "title": "playthrough",
+          "note": "",
+          "kind": "video",
+          "video": "../videos/versions/liminal-depths/2023-10-11-runthrough.mp4",
+          "poster": "../videos/versions/liminal-depths/2023-10-11-runthrough.jpg",
+          "chapters": [
+            { "name": "tuning", "at": 3 },
+            { "name": "breakdown", "at": 22.4 },
+            { "name": "runthrough", "at": 409 }
+          ],
+          "seconds": 659,
+          "bytes": 96699141
         },
         {
           "date": "2025-09-15",

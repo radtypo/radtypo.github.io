@@ -79,6 +79,14 @@
         .v-sync { color: var(--muted); margin-left: 1ch; font-weight: var(--w-regular); }
         .v-time { grid-area: time; text-align: right; }
         .v-get { grid-area: get; font-size: var(--t-meta); }
+        dialog.v-video { padding: 0; border: 1px solid var(--ink); border-radius: var(--radius); background: var(--paper); color: var(--ink); width: min(960px, calc(100vw - 2 * var(--page-pad, 16px))); max-width: none; }
+        dialog.v-video::backdrop { background: rgb(0 0 0 / .6); }
+        .v-video-in { padding: var(--s3); }
+        .v-video-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); margin-bottom: var(--s3); font-size: var(--t-ui); }
+        .v-chapters { display: flex; flex-wrap: wrap; gap: var(--s2); }
+        .v-chapters:not(:empty) { margin-top: var(--s3); }
+        .v-chapters .btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+        .v-video video { display: block; width: 100%; height: auto; max-height: calc(100vh - 140px); background: #000; }
         .v-note { grid-area: note; font-size: var(--t-meta); color: var(--muted); }
         .v-bar { grid-area: bar; display: none; position: relative; height: 12px; margin-top: var(--s1);
                  background: linear-gradient(var(--rule), var(--rule)) center / 100% 2px no-repeat; }
@@ -412,12 +420,12 @@
             versionItems = v.items; versionCurrent = -1; versionEls.length = 0;
             const y0 = v.items[0].date.slice(0, 4), y1 = v.items.at(-1).date.slice(0, 4);
             const synced = v.items.some(it => it.group);
-            const rows = v.items.map((it, i) => `<li class="v-row" role="button" tabindex="0" data-i="${i}" aria-label="play ${escapeHtml(it.title)}, ${when(it.date)}">
+            const rows = v.items.map((it, i) => `<li class="v-row" role="button" tabindex="0" data-i="${i}" aria-label="${it.video ? 'watch' : 'play'} ${escapeHtml(it.title)}, ${when(it.date)}">
                     <span class="v-state" aria-hidden="true">▶</span>
                     <span class="v-date">${when(it.date)}</span>
                     <span class="v-title">${escapeHtml(it.title)}${it.group ? '<span class="v-sync" title="same take as the other ⇄ recordings">⇄</span>' : ''}</span>
                     <span class="v-time">${it.seconds ? clock(it.seconds) : ''}</span>
-                    <a class="v-get" href="${it.src}" download title="download${it.bytes ? ' (' + mb(it.bytes) + ')' : ''}">mp3</a>
+                    <a class="v-get" href="${it.video || it.src}" download title="download${it.bytes ? ' (' + mb(it.bytes) + ')' : ''}">${it.video ? 'mp4' : 'mp3'}</a>
                     <span class="v-note">${[it.kind, it.note].filter(Boolean).map(escapeHtml).join(' · ')}</span>
                     <span class="v-bar" aria-hidden="true"><span></span></span>
                 </li>`).join('');
@@ -526,8 +534,32 @@
                 r.querySelector('.v-time').innerHTML = pending || loading ? '<span class="v-chip">buffering</span>'
                     : cur && t > 0 ? `${clock(t)} / ${clock(total)}` : (it.seconds ? clock(it.seconds) : '');
                 r.querySelector('.v-bar span').style.width = cur && total ? `${Math.min(100, 100 * t / total)}%` : '0';
-                r.setAttribute('aria-label', `${on ? 'pause' : 'play'} ${it.title}, ${when(it.date)}`);
+                r.setAttribute('aria-label', `${it.video ? 'watch' : on ? 'pause' : 'play'} ${it.title}, ${when(it.date)}`);
             });
+        }
+
+        // a version that is a video opens in a dialog over the page: the song and any version pause, closing pauses the video
+        function openVideo(i) {
+            const it = versionItems[i];
+            let d = document.querySelector('dialog.v-video');
+            if (!d) {
+                d = document.createElement('dialog'); d.className = 'v-video';
+                d.innerHTML = `<div class="v-video-in"><div class="v-video-head"><span class="v-video-title"></span><button type="button" class="btn v-video-close">close</button></div><video controls playsinline preload="metadata"></video><div class="v-chapters"></div></div>`;
+                document.body.appendChild(d);
+                d.querySelector('.v-video-close').addEventListener('click', () => d.close());
+                d.addEventListener('close', () => d.querySelector('video').pause());
+                d.addEventListener('click', e => { if (e.target === d) d.close(); });   // outside the frame
+                // a video in parts: a button per chapter jumps to it; the one playing is filled in
+                const dv = d.querySelector('video'), ch = d.querySelector('.v-chapters');
+                ch.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { dv.currentTime = +b.dataset.at; dv.play().catch(() => {}); } });
+                dv.addEventListener('timeupdate', () => { const bs = [...ch.children], on = bs.filter(b => dv.currentTime >= +b.dataset.at - 0.1).pop(); bs.forEach(b => b.setAttribute('aria-pressed', b === on)); });
+            }
+            const v = d.querySelector('video');
+            d.querySelector('.v-chapters').innerHTML = (it.chapters || []).map(c => `<button type="button" class="btn" data-at="${c.at}" aria-pressed="false">${escapeHtml(c.name)}</button>`).join('');
+            if (v.getAttribute('src') !== it.video) { v.src = it.video; v.poster = it.poster || ''; }
+            d.querySelector('.v-video-title').textContent = `${it.title}, ${when(it.date)}`;
+            document.querySelectorAll('#song-content audio').forEach(a => a.pause());
+            d.showModal(); v.play().catch(() => {});
         }
 
         function bindVersions() {
@@ -544,6 +576,7 @@
                     a.currentTime = a.duration * Math.min(1, Math.max(0, (e.clientX - box.left) / box.width));
                     return;
                 }
+                if (versionItems[+row.dataset.i].video) return openVideo(+row.dataset.i);
                 playVersion(+row.dataset.i);
             };
             list.addEventListener('click', pick);
@@ -572,6 +605,8 @@
             return e.key === ' ' && !e.metaKey && !e.ctrlKey && !e.altKey && !t.closest('input, textarea, select, [contenteditable], audio, video') && (t === document.body || spaceVia === 'pointer'); };
         document.addEventListener('keydown', e => {
             if (!spaceIsOurs(e)) return;
+            const dlg = document.querySelector('dialog.v-video[open]');
+            if (dlg) { e.preventDefault(); e.stopPropagation(); const v = dlg.querySelector('video'); v.paused ? v.play().catch(() => {}) : v.pause(); return; }
             const all = [...document.querySelectorAll('#song-content audio')], on = all.filter(a => !a.paused);
             const a = lastAudio && lastAudio.isConnected ? lastAudio : document.querySelector('.player-container audio');
             if (!on.length && !a) return;

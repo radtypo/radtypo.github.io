@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 os.chdir(ROOT)
-PATTERNS = ['audio/**/*.mp3', 'audio/**/*.wav', 'videos/*.mp4', 'releases/*.zip', 'releases/*.mp4', 'downloads/*.pdf']
+PATTERNS = ['audio/**/*.mp3', 'audio/**/*.wav', 'videos/*.mp4', 'videos/versions/*/*.mp4', 'videos/versions/*/*.jpg', 'releases/*.zip', 'releases/*.mp4', 'downloads/*.pdf']
 
 def sha256(p):
     h = hashlib.sha256()
