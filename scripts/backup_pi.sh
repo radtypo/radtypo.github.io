@@ -18,6 +18,7 @@ set -eu
 PI="${PI:-andrewferris@100.80.234.44}"
 DEST="${BACKUP_DIR:-$HOME/Backups/radtypo-pi}"
 KEEP=30
+LIMIT="${BACKUP_LIMIT:-600}"    # seconds: the most the copy may take (a normal run is well under a minute)
 
 mkdir -p "$DEST" && chmod 700 "$DEST"
 
@@ -29,8 +30,12 @@ fi
 
 out="$DEST/radtypo-pi-$(date +%F).tar.gz"
 tmp="$out.part"
+trap 'rm -f "$tmp"' EXIT
+# If the connection drops (the Mac sleeps, the wifi changes), ssh gives up after a minute of silence
+# rather than waiting for ever; alarm is the backstop (macOS has no timeout command).
 # shellcheck disable=SC2087
-ssh -o ConnectTimeout=20 -o BatchMode=yes "$PI" 'sudo sh -s' > "$tmp" <<'REMOTE'
+perl -e 'alarm shift; exec @ARGV or die' "$LIMIT" \
+  ssh -o ConnectTimeout=20 -o BatchMode=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=4 "$PI" 'sudo sh -s' > "$tmp" <<'REMOTE' || { echo "backup_pi: $(date '+%F %H:%M') the copy from the pi failed or took over ${LIMIT}s" >&2; exit 1; }
 set -e
 H=/home/andrewferris
 W=/var/www/html
