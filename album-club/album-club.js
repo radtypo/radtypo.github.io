@@ -60,8 +60,11 @@
         let moreOpen = false, open = null;   // open: the expanded row, { i, only: null (all its takes) or [k…] (a marker's or a square's) }
         const slugOf = i => norm(ideas[i].title).replace(/ /g, '-');
         const tempoOn = () => st.t0 > lo || st.t1 < hi;
+        // the open year, and within it the open month (a recording known only by its year has no month)
+        const inPeriod = r => (!st.d || +r.date.slice(0, 4) === st.d) && (!st.mo || (!r.approx && +r.date.slice(5, 7) === st.mo));
+        const monthsWith = new Set(ideas.flatMap(idea => idea.recordings.filter(r => !r.approx).map(r => `${+r.date.slice(0, 4)}-${+r.date.slice(5, 7)}`)));
         const filtered = () => st.s !== 'everything' || st.md || st.d || st.q || st.n || st.m || tempoOn();
-        const hashOf = () => [st.s !== 'everything' && `s=${st.s}`, st.md && 'md=1', open && `o=${slugOf(open.i)}`, st.d && `d=${st.d}`, st.q && `q=${encodeURIComponent(st.q)}`,
+        const hashOf = () => [st.s !== 'everything' && `s=${st.s}`, st.md && 'md=1', open && `o=${slugOf(open.i)}`, st.d && `d=${st.d}${st.mo ? '-' + String(st.mo).padStart(2, '0') : ''}`, st.q && `q=${encodeURIComponent(st.q)}`,
             st.n && `n=${encodeURIComponent(st.n)}`, st.m && `m=${st.m}`, tempoOn() && `t=${st.t0}-${st.t1}`].filter(Boolean).join('&');
         function commit(push) {
             const h = hashOf(), url = h ? `#${h}` : location.pathname + location.search;
@@ -70,12 +73,12 @@
         }
         function fromHash() {
             const h = location.hash.slice(1), dec = v => { try { return decodeURIComponent(v); } catch { return v; } };
-            Object.assign(st, { s: 'everything', md: false, d: 0, n: '', m: '', t0: lo, t1: hi, q: '' });
+            Object.assign(st, { s: 'everything', md: false, d: 0, mo: 0, n: '', m: '', t0: lo, t1: hi, q: '' });
             // v1 links: #2023 or #2023-12 (a year or a month): open that year
             const p = /^\d{4}(-\d{2})?$/.test(h) ? { d: h } : Object.fromEntries(h.split('&').filter(Boolean).map(s => { const i = s.indexOf('='); return i < 0 ? [s, ''] : [s.slice(0, i), dec(s.slice(i + 1))]; }));
             if (STATIONS[p.s]) st.s = p.s;
             if (p.md === '1' || p.s === 'most-developed') st.md = true;   // old links: #s=most-developed = everything + most developed only
-            if (p.d && years.has(+p.d.slice(0, 4))) st.d = +p.d.slice(0, 4);
+            if (p.d && years.has(+p.d.slice(0, 4))) { st.d = +p.d.slice(0, 4); const mo = +p.d.slice(5, 7); if (mo >= 1 && mo <= 12 && monthsWith.has(`${st.d}-${mo}`)) st.mo = mo; }
             if (p.q) st.q = p.q;
             if (p.n && PITCH.includes(p.n)) st.n = p.n;
             if (p.m === 'major' || p.m === 'minor') st.m = p.m;
@@ -92,8 +95,8 @@
         let view = null;
         function compute() {
             const recentCut = monthsAgo(3), forgotCut = monthsAgo(12);
-            const A = Date.UTC(st.d || firstYear, 0, 1), B = Date.UTC(st.d ? st.d + 1 : thisYear + 1, 0, 1);
-            const recOk = r => r.bpm >= st.t0 && r.bpm <= st.t1 && (!st.d || +r.date.slice(0, 4) === st.d);
+            const A = st.mo ? Date.UTC(st.d, st.mo - 1, 1) : Date.UTC(st.d || firstYear, 0, 1), B = st.mo ? Date.UTC(st.d, st.mo, 1) : Date.UTC(st.d ? st.d + 1 : thisYear + 1, 0, 1);
+            const recOk = r => r.bpm >= st.t0 && r.bpm <= st.t1 && inPeriod(r);
             const ideaOk = (idea, i) => {
                 const [kn, km] = idea.key.split(' ');
                 if ((st.n && kn !== st.n) || (st.m && km !== st.m) || (norm(st.q) && !search[i].includes(norm(st.q)))) return false;
@@ -133,8 +136,12 @@
             // the timeline header: a tick per year from the first recording's to this one (it grows by itself);
             // label every year up to 8 years, every 2nd up to 16, every 5th beyond. Zoomed: a tick per month.
             let ticks = '';
-            if (st.d) {
-                ticks = MONTHS.map((m, k) => `<span class="ac-tick" style="left:${pct(Date.UTC(st.d, k, 1))}">${k === 0 ? `<span class="ac-tl">jan ${st.d}</span>` : k % 3 === 0 ? `<span class="ac-tl">${m}</span>` : ''}</span>`).join('');
+            if (st.mo) {
+                ticks = [1, 8, 15, 22, 29].map(d => `<span class="ac-tick" style="left:${pct(Date.UTC(st.d, st.mo - 1, d))}"><span class="ac-tl">${d === 1 ? `1 ${MONTHS[st.mo - 1]} ${st.d}` : d}</span></span>`).join('');
+            } else if (st.d) {
+                // each month with recordings is a button over its stretch of the timeline: press it to see that month
+                ticks = MONTHS.map((m, k) => (monthsWith.has(`${st.d}-${k + 1}`) ? `<button type="button" class="ac-mo" data-mo="${k + 1}" style="left:${pct(Date.UTC(st.d, k, 1))};width:calc(${pct(Date.UTC(st.d, k + 1, 1))} - ${pct(Date.UTC(st.d, k, 1))})" aria-label="show ${m} ${st.d} only"></button>` : '')
+                    + `<span class="ac-tick" style="left:${pct(Date.UTC(st.d, k, 1))}">${k === 0 ? `<span class="ac-tl">jan ${st.d}</span>` : k % 3 === 0 ? `<span class="ac-tl">${m}</span>` : ''}</span>`).join('');
             } else {
                 const n = thisYear - firstYear + 1, step = n <= 8 ? 1 : n <= 16 ? 2 : 5;
                 for (let y = firstYear; y <= thisYear; y++) {
@@ -143,7 +150,7 @@
                         ? `<button type="button" class="ac-yr ac-tl" data-y="${y}" aria-pressed="false" aria-label="show ${y} only">${y}</button>` : `<span class="ac-tl">${y}</span>`}</span>`;
                 }
             }
-            axis.innerHTML = `<span class="ac-axis-text">${st.d ? '<button type="button" class="ac-all">← all years</button>' : ''}</span><span class="ac-track">${ticks}</span>`;
+            axis.innerHTML = `<span class="ac-axis-text">${st.d ? `<button type="button" class="ac-all">← ${st.mo ? st.d : 'all years'}</button>` : ''}</span><span class="ac-track${st.d && !st.mo ? ' ac-months' : ''}">${ticks}</span>`;
 
             const most = st.md;
             // squares closer than their 20px hit area merge into one numbered marker; the scale changes with zoom and width, so this runs every render
@@ -157,7 +164,7 @@
             if (open && !view.rows.some(r => r.i === open.i)) { open = null; const h = hashOf(); history.replaceState(null, '', h ? `#${h}` : location.pathname + location.search); }
             list.innerHTML = view.rows.map(({ i, ok, best }) => {
                 const idea = ideas[i], recs = idea.recordings;
-                const inSpan = recs.map((r, k) => ({ r, k })).filter(({ r }) => !st.d || +r.date.slice(0, 4) === st.d).sort((p, q) => when(p.r) - when(q.r) || p.k - q.k);
+                const inSpan = recs.map((r, k) => ({ r, k })).filter(({ r }) => inPeriod(r)).sort((p, q) => when(p.r) - when(q.r) || p.k - q.k);
                 const ts = inSpan.map(({ r }) => when(r)), a = Math.min(...ts), z = Math.max(...ts);
                 const playing = cur && cur[0] === i;
                 const isOn = k => playing && cur[1] === k, isDim = k => (most && k !== best) || !ok[k];
@@ -288,11 +295,21 @@
             const h = hist.pop() || (pos() > 0 ? view.queue[pos() - 1] : null);
             if (h) { cue(unid(h), true); hist.pop(); }
         }
+        // ↓ / ↑: the next or previous song in the list as shown, its best take, and the row brought into view
+        function step(d) {
+            const rows = view.rows; if (!rows.length) return;
+            const at = cur ? rows.findIndex(r => r.i === cur[0]) : -1;
+            const to = at < 0 ? (d > 0 ? 0 : rows.length - 1) : at + d;
+            if (to < 0 || to >= rows.length) return;
+            cue([rows[to].i, rows[to].best], true);
+            const li = list.querySelector(`.ac-idea[data-i="${rows[to].i}"]`);
+            if (li) li.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        }
         const toggle = () => { if (!cur) return next(); if (!audioId) return cue(cur, true); audio.paused ? audio.play().catch(() => {}) : audio.pause(); };
         const seek = t => { if (isFinite(audio.duration)) audio.currentTime = Math.max(0, Math.min(audio.duration - 0.1, t)); };
 
         function paint(full) {
-            const q = view.queue, p = pos(), name = STATIONS[st.s] + (st.md ? ', most developed only' : '') + (st.d ? ` in ${st.d}` : '');
+            const q = view.queue, p = pos(), name = STATIONS[st.s] + (st.md ? ', most developed only' : '') + (st.d ? ` in ${st.mo ? MONTHS[st.mo - 1] + ' ' : ''}${st.d}` : '');
             D('count').textContent = `${name}: ${p >= 0 ? p + 1 : '–'} of ${q.length}`;
             D('shuffle').setAttribute('aria-pressed', shuffle);
             const n = upNext(), nx = n && (!cur || n !== id(...cur)) ? unid(n) : null;
@@ -391,10 +408,12 @@
             if (s) { st.s = s.dataset.s; return commit(true); }
             if (e.target.closest('#ac-md')) { st.md = !st.md; return commit(true); }
             if (e.target.closest('#ac-more')) { moreOpen = !moreOpen; return render(); }
-            if (e.target.closest('#ac-clear')) { Object.assign(st, { s: 'everything', md: false, d: 0, n: '', m: '', t0: lo, t1: hi, q: '' }); moreOpen = false; return commit(true); }
+            if (e.target.closest('#ac-clear')) { Object.assign(st, { s: 'everything', md: false, d: 0, mo: 0, n: '', m: '', t0: lo, t1: hi, q: '' }); moreOpen = false; return commit(true); }
             const y = e.target.closest('.ac-yr');
-            if (y) { st.d = +y.dataset.y; return commit(true); }
-            if (e.target.closest('.ac-all')) { st.d = 0; return commit(true); }
+            if (y) { st.d = +y.dataset.y; st.mo = 0; return commit(true); }
+            const mb = e.target.closest('.ac-mo');
+            if (mb) { st.mo = +mb.dataset.mo; return commit(true); }
+            if (e.target.closest('.ac-all')) { if (st.mo) st.mo = 0; else st.d = 0; return commit(true); }
             const ik = e.target.closest('.ac-ikey');
             if (ik) { const [n, m] = ik.dataset.k.split(' '); const same = st.n === n && st.m === m; st.n = same ? '' : n; st.m = same ? '' : m; moreOpen = true; return commit(true); }
             const k = e.target.closest('button.ac-k');
@@ -415,12 +434,13 @@
         const spaceIsOurs = e => { const t = e.target instanceof Element ? e.target : document.body;
             return e.key === ' ' && !e.metaKey && !e.ctrlKey && !e.altKey && !t.closest('input, textarea, select, [contenteditable], audio, video') && (t === document.body || spaceVia === 'pointer'); };
         document.addEventListener('keydown', e => { if (spaceIsOurs(e)) { e.preventDefault(); e.stopPropagation(); toggle(); } }, true);
-        // rad.io's keys: space plays/pauses, ←/→ seek 10s (with shift: previous/next), n/p next/previous, s shuffle
+        // keys: ↓/↑ next/previous song down the list, ←/→ seek 10s (with shift: previous/next in the queue), n/p next/previous, s shuffle (space: above)
         document.addEventListener('keydown', e => {
             const el = e.target instanceof Element ? e.target : document.body;
             if (e.key === 'Escape' && open) { const i = open.i; open = null; commit(false); const t = list.querySelector(`.ac-title[data-o="${i}"]`); t && t.focus(); return; }
             if (e.metaKey || e.ctrlKey || e.altKey || el.closest('input, textarea, select')) return;
-            if (e.key === 'ArrowRight') { e.preventDefault(); e.shiftKey ? next() : seek(audio.currentTime + 10); }
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); step(e.key === 'ArrowDown' ? 1 : -1); }
+            else if (e.key === 'ArrowRight') { e.preventDefault(); e.shiftKey ? next() : seek(audio.currentTime + 10); }
             else if (e.key === 'ArrowLeft') { e.preventDefault(); e.shiftKey ? prev() : seek(audio.currentTime - 10); }
             else if (e.key === 'n') next();
             else if (e.key === 'p') prev();
