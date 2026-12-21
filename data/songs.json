@@ -611,15 +611,6 @@
         },
         {
           "date": "2021",
-          "title": "the idea",
-          "note": "under a minute of it, exact date unknown",
-          "src": "../audio/versions/hard-hitter/05-the-idea.mp3",
-          "kind": "demo",
-          "seconds": 54,
-          "bytes": 1089306
-        },
-        {
-          "date": "2021",
           "title": "simplified",
           "note": "the demo at 5:30, simplified",
           "src": "../audio/versions/hard-hitter/02-simplified.mp3",
