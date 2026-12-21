@@ -8,6 +8,7 @@
     "lyrics": "each day\nmarks a new season of time\nthis breaching heart of mine\nwill gladly take it's errant costume\nbelieve me\ni know i'll get left behind\ni'm travelling light this time\ni'm shedding all my father's papers\nnow\n\ntake one small building\nand throw it in the national park\nlearn the view off by heart\ntake one great idea\nand let it look over itself\nfrom myriad dimensions\n\nangry\ni'm angry\nbut i'm still here\nand i'm old enough to handle it\nif only\nyou could hear me\ni would keep this dream alive\nbuild this satellite\n\nnow i know\nlove is like a paper plane\nfolded in symmetry\nimpossible to know if it will\nglide or break\ni couldn't have asked for more\ni'm desolate and grateful\ndesolate and grateful for you\nnow",
     "details": {
       "track": {
+        "composition_date": "january 25, 2026",
         "recording_date": "january 25, 2026",
         "release_date": "february 7, 2026"
       }
@@ -138,6 +139,24 @@
           "kind": "demo",
           "seconds": 46,
           "bytes": 736961
+        },
+        {
+          "date": "2021-03-11",
+          "title": "wherever the algorithm takes us, longer",
+          "note": "that night, over two minutes of it",
+          "src": "../audio/versions/bad-fortune/05-wherever-the-algorithm-takes-us-longer.mp3",
+          "kind": "demo",
+          "seconds": 132,
+          "bytes": 2645159
+        },
+        {
+          "date": "2021-03-11",
+          "title": "hold my head up",
+          "note": "the same take built into a full arrangement, under another title",
+          "src": "../audio/versions/bad-fortune/06-hold-my-head-up.mp3",
+          "kind": "demo",
+          "seconds": 228,
+          "bytes": 4555232
         },
         {
           "date": "2023-08-09",
@@ -589,6 +608,15 @@
           "kind": "demo",
           "seconds": 202,
           "bytes": 3233855
+        },
+        {
+          "date": "2021",
+          "title": "the idea",
+          "note": "under a minute of it, exact date unknown",
+          "src": "../audio/versions/hard-hitter/05-the-idea.mp3",
+          "kind": "demo",
+          "seconds": 54,
+          "bytes": 1089306
         },
         {
           "date": "2021",
@@ -1291,6 +1319,15 @@
           "bytes": 4231143
         },
         {
+          "date": "2024-05-11",
+          "title": "second pass",
+          "note": "the next day",
+          "src": "../audio/versions/the-one-we-didnt-get-to-record-with-steve-albini/06-the-next-day.mp3",
+          "kind": "demo",
+          "seconds": 261,
+          "bytes": 5229714
+        },
+        {
           "date": "2024-05-16",
           "title": "demo, 16 may",
           "note": "the arrangement at its longest",
@@ -1880,6 +1917,7 @@
     "chords": "key: e minor\n\n[intro]\nEm7  Em  G  Em  E  G  E  Em  G  Em\nG  Am  Em  C\n\n         G\nthere's a method to her madness\n D            C\na logic i cannot shake\n              G\na stillness in her sadness\n D               C\na smile that never breaks\n                G              D                  Am\nshe tied me to an oak tree and left me there to die\n     C            Bm        G                Am\nthree wolves feasted upon me and left my bones to dry\n\n[break]  Em  G  Gmaj7  G  C\n\n           G\nthe laws are drawn in silence\n     D            C\nthese towers bought in blood\n              G\nshe counts the coins of conquest\n     D        C Cmaj7\nwhile bodies sink in mud\nC            G              D                  Am\nshe tied me to an oak tree and left me there to die\nC            Bm             D              Am\nthe wolves feasted upon me and kept my will denied\n\n[break]  Em  Em7  Em  G  Gmaj7  Am  Em  Em7  Em  G\n         Gmaj7  G  Cmaj7  C  Cmaj7  C\n\n               G\nthey stripped the soil to nothing\n D            C\nturned solace into war\n            G\nshe hums an old police song\n D           C\nand always asks for more\n                G              D                  Am\nshe tied me to an oak tree and left me there to die\n     C            Bm         D                Am\nthe wolves feasted upon me and kept my name alive\n     C            Bm         D            C\nthe wolves feasted upon me and kept my name alive",
     "details": {
       "track": {
+        "composition_date": "february 11, 2025",
         "release_date": "november 13, 2026",
         "key": "e minor",
         "bpm": "123",
@@ -2225,6 +2263,15 @@
           "bytes": 1735065
         },
         {
+          "date": "2021-02-25",
+          "title": "uh",
+          "note": "a different take from the same day",
+          "src": "../audio/versions/unholy-communion/05-uh.mp3",
+          "kind": "demo",
+          "seconds": 193,
+          "bytes": 3862465
+        },
+        {
           "date": "2021",
           "title": "arranged",
           "note": "the 2021 arrangement, at 5:15",
@@ -2467,6 +2514,7 @@
     "lyrics": "i've done the hard work\nhandsomely\ntearing through\nacres of new copper wire\nyou've done the hard yards\ncan't you see?\nslamming through\ninnocence's jury fires\n\nlet the making be enough\nlet the making be enough\nlet the making be enough\n\ni've done the hard work\nhandsomely\ntearing through\nacres of new copper wire\nyou've done the hard yards\ncan't you see?\nslamming through\ninnocence's jury fires\n\nlet the making be enough\nlet the making be enough\nlet the making be enough\n\nwe don't need any distance to tell\nthat we're more than familiar\nmove your furniture over to mine\nwe'll be the last of the pilgrims\nas we dance on the balls of our feet\nwe'll be tapped out and worthless\nto be radical is to ignore\nthat which is fearful or complex\n\nthat which is fearful or complex\nthat which is fearful or complex\nthat which is fearful or complex\n\nwe don't need any distance to tell\nthat we're more than familiar\nmove your furniture over to mine\nwe'll be the last of the pilgrims\nas we dance on the balls of our feet\nwe'll be tapped out and worthless\nto be radical is to ignore\nthat which is fearful or complex",
     "details": {
       "track": {
+        "composition_date": "may 6, 2023",
         "key": "e minor",
         "bpm": "140",
         "isrc": "gxdwy2600009"
@@ -2485,6 +2533,10 @@
     "artwork": null,
     "audio": "jets-to-oblivia/late-stage-capitalismz.mp3",
     "lyrics": "step one pretend they're not there\npretend the shadows under your ribs\nare the shadows from the venetian blinds\nhe's eating rice in his maga hat shipped from guangdong\nshe's feeling fly in her protest tee from bangladesh\ni am writing this song\non a box that will kill the planet\ni'm going crazy for that\nlate-stage capitalism\nlate-stage capitalism\nmy mind has been algor-arithmed\nby late-stage capitalism\n\nstep two buy a book on mindfulness\ndon't open it\nleave on the nightstand\nlike a paper crucifix\ni'm clicking buy on some boots that i want but don't need\ndoomscrolling past the new person i was meant to be\ni am rounding up my cart\nfor the recommended charity donation\ni'm going crazy for that\nlate-stage capitalism\nlate-stage capitalism\nmy mind has been algor-arithmed\nby late-stage capitalism\n\nterminal decline\nterminal decline\ni don't care about what you need\ni just want what's mine\nhere's a new course\nthat will optimize your crypto-trading\nwhile you're cleansing your chakras\nwith rocks cut from a congolese pit\ni can type on my phone\nwith two thumbs\nwithout even looking\ni'm going crazy for that\nlate-stage capitalism\nlate-stage capitalism\nmy mind has been algor-arithmed\nby late-stage capitalism\n\nstep 3\nbreathe in\nbreathe out",
-    "details": {}
+    "details": {
+      "track": {
+        "composition_date": "november 29, 2025"
+      }
+    }
   }
 }

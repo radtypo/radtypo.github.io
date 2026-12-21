@@ -130,8 +130,7 @@ def cmd_add(a):
     if folder != title.replace('/', ' & '):
         sys.exit(f"album_club: the file is in '{folder}', not the folder for '{title}'")
     if not src.name.startswith(a.date):
-        sys.exit(f"album_club: the original's name must start with its date ({a.date}); rename it on Drive "
-                 "(and in the inventory sheet) first")
+        sys.exit(f"album_club: the original's name must start with its date ({a.date}); rename it on Drive first")
     if re.search(r'\b(memo|phone)\b', a.note):
         sys.exit("album_club: don't call a recording a memo or phone recording: say what stage it shows")
 

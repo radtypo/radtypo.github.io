@@ -186,6 +186,16 @@
    "sha256": "8c7045e1e6fa48736db2d76892f32a71ada86f70ba345e6cebc2c22d13854771",
    "mtime": 1797669855
   },
+  "audio/versions/bad-fortune/05-wherever-the-algorithm-takes-us-longer.mp3": {
+   "bytes": 2645159,
+   "sha256": "c8c46edf323e98739de28363369fcac6f5dd428154f19d9c0610c2c86f6c060f",
+   "mtime": 1797857081
+  },
+  "audio/versions/bad-fortune/06-hold-my-head-up.mp3": {
+   "bytes": 4555232,
+   "sha256": "d9bfc8e52dae89f9a789c16efe89a8cbaa73745f5e8c82cd85814306db066915",
+   "mtime": 1797857083
+  },
   "audio/versions/birthday-cake/01-enriched-bread.mp3": {
    "bytes": 998615,
    "sha256": "62d1b0ab2b40cb377fa4afd9d7318678a6765deb62903619b48902b3512fe142",
@@ -275,6 +285,11 @@
    "bytes": 5872431,
    "sha256": "81a1d950776b5f14e6bd21380f13e180f30dfb5a80c14e40691e0a748671dd3d",
    "mtime": 1797671048
+  },
+  "audio/versions/hard-hitter/05-the-idea.mp3": {
+   "bytes": 1089306,
+   "sha256": "02df534ad8c7a473cb49b1a4af43e538eb7bb20f45cd377966a9dfbf8cb3ab8a",
+   "mtime": 1797857090
   },
   "audio/versions/it-aint-pretty/01-a-new-arrangement.mp3": {
    "bytes": 4802885,
@@ -446,6 +461,11 @@
    "sha256": "6fde9df3aa0b9a9b585d0c1bc5ba9be15633af8ee87ef3d02fe742e6b6cdb345",
    "mtime": 1797669883
   },
+  "audio/versions/the-one-we-didnt-get-to-record-with-steve-albini/06-the-next-day.mp3": {
+   "bytes": 5229714,
+   "sha256": "b3e1b791112842b690ae230258fcfd565c8ea2aab13194cee55edfd10553bf94",
+   "mtime": 1797857087
+  },
   "audio/versions/think-of-a-colour/01-first-demo.mp3": {
    "bytes": 7593908,
    "sha256": "880e8763ca8570410fa4b915f855ee2a9631c5809fa3113cf77476ef205e9b4d",
@@ -495,6 +515,11 @@
    "bytes": 5663459,
    "sha256": "6fdb427adce88e73fbd83cb11330a6503401e997a1941f741a5bb3728daf785a",
    "mtime": 1797671594
+  },
+  "audio/versions/unholy-communion/05-uh.mp3": {
+   "bytes": 3862465,
+   "sha256": "d3652eea63bf058c97ba30697e2b1d394d3f46a29539ee388311caf2ccbdac65",
+   "mtime": 1797857089
   },
   "audio/versions/vulture-in-the-snow/01-ad-lib-run-through.mp3": {
    "bytes": 10809799,
