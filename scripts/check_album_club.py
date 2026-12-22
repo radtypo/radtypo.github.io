@@ -39,6 +39,8 @@ def main():
         for r in i['recordings']:
             if not os.path.exists(os.path.join(ROOT, r['src'].lstrip('/'))):
                 problems.append(f"{i['title']} {r['date']}: audio missing ({r['src']})")
+            if r.get('video') and not os.path.exists(os.path.join(ROOT, r['video'].lstrip('/'))):
+                problems.append(f"{i['title']} {r['date']}: video missing ({r['video']})")
     photos = [i.get('photo') for i in ideas]
     for p in {p for p in photos if photos.count(p) > 1}:
         problems.append(f'photo used by more than one idea: {p}')

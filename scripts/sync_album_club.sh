@@ -10,7 +10,7 @@
 # has no original in the Music Archive (or a file, photo or record track is missing).
 #
 # Unlike sync_media.sh this does delete, but only inside album-club/audio/ and
-# album-club/images/: an idea taken out here (not Andrew's, dropped) comes off the Pi too.
+# album-club/images/ and album-club/video/: an idea taken out here (not Andrew's, dropped) comes off the Pi too.
 set -eu
 cd "$(dirname "$0")/.."
 PI="${PI:-andrewferris@100.80.234.44}"
@@ -20,11 +20,14 @@ DRY=""
 
 # never send a broken list, or anything without its original in the Music Archive on Drive
 python3 scripts/check_album_club.py
-ssh "$PI" "mkdir -p $WEBROOT/album-club/audio $WEBROOT/album-club/images"
+ssh "$PI" "mkdir -p $WEBROOT/album-club/audio $WEBROOT/album-club/images $WEBROOT/album-club/video"
 # shellcheck disable=SC2086
 rsync -a $DRY --delete album-club/audio/ "$PI:$WEBROOT/album-club/audio/"
 # shellcheck disable=SC2086
 rsync -a $DRY --delete album-club/images/ "$PI:$WEBROOT/album-club/images/"
+mkdir -p album-club/video
+# shellcheck disable=SC2086
+rsync -a $DRY --delete album-club/video/ "$PI:$WEBROOT/album-club/video/"
 # shellcheck disable=SC2086
 rsync -a $DRY album-club/album-club.json album-club/records.json "$PI:$WEBROOT/album-club/"
 if [ -z "$DRY" ]; then

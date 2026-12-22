@@ -7,7 +7,7 @@
 // A year on the timeline narrows the list and the queue to that year and zooms the timeline to months.
 // State lives in the address (#s=forgotten&md=1&d=2024&n=d&m=minor&t=90-120&q=…), so links and the back button work.
 // A recording known only by its year carries "approx": true: it sits at the middle of its year and shows just the year.
-// One <audio> per recording, made on first use. Recordings sharing a `group` are the same take: switching between them keeps your place
+// One <audio> per recording, made on first use (a <video> for a recording with `video`: it plays in place of the photo, no controls of its own). Recordings sharing a `group` are the same take: switching between them keeps your place
 // (with `offset`), crossfading over 150ms, or showing "buffering" while the old one plays on until the new file is ready.
 (function () {
     const MONTHS = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
@@ -220,7 +220,9 @@
         const els = new Map();
         function el(rid) {
             if (els.has(rid)) return els.get(rid);
-            const a = new Audio(); a.preload = 'metadata'; a.src = recOf(rid).src;
+            const r = recOf(rid), a = r.video ? document.createElement('video') : new Audio();
+            if (r.video) { a.playsInline = true; a.setAttribute('playsinline', ''); a.setAttribute('aria-label', 'video of this recording'); a.addEventListener('click', () => toggle()); }
+            a.preload = 'metadata'; a.src = r.video || r.src;
             ['play', 'pause', 'loadedmetadata', 'waiting', 'playing'].forEach(e => a.addEventListener(e, () => paint(false)));
             a.addEventListener('ended', () => { if (a === audio && !pending) next(); });
             els.set(rid, a); return a;
@@ -326,7 +328,12 @@
                     if (idea.photo) { img.src = idea.photo; $('ac-bar-img').src = idea.photo; } else { img.removeAttribute('src'); $('ac-bar-img').removeAttribute('src'); }
                     void art.offsetWidth; art.classList.add('drift');
                 }
-                D('sub').innerHTML = `${esc(stage(r))}, ${day(r)}<br>~${r.bpm} bpm, ~${esc(idea.key)}${r.wt ? `, working title: ${esc(r.wt)}` : ''}${idea.link ? ` · <a href="${esc(idea.link.href)}">${esc(idea.link.text)}</a>` : ''} · <a href="${esc(r.src)}" download>mp3</a>`;
+                // a video recording shows itself in place of the photo
+                const vid = r.video ? el(id(...cur)) : null;
+                art.querySelectorAll('video').forEach(v => v !== vid && v.remove());
+                if (vid && vid.parentNode !== art) art.append(vid);
+                art.classList.toggle('has-video', !!vid); $('sk-deck').classList.toggle('has-video', !!vid);
+                D('sub').innerHTML = `${esc(stage(r))}, ${day(r)}<br>~${r.bpm} bpm, ~${esc(idea.key)}${r.wt ? `, working title: ${esc(r.wt)}` : ''}${idea.link ? ` · <a href="${esc(idea.link.href)}">${esc(idea.link.text)}</a>` : ''} · <a href="${esc(r.src)}" download>mp3</a>${r.video ? ` · <a href="${esc(r.video)}" download>mp4</a>` : ''}`;
             }
             D('art').classList.toggle('still', audio.paused);
             const d = isFinite(audio.duration) ? audio.duration : r.seconds, t = audio.currentTime || 0;

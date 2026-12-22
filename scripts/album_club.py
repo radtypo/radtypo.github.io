@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Album club tools: add a recording, recompute keys, check and add a photo.
 
-    album_club.py add SOURCE --date YYYY-MM-DD --note "first pass" [--title IDEA] [--wt NAME] [--approx]
+    album_club.py add SOURCE --date YYYY-MM-DD --note "first pass" [--title IDEA] [--wt NAME] [--approx] [--video]
     album_club.py keys
     album_club.py photo IMAGE --title IDEA [--name rta-20260920-157] [--check-only]
 
@@ -18,6 +18,9 @@ add: SOURCE must be the original in the Music Archive on Drive (Drive is the mas
   at 128k with no metadata, to album-club/audio/<slug>/<date>.mp3. The tempo is measured on the
   middle 90s and folded to the idea's other recordings (half/double); the idea's key is recomputed
   from all its recordings. A new idea also needs a photo (see photo) before the sync will send it.
+  --video (SOURCE is a video, e.g. one showing the chords): also makes album-club/video/<slug>/<date>.mp4,
+  untrimmed, at most 720px on its short side, H.264 with the same levelled audio and no metadata, and sets the
+  recording's "video"; the page then plays it in place of the photo. The mp3 is still made (key, tempo, download).
 keys: recompute every idea's key from all its recordings (slow: run after a batch of adds).
 photo: a photo must be exclusive to album club: never a photo, crop or other frame of a moment the
   main site (or another album club idea) already shows. Checked two ways: a difference hash over the
@@ -136,7 +139,7 @@ def cmd_add(a):
 
     ideas = load()
     idea = next((i for i in ideas if i['title'] == title), None)
-    slug = (Path(idea['recordings'][0]['src']).parent.name if idea else slugify(title))
+    slug = (Path(idea['recordings'][0]['src']).parent.name if idea and idea['recordings'] else slugify(title))
     out = AC / 'audio' / slug
     out.mkdir(parents=True, exist_ok=True)
     name, k = f'{a.date}.mp3', 1
@@ -169,6 +172,14 @@ def cmd_add(a):
         mid = len(seg) // 2
         seg = seg[max(0, mid - 45 * sr):mid + 45 * sr]
         bpm = float(np.atleast_1d(librosa.beat.beat_track(y=seg, sr=sr, hop_length=128)[0])[0])
+        if a.video:
+            vout = AC / 'video' / slug
+            vout.mkdir(parents=True, exist_ok=True)
+            vname = name[:-4] + '.mp4'
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(src), '-vf', "scale='if(gt(iw,ih),-2,min(720,iw))':'if(gt(iw,ih),min(720,ih),-2)'", '-af', af,
+                            '-map_metadata', '-1', '-map_chapters', '-1', '-c:v', 'libx264', '-crf', '23', '-preset', 'slow',
+                            '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-ar', '44100', '-movflags', '+faststart',
+                            str(vout / vname)], check=True)
 
     if idea is None:
         idea = {'title': title, 'recordings': []}
@@ -182,6 +193,8 @@ def cmd_add(a):
         rec['wt'] = a.wt
     if a.approx:
         rec['approx'] = True
+    if a.video:
+        rec['video'] = f'/album-club/video/{slug}/{vname}'
     idea['recordings'] = sorted(idea['recordings'] + [rec], key=lambda r: r['date'])
     idea['key'], idea['key_margin'] = key_of([chroma(r['src'])[1:] for r in idea['recordings']])
     save(ideas)
@@ -291,6 +304,7 @@ def main():
     p.add_argument('--title')
     p.add_argument('--wt', help='working title')
     p.add_argument('--approx', action='store_true', help='only the year is known (date as YYYY-01-01)')
+    p.add_argument('--video', action='store_true', help='the source is a video: keep it, shown in place of the photo')
     sub.add_parser('keys', help="recompute every idea's key")
     p = sub.add_parser('photo', help='check a photo is exclusive, then make it an idea\'s photo')
     p.add_argument('image')
