@@ -1,6 +1,6 @@
 import sys,os,json,subprocess,hashlib,numpy as np
 from scipy.signal import lfilter,fftconvolve,iirpeak,butter,sosfilt
-S='/tmp/claude-0/s/531744531437/scratchpad/ear-names';G='/tmp/claude-0/s/531744531437/scratchpad/gig'
+S=os.environ['EAR_WORK'];G=os.environ['GIG_WORK']
 M=json.load(open(G+'/manifest.json'));SR=22050
 def dec(f,af=None):
     r=subprocess.run(['ffmpeg','-v','error','-i',f]+(['-af',af] if af else [])+['-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True);assert not r.returncode,r.stderr
