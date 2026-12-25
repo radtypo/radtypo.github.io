@@ -1,8 +1,8 @@
 // The ear, part 4: from a gig's features to a set list, with doubt shown. The matches say which song;
 // the stretches of music (sound.js) say where songs begin and end.
-import { FPS } from './features.js'; import { align, segment, DEFAULTS, repeats, echoes, KEYS } from './match.js'; import { describe, stretches } from './sound.js'; import { starts } from './starts.js';
+import { FPS, transpose } from './features.js'; import { align, segment, DEFAULTS, repeats, echoes, KEYS } from './match.js'; import { describe, stretches } from './sound.js'; import { starts, fits } from './starts.js';
 const RIVAL = DEFAULTS.rival;
-export const LIMITS = { sure: 22, margin: 18, firm: 60, cover: 0.35, once: 1, bridge: 24, minUnknown: 30, hold: 24, holdMargin: 12, hint: 15, hintMargin: 8, dip: 0, top: 100, longest: 330, faint: 14, same: -1.6, reach: 45, rise: 4, intro: -1.2, hush: 12, din: 0.3, faintly: -2.2, pa: 5, again: 35, pause: 45, echo: 25, apart: 40, whole: 150, thin: 2.9, thinner: 0.5, starts: true };
+export const LIMITS = { sure: 22, margin: 18, firm: 60, cover: 0.35, once: 1, bridge: 24, minUnknown: 30, hold: 24, holdMargin: 12, hint: 15, hintMargin: 8, dip: 0, top: 100, longest: 330, faint: 14, same: -1.6, reach: 45, rise: 4, intro: -1.2, hush: 12, din: 0.3, faintly: -2.2, pa: 5, again: 35, pause: 45, stretch: 1.6, goes: 0.5, echo: 25, apart: 40, whole: 150, thin: 2.9, thinner: 0.5, starts: true };
 
 export function identify(gig, refs, { opt = {}, limits = {}, progress } = {}) {
   const al = listen(gig, refs, opt, { ...LIMITS, ...limits }, progress), segs = segment(al); return { ...settle(gig, refs, structuredClone(segs), limits, al), align: al };
@@ -69,7 +69,7 @@ export function settle(gig, refs, segs, limits = {}, own = null) {
   songs.forEach((o, i) => {
     const s = held[i], next = songs[i + 1]?.start ?? end, left = s.end + Math.max(0, refLen(refs, s) - s.refEnd);
     let k = M.findLastIndex(m => m.a < s.end - 8), stop = k >= 0 && M[k].b > s.end ? M[k].b : k >= 0 ? Math.max(M[k].b, s.end - 6) : s.end;
-    while (k >= 0 && M[k + 1] && !M[k + 1].cut && M[k + 1].a - M[k].b < 12 && left > M[k + 1].a + 5 && M[k + 1].a < next - 5) stop = M[++k].b;
+    while (k >= 0 && M[k + 1] && !M[k + 1].cut && M[k + 1].a - M[k].b < 12 && left > M[k + 1].a + 5 && M[k + 1].a < next - 5 && (!own?.R || goesOn(own, refs, s, M[k + 1].a, Math.min(M[k + 1].b, next), L))) stop = M[++k].b;
     if (stop - left > 75) stop = snap(loud, left, left - 6, left + 15, false);
     o.end = Math.max(o.start + 1, Math.min(stop, next));
   });
@@ -93,7 +93,7 @@ export function settle(gig, refs, segs, limits = {}, own = null) {
     }
   };
   for (const s of songs) { rest(at, s.start); out.push(s); at = s.end; } rest(at, end);
-  if (own && L.again) gather(out, M, own, L);
+  if (own && L.again) gather(out, M, own, L, refs);
   // a modest match over a small part of a long stretch is as likely to be a borrowed chord run as the song
   for (const o of out) if (o.sure && o.score < L.firm) { const [a, b] = o.matched; if (b - a < 40 && b - a < L.cover * (o.end - o.start)) { o.sure = false; o.song = null; } }
   if (own && L.starts) starts(gig, refs, own, snd, out);
@@ -118,14 +118,16 @@ function part(M, e, own, known, L) {
 }
 // Pieces of one song parted by a stop or a breakdown play the same music, so put them together again. A piece
 // too short to stand alone counts too; two sure names are never joined.
-function gather(out, M, own, L) {
+function gather(out, M, own, L, refs) {
+  // two songs by one band can share a chord run: a name does not carry on far past what its match and its recording allow
+  const swallow = (p, q) => { const s = p.sure ? p : q.sure ? q : null, len = s ? Math.max(...refs.map((r, i) => r.song === s.song ? refLen(refs, { ref: i }) : 0)) : 0; return !!s && q.end - p.start > L.stretch * len && (s === p ? q.end - s.matched[1] - Math.max(0, len - s.ref[1]) : s.matched[0] - s.ref[0] - p.start) > 75; };
   const F = x => Math.round(x * FPS), like = (p, q, need = L.again) => q.start - p.end < L.pause && repeats(own, F(p.start), F(p.end), F(q.start), F(q.end)) >= need;
   const loose = M.filter(m => m.b - m.a > 8).flatMap(m => { let g = [{ start: m.a, end: m.b }]; for (const o of out) g = g.flatMap(x => o.end <= x.start || o.start >= x.end ? [x] : [{ start: x.start, end: o.start }, { start: o.end, end: x.end }].filter(y => y.end - y.start > 8)); return g; }).map(x => ({ ...x, loose: true }));
   const all = [...out, ...loose].sort((a, b) => a.start - b.start), kept = [];
   for (const q of all) {
     const p = kept.at(-1);
     const hint = p && (p.sure !== q.sure) && p.guess && p.guess === q.guess && q.start - p.end < 12 && (p.sure ? q : p).score > 0;
-    if (p && !(p.sure && q.sure) && (hint || like(p, q))) {
+    if (p && !(p.sure && q.sure) && (hint || !swallow(p, q) && like(p, q))) {
       const k = p.loose || (!q.loose && (q.sure > p.sure || (q.sure === p.sure && q.score > p.score))) ? q : p; kept[kept.length - 1] = { ...k, start: p.start, end: q.end };
     } else kept.push(q);
   }
@@ -147,6 +149,14 @@ function quiet(M, snd, e, L) {
     }
     if (at >= 0) m.a = at / F;
   });
+}
+// after a pause, does the music still play this song, by its recording or by the rest of it tonight, better than it plays most others?
+// A few seconds are too short to tell, and are taken to belong to it.
+function goesOn(own, refs, s, from, to, L) {
+  const a = Math.round(from * FPS), b = Math.round(to * FPS); if (b - a < 12 * FPS) return true;
+  const mine = [fits(own, a, b, own.G, Math.round(s.start * FPS), Math.round(s.end * FPS))[0]], other = [];
+  own.R.forEach((r, i) => { if (refs[i].song === s.song) mine.push(fits(own, a, b, transpose(r, s.rot || 0), 0, r.n)[0]); else if (r.n > 60) other.push(fits(own, a, b, r, 0, r.n)[0]); }); if (other.length < 4) return true;
+  let sum = 0; for (let i = 0; i < b - a; i++) sum += Math.max(...mine.map(v => v[i])) - middle(Float32Array.from(other, v => v[i]), 0, other.length); return sum / (b - a) > L.goes;
 }
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 // the thinnest three seconds between two times, and the moment the music comes back after them

@@ -5,12 +5,13 @@
 //   dip     how far the bass and low notes had fallen just before
 //   hit     a sudden change in the sound there
 //   turn    notes that change from what went before
+//   tilt    more bass against the voice range in the ten seconds after than in the ten before: cheers and talk are all middle
 //   told    what the recording says: its own beginning, carried back along the match
 //   first   the start the stretches of music gave (identify.js)
 // body and first are set by hand; the others were fitted to simulated gigs (test/starts-fit.py). The scores make a
 // chance for each moment, and so a doubt: a start whose neighbourhood holds little of the chance is worth a check.
 import { FPS, DIM, SND, transpose } from './features.js';
-export const WEIGHTS = { body: 3.5, step: 0.95, dip: 3.89, hit: 2.18, turn: 2.85, told: 0.38, first: 1.5 }, DOUBT = 0.7;
+export const WEIGHTS = { body: 3.5, step: 0.95, dip: 3.89, hit: 2.18, turn: 2.85, tilt: 1.1, told: 0.38, first: 1.5 }, DOUBT = 0.7;
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, sum = v => { const c = new Float64Array(v.length + 1); for (let i = 0; i < v.length; i++) c[i + 1] = c[i] + v[i]; return c; };
 const middle = v => { const q = [...v].sort((x, y) => x - y), n = q.length; return n ? (q[(n - 1) >> 1] + q[n >> 1]) / 2 : 0; };
 
@@ -47,6 +48,8 @@ export function cues(gig, refs, own, snd, s, prev) {
   const deep = middle(low.subarray(Math.min(n - 20, H))), jolt = Float64Array.from({ length: n }, (_, i) => S[(a + i) * SND + 12]), calm = middle(jolt), C = sum(low), T = new Float64Array((n + 1) * DIM);
   for (let i = 0; i < n * DIM; i++) T[i + DIM] = T[i] + own.G.f[a * DIM + i];
   const turn = i => { if (i < 4 || i >= n - 6) return 0; let u = 1e-9, v = 1e-9, w = 0; for (let d = 0, p = i * DIM; d < DIM; d++) { const g = T[p + d] - T[p - 4 * DIM + d], h = T[p + 6 * DIM + d] - T[p + d]; u += g * g; v += h * h; w += g * h; } return 1 - w / Math.sqrt(u * v); };
+  const TW = 10 * F, tone = Float64Array.from({ length: n }, (_, i) => { const p = (a + i) * SND, l = Math.max(-30, snd.level[a + i]), w = k => 10 ** ((l + S[p + k]) / 10); return Math.log10((1e-4 + w(1) + w(2) + w(3)) / (1e-4 + w(4) + w(5))); }), A = sum(tone), Q = sum(tone.map(x => x * x));
+  const tilt = i => { const x = Math.max(0, i - TW), y = Math.min(n, i + TW), u = Math.max(1, i - x), v = Math.max(1, y - i), p = (A[i] - A[x]) / u, q = (A[y] - A[i]) / v; return clamp((q - p) / Math.sqrt((Math.max(0, (Q[i] - Q[x]) / u - p * p) + Math.max(0, (Q[y] - Q[i]) / v - q * q)) / 2 + 0.02), -4, 4) / 2; };
   let told = () => 0;
   if (named) {
     const [g0, g1] = s.matched, [r0, r1] = s.ref, est = g0 - r0 * clamp((g1 - g0) / Math.max(1, r1 - r0), 0.93, 1.07), near = 0.7 * Math.exp(-r0 / 40), before = (t, c, l) => t < c ? Math.exp((t - c) / l) / l : 0, bump = (t, c) => Math.exp(-Math.abs(t - c) / 2) / 4;
@@ -55,7 +58,7 @@ export function cues(gig, refs, own, snd, s, prev) {
   const from = prev ? Math.max(prev.start + 20, Math.min(prev.sure && prev.matched ? prev.matched[1] - 8 : prev.start + 20, s.start - 10)) : 0, out = [];
   for (let i = 0; i < H; i++) {
     const t = (a + i) / F; if (t < from) continue; const j = Math.max(0, i - 2), was = i ? (C[i] - C[j]) / (i - j) : -30;
-    out.push({ t, body: body[i], step: like[1][i] - like[2][i], dip: clamp((deep - 3 - was) / 10, 0, 1.2), hit: jolt[i] - calm, turn: turn(i), told: told(t), first: Math.exp(-Math.abs(t - s.start)) });
+    out.push({ t, body: body[i], step: like[1][i] - like[2][i], dip: clamp((deep - 3 - was) / 10, 0, 1.2), hit: jolt[i] - calm, turn: turn(i), tilt: tilt(i), told: told(t), first: Math.exp(-Math.abs(t - s.start)) });
   }
   return out;
 }
