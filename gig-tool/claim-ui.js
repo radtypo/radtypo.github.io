@@ -28,7 +28,7 @@ function form() {
     field('kind of place', pick('c-kind', N, 'kind', [['unknown', 'not sure'], ['pub_club_small_venue', 'pub, club or small venue'], ['concert_venue', 'concert venue'], ['festival', 'festival'], ['other', 'something else']])),
     field('you were', pick('c-billing', N, 'billing', [['unknown', 'not sure'], ['headline', 'the headliner'], ['support', 'a support act'], ['equal_bill', 'on an equal bill'], ['only_act', 'the only act']])),
     field('did people pay to get in', pick('c-ticketed', N, 'ticketed', [['', 'not sure'], ['yes', 'yes'], ['no', 'no']])),
-    field('did you license your own songs for this gig yourselves?', pick('c-own', N, 'own_licence', [['', 'not sure'], ['no', 'no, the usual'], ['yes', 'yes']]))),
+    field('did you take your live rights back from PRS for this gig?', pick('c-own', N, 'own_licence', [['', 'not sure'], ['no', 'no, the usual'], ['yes', 'yes']]))),
     el('h3', { textContent: 'who wrote the songs' }), w,
     el('div', { className: 'form' }, field('are your own songs registered with PRS?', pick('c-reg-prs', F.registered, 'PRS', YN)), field('and with IMRO?', pick('c-reg-imro', F.registered, 'IMRO', YN))));
 }
