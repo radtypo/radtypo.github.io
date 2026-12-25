@@ -586,6 +586,36 @@
    "sha256": "ce27648724d1c2a6cc4d3cfbfe95c815c582bdf4a20d20be762a965d4e2bd184",
    "mtime": 1797669022
   },
+  "audio/versions/you-do-you/01-first-sketch.mp3": {
+   "bytes": 749520,
+   "sha256": "ff88a4e4981cdd4351243cc1dd61071999e895d01e16377647560976252bc97e",
+   "mtime": 1797855950
+  },
+  "audio/versions/you-do-you/02-demo.mp3": {
+   "bytes": 5022824,
+   "sha256": "961cada6965617d9e31fffc00b0144a4289d8c9065180c111d6fe54d4d696096",
+   "mtime": 1797855953
+  },
+  "audio/versions/you-do-you/03-the-long-version.mp3": {
+   "bytes": 6954840,
+   "sha256": "9abbfad945b6c6e962865b442014b9a711503ecae55e40ec8a4c69669943327d",
+   "mtime": 1797855957
+  },
+  "audio/versions/you-do-you/04-band-session.mp3": {
+   "bytes": 5737534,
+   "sha256": "10b176e127652b48aeefdca198e68aa5ceed067d2de2dc96d2c4f66e38c6d235",
+   "mtime": 1797855960
+  },
+  "audio/versions/you-do-you/05-mix-1.mp3": {
+   "bytes": 5411004,
+   "sha256": "6b697c301fc26a4e6401e803e39aa2a53d6530aafd57699ab9748cafd1b40f61",
+   "mtime": 1797855963
+  },
+  "audio/versions/you-do-you/06-album-mix-2.mp3": {
+   "bytes": 5409959,
+   "sha256": "7bfdad37031ba1d70fd6eb5199b54444129e0335c90990994cce28e49790fd6f",
+   "mtime": 1797855965
+  },
   "audio/vulture-in-the-snow.mp3": {
    "bytes": 10787005,
    "sha256": "adb9ffb428d8627966f63d7881660fe588604a193b534f1ac2923f917d4b9916",
@@ -615,6 +645,16 @@
    "bytes": 28472064,
    "sha256": "1605634b859ad89d2c8ce8aa8b4c34bf54f5b10cf81269928f5190a6fe8f6765",
    "mtime": 1796370947
+  },
+  "audio/you-do-you.mp3": {
+   "bytes": 10327878,
+   "sha256": "2536f8ae9a3bb27d4e0deb617bc12d40dfda806a7ed781ba243c2835b3458c62",
+   "mtime": 1797855529
+  },
+  "audio/you-do-you.wav": {
+   "bytes": 45896478,
+   "sha256": "7efc443b225edf26079ed1f8f937af4e8c28831021a1717e37e7ebfd9a54c3e7",
+   "mtime": 1797855526
   },
   "downloads/cheap-milk-what-price.pdf": {
    "bytes": 16193131,

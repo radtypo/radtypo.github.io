@@ -2494,16 +2494,104 @@
   },
   "you-do-you": {
     "title": "you do you",
-    "date": "2026",
+    "date": "2026-12-25",
     "artwork": "you-do-you-artwork-3.jpg",
     "audio": "you-do-you.mp3",
     "lyrics": "mama's still a siren\nrestless all the time\nwon't give in or listen\nafraid to have a son\nwho's trying to connect and\ntrying hard to feel\nneeds the grip of drama\nto make her life seem real\n\nstories of the city\nmake me feel so small\ndon't make out you hate me\nour graffiti can't be bought\ni wonder if i'll ever\nmake it out of here\nwhile you do you like always\nlike you've always done\n\nmama's still a siren\nrestless all the time\nwon't give in or listen\nafraid to have a son\nwho's trying to connect and\ntrying hard to feel\nneeds the grip of drama\nto make her life seem real\n\nstories of the city\nmake me feel so small\ndon't make out you hate me\nour graffiti can't be bought\ni wonder if i'll ever\nmake it out of here\nwhile you do you like always\nlike you've always done\n\n(chia seeds lightbulbs triple a batteries)\n(chia seeds lightbulbs triple a batteries)\n(chia seeds lightbulbs triple a batteries)\n\nstories of the city\nmake me feel so small\ndon't make out you hate me\nour graffiti can't be bought\ni wonder if i'll ever\nmake it out of here\nwhile you do you like always\nlike you've always done",
     "details": {
       "track": {
+        "composition_date": "november 9, 2023",
+        "release_date": "december 25, 2026",
         "key": "a minor",
         "bpm": "137",
         "isrc": "gxdwy2600008"
+      },
+      "credits": {
+        "engineering_production": "rad.typo",
+        "mixed_mastered": "caolán austin"
       }
+    },
+    "resources": [
+      {
+        "name": "mp3 download",
+        "url": "../audio/you-do-you.mp3"
+      },
+      {
+        "name": "wav download (16-bit / 44.1 kHz)",
+        "url": "../audio/you-do-you.wav"
+      }
+    ],
+    "versions": {
+      "title": "like you've always done",
+      "items": [
+        {
+          "date": "2023-11-11",
+          "title": "first sketch",
+          "note": "a voice note of the idea",
+          "src": "../audio/versions/you-do-you/01-first-sketch.mp3",
+          "kind": "demo",
+          "seconds": 37,
+          "bytes": 749520
+        },
+        {
+          "date": "2023-11-11",
+          "title": "demo",
+          "note": "later the same night",
+          "src": "../audio/versions/you-do-you/02-demo.mp3",
+          "kind": "demo",
+          "seconds": 251,
+          "bytes": 5022824
+        },
+        {
+          "date": "2024-04-12",
+          "title": "the long version",
+          "note": "before the band, at 5:48",
+          "src": "../audio/versions/you-do-you/03-the-long-version.mp3",
+          "kind": "demo",
+          "seconds": 348,
+          "bytes": 6954840
+        },
+        {
+          "date": "2024-04-14",
+          "title": "band session",
+          "note": "the first version with the band",
+          "src": "../audio/versions/you-do-you/04-band-session.mp3",
+          "kind": "rehearsal",
+          "seconds": 287,
+          "bytes": 5737534
+        },
+        {
+          "date": "2025-09-17",
+          "title": "mix 1",
+          "note": "the first mix of the recording",
+          "src": "../audio/versions/you-do-you/05-mix-1.mp3",
+          "kind": "mix",
+          "seconds": 271,
+          "bytes": 5411004
+        },
+        {
+          "date": "2026-06-24",
+          "title": "album mix 2",
+          "note": "the second mix for the album",
+          "src": "../audio/versions/you-do-you/06-album-mix-2.mp3",
+          "kind": "mix",
+          "group": "record",
+          "offset": -0.089,
+          "seconds": 270,
+          "bytes": 5409959
+        },
+        {
+          "date": "2026-12-25",
+          "title": "the release",
+          "note": "",
+          "src": "../audio/you-do-you.mp3",
+          "kind": "master",
+          "group": "record",
+          "offset": 0.0,
+          "seconds": 258,
+          "bytes": 10327878
+        }
+      ]
     }
   },
   "let-the-making-be-enough": {

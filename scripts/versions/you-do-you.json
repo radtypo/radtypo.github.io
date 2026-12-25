@@ -1,0 +1,57 @@
+{
+  "slug": "you-do-you",
+  "folder": "you do you",
+  "title": "like you've always done",
+  "items": [
+    {
+      "date": "2023-11-11",
+      "title": "first sketch",
+      "note": "a voice note of the idea",
+      "kind": "demo",
+      "source": "2023-11-11 you do you – voice note.m4a"
+    },
+    {
+      "date": "2023-11-11",
+      "title": "demo",
+      "note": "later the same night",
+      "kind": "demo",
+      "source": "B1. You Do You - Demo.m4a"
+    },
+    {
+      "date": "2024-04-12",
+      "title": "the long version",
+      "note": "before the band, at 5:48",
+      "kind": "demo",
+      "source": "Pre-Band Edit - 12_04_2024, 17.22.m4a"
+    },
+    {
+      "date": "2024-04-14",
+      "title": "band session",
+      "note": "the first version with the band",
+      "kind": "rehearsal",
+      "source": "You Do You - 14th April 2024_2.mp3"
+    },
+    {
+      "date": "2025-09-17",
+      "title": "mix 1",
+      "note": "the first mix of the recording",
+      "kind": "mix",
+      "source": "You Do You - Mix 1 170925 (1).mp3"
+    },
+    {
+      "date": "2026-06-24",
+      "title": "album mix 2",
+      "note": "the second mix for the album",
+      "kind": "mix",
+      "source": "You Do You - Mix 2 240626 2444.wav",
+      "sync": true
+    },
+    {
+      "title": "the release",
+      "note": "",
+      "kind": "master",
+      "source": "release",
+      "sync": true
+    }
+  ]
+}
