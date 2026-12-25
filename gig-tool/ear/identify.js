@@ -1,8 +1,8 @@
 // The ear, part 4: from a gig's features to a set list, with doubt shown. The matches say which song;
 // the stretches of music (sound.js) say where songs begin and end.
-import { FPS } from './features.js'; import { align, segment, DEFAULTS, repeats, echoes, KEYS } from './match.js'; import { describe, stretches } from './sound.js';
+import { FPS } from './features.js'; import { align, segment, DEFAULTS, repeats, echoes, KEYS } from './match.js'; import { describe, stretches } from './sound.js'; import { starts } from './starts.js';
 const RIVAL = DEFAULTS.rival;
-export const LIMITS = { sure: 22, margin: 18, firm: 60, cover: 0.35, once: 1, bridge: 24, minUnknown: 30, hold: 24, holdMargin: 12, hint: 15, hintMargin: 8, dip: 0, top: 100, longest: 330, faint: 14, same: -1.6, reach: 45, rise: 4, intro: -1.2, hush: 12, din: 0.3, faintly: -2.2, pa: 5, again: 35, pause: 45, echo: 25, apart: 40, whole: 150, thin: 2.9, thinner: 0.5 };
+export const LIMITS = { sure: 22, margin: 18, firm: 60, cover: 0.35, once: 1, bridge: 24, minUnknown: 30, hold: 24, holdMargin: 12, hint: 15, hintMargin: 8, dip: 0, top: 100, longest: 330, faint: 14, same: -1.6, reach: 45, rise: 4, intro: -1.2, hush: 12, din: 0.3, faintly: -2.2, pa: 5, again: 35, pause: 45, echo: 25, apart: 40, whole: 150, thin: 2.9, thinner: 0.5, starts: true };
 
 export function identify(gig, refs, { opt = {}, limits = {}, progress } = {}) {
   const al = listen(gig, refs, opt, { ...LIMITS, ...limits }, progress), segs = segment(al); return { ...settle(gig, refs, structuredClone(segs), limits, al), align: al };
@@ -33,7 +33,7 @@ export function settle(gig, refs, segs, limits = {}, own = null) {
   if (own && L.echo) part(M, e, own, joined.filter(s => s.score >= 30 && s.margin >= 12), L);
   quiet(M, snd, e, L);
   const show = (s, start, stop) => { const ok = !!s && sure(s);
-    return s ? { song: ok ? s.song : null, guess: s.song, sure: ok, start, end: stop, score: +s.score.toFixed(1), margin: +s.margin.toFixed(1), others: s.rivals.map(r => r[0]), matched: [s.start, s.end], ref: [s.refStart, s.refEnd] }
+    return s ? { song: ok ? s.song : null, guess: s.song, sure: ok, start, end: stop, score: +s.score.toFixed(1), margin: +s.margin.toFixed(1), others: s.rivals.map(r => r[0]), matched: [s.start, s.end], ref: [s.refStart, s.refEnd], rot: s.rot || 0 }
       : { song: null, guess: null, sure: false, start, end: stop, score: 0, margin: 0, others: [] }; };
 
   // matches strong enough to be a song of their own; the rest are only hints about what a stretch might be
@@ -96,6 +96,7 @@ export function settle(gig, refs, segs, limits = {}, own = null) {
   if (own && L.again) gather(out, M, own, L);
   // a modest match over a small part of a long stretch is as likely to be a borrowed chord run as the song
   for (const o of out) if (o.sure && o.score < L.firm) { const [a, b] = o.matched; if (b - a < 40 && b - a < L.cover * (o.end - o.start)) { o.sure = false; o.song = null; } }
+  if (own && L.starts) starts(gig, refs, own, snd, out);
   return { songs: out, duration: end, stretches: M, matches: joined };
 }
 // Music without a pause for longer than a song: a song keeps coming back to its own parts and never to the next

@@ -131,7 +131,7 @@ function row(s) {
   other.onblur = () => back(true); other.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) back(true); else if (e.key === 'Escape') back(false); };
   const from = el('input', { type: 'text', className: 'at', ariaLabel: 'start time' }), to = el('input', { type: 'text', className: 'at to', ariaLabel: 'end time' });
   const time = (box, set) => { box.onchange = () => { const v = secs(box.value), no = v == null ? 'Write times like 4:16 or 1:02:30.' : set(v); if (no) { box.setCustomValidity(no); box.reportValidity(); box.value = box.was; setTimeout(() => box.setCustomValidity(''), 4000); } else draw(); }; box.oninput = () => box.setCustomValidity(''); };
-  time(from, v => { if (v > s.end - 1) return `This song ends at ${mmss(s.end)}: change that first.`; const p = gig.songs[at() - 1]; if (p && v < p.start + 1) return `The song before starts at ${mmss(p.start)}.`; s.start = v; if (p && p.end > v) p.end = v; });
+  time(from, v => { if (v > s.end - 1) return `This song ends at ${mmss(s.end)}: change that first.`; const p = gig.songs[at() - 1]; if (p && v < p.start + 1) return `The song before starts at ${mmss(p.start)}.`; s.start = v; s.check = false; if (p && p.end > v) p.end = v; });
   time(to, v => { if (v < s.start + 1) return `This song starts at ${mmss(s.start)}.`; const n = gig.songs[at() + 1]; if (n && v > n.start + 0.5) return `The next song starts at ${mmss(n.start)}: change that first.`; if (v > gig.duration + 1) return `The recording ends at ${mmss(gig.duration)}.`; s.end = Math.min(v, n ? n.start : gig.duration); });
   const play = el('button', { type: 'button', className: 'p', textContent: '▶', onclick: () => go(s.start) }), ok = el('button', { type: 'button', onclick: () => { s.ok = !s.ok; draw(); } }), why = el('span', { className: 'why' });
   const li = el('li', {}, play, from, pick, other, to, ok, why); let sum = '';
@@ -139,7 +139,7 @@ function row(s) {
     const k = refs.length + s.title; if (k !== sum) { sum = k; options(); } pick.value = s.title;
     from.value = from.was = mmss(s.start); to.value = to.was = mmss(s.end); play.ariaLabel = `play from ${mmss(s.start)}`;
     ok.textContent = s.ok ? 'checked' : 'looks right'; ok.className = 'ok' + (s.ok ? ' on' : ''); ok.disabled = !s.title; ok.ariaPressed = String(s.ok); ok.ariaLabel = `${s.title || 'this song'}: ${ok.textContent}`;
-    why.textContent = !doubt(s) || s.added ? '' : s.guess ? `Not sure. Closest is ${title(s.guess)}${s.others?.[0] ? `, then ${title(s.others[0])}` : ''}.` : 'Sounds like music, but nothing it knows.';
+    why.textContent = s.added || s.ok ? '' : !doubt(s) ? (s.check ? 'Check where it starts.' : '') : (s.guess ? `Not sure. Closest is ${title(s.guess)}${s.others?.[0] ? `, then ${title(s.others[0])}` : ''}.` : 'Sounds like music, but nothing it knows.') + (s.check ? ' Check where it starts too.' : '');
   };
   made.set(s, li); return li;
 }
