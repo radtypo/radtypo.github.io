@@ -13,7 +13,7 @@ const YN = [['unknown', 'not sure'], ['yes', 'yes, all of them'], ['no', 'no, no
 
 $('claim').hidden = false;
 $('claim').append(el('h2', { textContent: 'the royalty claim' }),
-  el('p', { textContent: 'This fills in what PRS and IMRO ask for, from the songs you marked “looks right”. You check it and send it yourself: nothing here is ever sent. The questions come from what both societies publish, not from their logged-in forms, so compare the first one with the real thing.' }),
+  el('p', { textContent: 'This fills in what PRS and IMRO ask for, from the songs you marked “looks right”. You check it and send it yourself: nothing here is ever sent. PRS’s rules were checked on its website on 25 december 2026; IMRO’s come from search results only. Nobody has seen either logged-in form, so compare the first one with the real thing.' }),
   el('div', { id: 'claim-form' }), el('div', { id: 'claim-songs' }), el('h3', { textContent: 'before you send it' }), el('ul', { id: 'claim-checks' }), el('div', { id: 'claim-sheets' }));
 function form() {
   const w = el('div', { id: 'writers' }), draw = () => w.replaceChildren(...F.writers.map((r, i) => el('div', { className: 'form writer' },
@@ -27,7 +27,8 @@ function form() {
     field('where', pick('c-country', N, 'country', [['NI', 'Northern Ireland'], ['GB', 'England, Scotland or Wales'], ['IE', 'Republic of Ireland']])),
     field('kind of place', pick('c-kind', N, 'kind', [['unknown', 'not sure'], ['pub_club_small_venue', 'pub, club or small venue'], ['concert_venue', 'concert venue'], ['festival', 'festival'], ['other', 'something else']])),
     field('you were', pick('c-billing', N, 'billing', [['unknown', 'not sure'], ['headline', 'the headliner'], ['support', 'a support act'], ['equal_bill', 'on an equal bill'], ['only_act', 'the only act']])),
-    field('did people pay to get in', pick('c-ticketed', N, 'ticketed', [['', 'not sure'], ['yes', 'yes'], ['no', 'no']]))),
+    field('did people pay to get in', pick('c-ticketed', N, 'ticketed', [['', 'not sure'], ['yes', 'yes'], ['no', 'no']])),
+    field('did you license your own songs for this gig yourselves?', pick('c-own', N, 'own_licence', [['', 'not sure'], ['no', 'no, the usual'], ['yes', 'yes']]))),
     el('h3', { textContent: 'who wrote the songs' }), w,
     el('div', { className: 'form' }, field('are your own songs registered with PRS?', pick('c-reg-prs', F.registered, 'PRS', YN)), field('and with IMRO?', pick('c-reg-imro', F.registered, 'IMRO', YN))));
 }
@@ -44,7 +45,7 @@ function songs() {
 }
 function build() {
   const c = C.emptyClaim(), yn = v => v === 'yes' ? true : v === 'no' ? false : null;
-  Object.assign(c.performance, { date: N.date, date_source: N.date ? 'person' : 'unknown', kind: N.kind, billing: N.billing, ticketed: yn(N.ticketed) });
+  Object.assign(c.performance, { date: N.date, date_source: N.date ? 'person' : 'unknown', kind: N.kind, billing: N.billing, ticketed: yn(N.ticketed), own_licence: yn(N.own_licence) });
   c.venue = { name: N.venue.trim(), address: N.address.trim() || null, town: N.town.trim() || null, postcode: N.postcode.trim().toUpperCase() || null, country: N.country, confirmed_by_person: !!N.venue.trim() };
   c.act.name = F.act.trim(); c.writers = F.writers.map((w, i) => ({ id: 'w' + i, name: w.name.trim(), society: w.society, joined_on: w.joined_on || null, effective_start: null }));
   c.routes = ['PRS', 'IMRO'].filter(x => c.writers.some(w => w.society === x)).map(x => { const m = c.writers.filter(w => w.society === x); return { society: x, scheme: 'unknown', submitter_writer_id: m.find(w => w.id === N.sender[x])?.id || (m.length === 1 ? m[0].id : null), already_reported: N.told[x] || 'unknown' }; });

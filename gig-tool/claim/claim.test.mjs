@@ -120,6 +120,31 @@ test('messages are filled in', () => {
 
 // ---------- rule details ----------
 
+test('a gig abroad: warned after 2 years, blocked after 3', () => {
+  const abroad = c => { c.venue.country = 'IE'; };
+  const late = today => check(make(abroad), today).filter(f => f.route === 'PRS' && /_late$/.test(f.rule)).map(f => [f.rule, f.level]);
+  assert.deepEqual(late('2028-11-20'), []);
+  assert.deepEqual(late('2029-11-20'), [['prs_overseas_late', 'warn']]);
+  assert.deepEqual(late('2029-11-21'), [['prs_concert_late', 'block']]);
+  assert.match(hits(make(abroad), 'prs_concert_late', '2029-11-21')[0].message, /outside the UK/);
+});
+test('a backdated start is named', () => {
+  assert.match(hits(make(prsJoined('2026-12-01')), 'backdated_join')[0].message, /backdates membership to 1 July 2026/);
+});
+test('PRS sheet notes follow where the gig was', () => {
+  const notes = fn => sheet(make(fn), 'PRS', TODAY).notes.join('\n');
+  const at = country => c => { c.venue.country = country; };
+  assert.match(notes(), /claim reference number/);
+  assert.doesNotMatch(notes(), /31 May|partner societ|3-year limit/);
+  assert.match(notes(at('US')), /31 May/);
+  assert.match(notes(at('DE')), /partner society/);
+  assert.doesNotMatch(notes(at('DE')), /31 May/);
+  assert.match(notes(at('IE')), /IMRO is on PRS's list/);
+  const fest = c => Object.assign(c.performance, { kind: 'festival', festival_name: 'Fest', stage_name: 'Main' });
+  assert.match(notes(fest), /doesn't name festivals/);
+  assert.equal(routes(make(fest), TODAY)[0].deadline_exact, false);
+});
+
 test('a date only a file gave, or that does not exist, is not a date', () => {
   for (const date_source of ['file_metadata', 'unknown']) assert.equal(hits(make(c => { c.performance.date_source = date_source; }), 'date_missing').length, 1);
   for (const d of ['2026-02-29', '2026-13-01', '20/11/2026', '2026-11-20T23:30:00Z', null]) assert.equal(hits(make(dated(d)), 'date_missing').length, 1, String(d));

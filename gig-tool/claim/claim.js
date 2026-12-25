@@ -1,7 +1,9 @@
 // Prepares a live performance claim for PRS for Music and IMRO. It never sends one.
 //
-// The rules come from public pages read as search extracts on 25 December 2026. Nobody has seen the
-// logged-in forms, so whatever rests on an assumption is marked "Unverified" on the sheets.
+// PRS's rules were read on www.prsformusic.com on 25 December 2026 (its live royalties page and its
+// "Reporting live performances" terms). PRS's help site and everything from IMRO were read as search
+// extracts only. Nobody has seen the logged-in forms, so whatever rests on an assumption is marked
+// "Unverified" on the sheets.
 //
 // check() returns findings with `route`: "PRS" or "IMRO" when a finding belongs to one society,
 // null when it holds for every route. A "block" stops its own route only; a null one stops all.
@@ -26,14 +28,14 @@ export const RULES = {
   imro_uk_postcode: ['block', "IMRO won't take a UK gig, Northern Ireland included, without the venue's postcode."],
   no_member_on_night: ['block', "None of the writers was {a_society} member on the date of this gig, so {society} won't pay for it."],
   writer_not_member_yet: ['warn', "{name} joined after this gig, so can't be paid for it. The others still can."],
-  backdated_join: ['warn', "{name} joined after this gig but in the same half-year. PRS's pages disagree on whether it counts. Ask PRS before you claim."],
+  backdated_join: ['warn', "{name} joined after this gig but in the same half-year. PRS backdates membership to {start}, but its terms also rule out gigs from before you joined. Ask PRS before you claim."],
   join_date_unknown: ['warn', "When did {name} join {society}? Gigs before that aren't paid."],
   submitter_not_member: ['block', '{A_society} member has to send this one. Who will?'],
   prs_small_venue_late: ['block', 'PRS stops taking small-venue gigs after 12 months. This one was {age} ago.'],
   prs_small_venue_soon: ['warn', 'Send this by {deadline}: PRS stops taking small-venue gigs after 12 months.'],
   prs_kind_unknown_late: ['warn', "If this was a pub or small club, it's too late to claim. If it was a proper concert venue you have 3 years."],
   prs_concert_late: ['block', 'This gig is over 3 years old. PRS only looks at those if you contact them directly.'],
-  prs_overseas_late: ['warn', "PRS's terms give 2 years for gigs outside the UK. An older PRS page says 3. Ask PRS."],
+  prs_overseas_late: ['warn', "PRS's terms give 2 years for gigs outside the UK. Its live royalties page says 3. Ask PRS."],
   imro_quarter_passed: ['warn', "IMRO's date for this gig was {deadline_label}. It may be turned down as out of date range, or held for the next round."],
   imro_quarter_soon: ['info', 'IMRO wants gigs from {quarter} by {deadline_label}. Check their site for the exact day.'],
   song_unconfirmed: ['block', 'Listen to song {n} and tell us what it is.'],
@@ -48,11 +50,11 @@ export const RULES = {
   billing_unknown: ['block', 'Were you the main act or the support?'],
   festival_details: ['block', 'Which festival, and which stage?'],
   duplicate: ['block', 'This gig has already been reported to {society}. Only one of you should send it.'],
-  duplicate_unknown: ['warn', 'Has anyone else in the band already reported this gig to {society}?'],
+  duplicate_unknown: ['warn', 'Has anyone else in the band, or a publisher, already reported this gig to {society}?'],
   mixed_band: ['info', "Some of you are with PRS and some with IMRO. There's one sheet for each. Tell both that the other has been told."],
   non_member_writer: ['warn', "{name} isn't with a society, so their share won't be paid to them."],
   no_evidence: ['warn', 'Keep a poster, a booking message or a signed set list. PRS checks some gigs and may ring the venue.'],
-  own_licence: ['warn', "You licensed this gig yourselves, so there's nothing to claim from PRS."],
+  own_licence: ['warn', "Songs whose live rights you took back from PRS for this gig can't be claimed. Other writers' songs and shares still can."],
   not_declared: ['block', "Read it through, then tick that it's what you played."],
   // Added here: fields the schema marks required that no x-rule checks.
   act_missing: ['block', 'What name did you play under?'],
@@ -259,7 +261,7 @@ export function routes(claim, today) {
       // Kind of venue unknown: show the earlier limit, which is safe either way.
       deadline = addMonths(date, { prs_concert: 36, prs_festival: 36, prs_overseas: 24 }[scheme] ?? 12);
       label = longDate(deadline);
-      exact = ['prs_gigs_and_clubs', 'prs_concert', 'prs_festival'].includes(scheme);
+      exact = ['prs_gigs_and_clubs', 'prs_concert'].includes(scheme); // PRS names no limit for festivals
     }
     return {
       society, scheme,
@@ -351,7 +353,7 @@ export function check(claim, today, others = []) {
         for (const w of members) {
           const start = effectiveStart(w);
           if (start && start <= date && validDate(w.joined_on) && date < w.joined_on) {
-            add('backdated_join', so, `${writerAt(w)}.joined_on`, { name: clean(w.name) });
+            add('backdated_join', so, `${writerAt(w)}.joined_on`, { name: clean(w.name), start: longDate(start) });
           }
         }
       }
@@ -391,7 +393,9 @@ export function check(claim, today, others = []) {
           if (past(12)) add('prs_small_venue_late', so, 'performance.date', { age: ageOf(date, now) });
           else if (past(11)) add('prs_small_venue_soon', so, 'performance.date', { deadline: r.deadline_label });
         } else if (abroad) {
-          if (past(24)) add('prs_overseas_late', so, 'performance.date');
+          if (past(36)) {
+            add('prs_concert_late', so, 'performance.date', {}, 'This gig is over 3 years old, past every limit PRS gives for gigs outside the UK. Contact them directly.');
+          } else if (past(24)) add('prs_overseas_late', so, 'performance.date');
         } else if (past(36)) add('prs_concert_late', so, 'performance.date'); // unknown kind too: past both limits
         else if (scheme === 'unknown' && past(12)) add('prs_kind_unknown_late', so, 'performance.kind');
       }
@@ -488,13 +492,17 @@ export function sheet(claim, society, today) {
   const un = t => notes.push(`Unverified: ${t}`);
   un(`nobody has checked this sheet against ${society}'s logged-in form. The order and labels come from public pages read on 25 December 2026.`);
   if (prs) {
-    notes.push('Search for each song in PRS\'s database and pick the one with the right writers.');
+    notes.push('Log in to PRS and open the Setlist app. Search for each song and pick the one with the right writers.');
+    notes.push('Keep the claim reference number PRS gives you when you send it. Without one, PRS won\'t consider the claim.');
     if (r?.scheme === 'prs_overseas') {
-      un('the 2-year limit. PRS\'s terms say 2 years for gigs outside the UK, an older page says 3.');
-      if (country(c) === 'IE') un('whether Ireland can be picked in PRS\'s tool.');
+      un('the 2-year limit. PRS\'s terms say 2 years for gigs outside the UK, its live royalties page says 3.');
+      if (country(c) === 'IE') un('that Ireland can be picked in PRS\'s tool. IMRO is on PRS\'s list of partner societies, so it should be.');
+      else if (country(c)) notes.push('PRS only takes gigs from countries where it has a partner society. Check its list.');
+      if (country(c) === 'US') notes.push('For US gigs outside the biggest tours, PRS asks for reports by 31 May of the following year.');
     }
+    if (r?.scheme === 'prs_festival') un('the 3-year limit. PRS gives it for concert venues and large UK shows, and doesn\'t name festivals. If it was a small one, send this within 12 months.');
     if (r?.scheme === 'unknown') un('the send-by date. We don\'t know which PRS time limit fits this gig, so this is the shorter one, 12 months.');
-    if (['equal_bill', 'only_act'].includes(p.billing)) un('PRS is only known to offer headliner or support. Pick the nearest.');
+    if (['equal_bill', 'only_act'].includes(p.billing)) un('which box to tick. PRS is only known to offer headliner or support. Pick the nearest.');
   } else {
     notes.push('IMRO asks you to tick a box saying the details are accurate before you send.');
     un('the exact send-by day. IMRO announces it each time, so check their site.');
@@ -508,8 +516,8 @@ export function sheet(claim, society, today) {
   }
   if (societiesOf(c).length === 2) {
     un(prs
-      ? 'whether PRS\'s small-gig payment also covers IMRO writers. Ask PRS\'s live team.'
-      : 'whether PRS counts IMRO\'s notice as a second report of the same gig. Ask IMRO member services.');
+      ? 'whether this claim also gets the IMRO writers paid. PRS shares a small-gig payment between all the composers of the music played, but doesn\'t say what happens to IMRO writers. Ask PRS.'
+      : 'what PRS does with IMRO\'s notice of a gig a PRS member has also reported. PRS\'s terms only say it decides who is paid when two members report one gig. Ask IMRO member services.');
   }
   if (r?.submitted_on) notes.push(`You told us this was sent on ${longDate(r.submitted_on)}.`);
 
