@@ -189,6 +189,10 @@ It reads `other_vhosts_access.log` and `.1` (and `.2.gz` only while yesterday is
 | `scripts/backup_pi.sh` | Backs up everything on the Pi that git doesn't hold (tunnel, Apache, certificates, SSH/firewall, crontabs, network, home-folder scripts, telemetry history, subscribers) to `~/Backups/radtypo-pi/` on the Mac (private, never git or a synced folder; newest 30 kept); media isn't included, since the Mac is its master. `--list` shows the newest backup. `scripts/restore_pi.md` rebuilds a Pi from one. |
 | `scripts/build_pages.py` → `songs/`, `poems/`, `releases/*.html` | One static page per song, poem and release: its template with the `<head>` filled in for link previews and search engines. `--check` (run by the pre-commit hook) fails if any page is missing, stale or orphaned. Run by `build_sitemap.py`. |
 
+## Groove picture (`scripts/groove/`, from 2026-12-25)
+
+A tool, not part of the site: turns cover art into an audio side of hiss, so the picture shows in the grooves of a lathe-cut disc under a torch held beside the lens. Start with `scripts/groove/README.md`. Simulated until a real disc is cut: never report a simulated score as a result, and never call the idea new (Vinyl Draw and others did it first; don't copy GPL code). Nothing goes to a cutter, label or plant without the artist. `scripts/groove/private/` (prices, market notes, draft messages) is gitignored: keep it that way. `scripts/groove/page/` is the private try-it page, published as a Claude artifact; `page/engine.js` is a copy of `engine.js`.
+
 ## Design Constraints (Intentional)
 
 No JS frameworks, no database, no build pipeline, monospace typography (one self-hosted font, no third-party font services), self-hosted on low-power hardware. Avoid introducing dependencies or build steps — keep it static and vanilla. Use sed or Python for bulk text replacements when needed (note: sed fails on multi-byte UTF-8 characters like `└──` — use Python instead).

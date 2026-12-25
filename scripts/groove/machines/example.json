@@ -1,0 +1,17 @@
+{
+  "name": "unmeasured example",
+  "unmeasuredExample": true,
+  "note": "Invented numbers for trying the tool. Copy this file, replace every value with the cutter's own, give each its date and who said it, and delete unmeasuredExample. Unknown? Write null: the tool will say what is missing.",
+  "head":           { "value": "mono", "date": "2026-12-25", "source": "example, not a real machine (mono or stereo)" },
+  "rpm":            { "value": 33.33, "date": "2026-12-25", "source": "example" },
+  "lpi":            { "value": 176.5, "date": "2026-12-25", "source": "example: engine default, 18 minutes" },
+  "pitch":          { "value": "fixed", "date": "2026-12-25", "source": "example (fixed or variable)" },
+  "rOut":           { "value": 146, "date": "2026-12-25", "source": "example: mm from the centre where the needle goes down" },
+  "rIn":            { "value": 59.64, "date": "2026-12-25", "source": "example: mm from the centre, last groove" },
+  "maxMinutes":     { "value": 18, "date": "2026-12-25", "source": "example: Loose Hair's website suggests about 18 for a 12 inch at 33" },
+  "riaa":           { "value": true, "date": "2026-12-25", "source": "example: does the cutting chain add RIAA?" },
+  "safeVelocity":   { "value": 10, "as": "peak", "upToHz": 3000, "minutes": 20, "date": "2026-12-25", "source": "example: cm/s the head can hold, up to which pitch, for how long. as: peak or rms (sideways), or rms per channel" },
+  "grooveWidthUm":  { "value": 65, "date": "2026-12-25", "source": "example: silent groove, thousandths of a mm" },
+  "format":         { "rate": 44100, "bits": 24, "date": "2026-12-25", "source": "example: bits 16, 24, 32 or \"32f\" (floating point)" },
+  "speed":          { "status": "unmeasured", "date": null, "source": null }
+}

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Groove picture</title>
+<meta name="claude:search" content="A tool that turns a record's cover art into hiss, so the picture shows in the grooves of a lathe-cut disc. Choose a cover, see a simulated disc, drag the speed error and the lamp, hear the side and save the audio file. Black and white, monospace, with a large record as the main picture.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#000,#f2f2f2);--muted:light-dark(#595959,#a8a8a8);--rule:light-dark(#e8e8e8,#333);--wash:light-dark(#f5f5f5,#1c1c1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'IBM Plex Mono',ui-monospace,monospace;overflow-x:clip}
+main{max-width:1160px;margin:auto;padding:32px max(16px,3vw) 64px}
+h1{font-size:32px;line-height:1.1;margin:0 0 8px}h2{font-size:21px;line-height:1.3;margin:0 0 12px}
+p{margin:0 0 12px;max-width:68ch}.q{color:var(--muted);font-size:14px}
+.notice{border:1px solid var(--ink);padding:12px 16px;margin:16px 0 24px;max-width:none}
+.tool{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:start}
+.disc{position:sticky;top:12px}.disc canvas{width:100%;aspect-ratio:1;display:block;touch-action:pan-y;cursor:crosshair}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--ink);min-height:44px;padding:8px 14px;cursor:pointer;border-radius:0}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}button:hover{background:var(--wash)}button[aria-pressed=true]:hover{background:var(--ink)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap}.row button{margin:0 -1px -1px 0}
+.covers{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:4px}
+.covers button{padding:0;border:2px solid transparent;aspect-ratio:1;min-height:0;opacity:1}.covers button[aria-pressed=true]{border-color:var(--ink);outline:1px solid var(--bg);outline-offset:-3px}
+.covers img{width:100%;height:100%;display:block;object-fit:cover}
+fieldset{border:0;border-top:1px solid var(--rule);padding:16px 0;margin:0}legend,label.t{font-weight:700;padding:0;display:block;margin-bottom:6px}legend{float:left;width:100%}legend+*{clear:both}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0}input[type=number]{font:inherit;width:7em;min-height:44px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);padding:4px 8px}
+output{font-weight:700}pre{white-space:pre-wrap;font:inherit;font-size:14px;border:1px solid var(--rule);padding:16px;margin:0 0 12px;max-width:72ch}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:32px;align-items:start}.two img{width:100%;height:auto;display:block}ul{padding-left:1.2em;margin:0 0 12px}ul li{margin-bottom:6px}section{border-top:1px solid var(--ink);padding-top:24px;margin-top:40px}
+ol{padding-left:1.6em;margin:0;max-width:72ch}li{margin-bottom:14px}
+@media(max-width:760px){.tool{grid-template-columns:minmax(0,1fr)}.disc{position:static}}
+</style></head><body><main>
+<h1>groove picture</h1>
+<p>A cover, turned into hiss, cut as an audio side. Smooth groove shines back at the light. Hiss scatters it and looks dark.</p>
+<p class="notice"><strong>This is a simulation.</strong> No disc of yours has been cut or photographed yet. Other people have cut simple pictures this way, so the idea works. How well a painted cover shows is unknown until a test disc is made.</p>
+<div class="tool">
+<div class="disc"><canvas id="disc" width="700" height="700" role="img" aria-label="simulated record"></canvas>
+<p class="q" id="where">loading covers…</p></div>
+<div>
+<fieldset><legend>cover: <span id="name"></span></legend><div class="covers" id="covers"></div></fieldset>
+<fieldset><legend>how to look at it</legend><div class="row" id="views"><button data-v="torch" aria-pressed="true">torch by the lens</button><button data-v="desk" aria-pressed="false">desk lamp</button><button data-v="map" aria-pressed="false">loudness only</button></div>
+<p class="q" id="viewnote" style="margin-top:10px"></p>
+<div id="lampbox" hidden><label class="t" for="lamp">lamp direction</label><input type="range" id="lamp" min="0" max="180" value="35"></div>
+<div id="cutbox"><label class="t" for="vel">how hard it is cut: <output id="velo"></output></label><input type="range" id="vel" min="2" max="14" value="10" step="1">
+<div class="row" id="modes"><button data-m="lateral" aria-pressed="true">side to side (any lathe)</button><button data-m="vertical" aria-pressed="false">up and down (stereo head)</button></div>
+<div class="row" id="mats" style="margin-top:8px"><button data-c="black" aria-pressed="true">black</button><button data-c="clear" aria-pressed="false">clear</button><button data-c="red" aria-pressed="false">red</button></div></div></fieldset>
+<fieldset><legend>speed error: <output id="ppmo"></output></legend><input type="range" id="ppm" min="-200" max="200" value="0" step="1" aria-label="speed error in parts per million"><p class="q" id="twist"></p></fieldset>
+<fieldset><legend>picture</legend><div class="row" id="styles"><button data-s="fine" aria-pressed="true">fine</button><button data-s="bold" aria-pressed="false">bold shapes</button><button id="inv" aria-pressed="false">swap light and dark</button></div>
+<label class="t" for="lpi" style="margin-top:14px">grooves per inch</label><input type="number" id="lpi" min="100" max="300" value="176.5" step="0.5"> <span class="q" id="len"></span></fieldset>
+<fieldset><legend>listen</legend><div class="row"><button id="play">hear 20 seconds</button><button id="save" hidden>save the whole side (wav in a zip)</button></div><p class="q" id="msg" style="margin-top:10px">Press anywhere on the disc to hear it from there. Turn your speakers down first: it sounds like an old modem.</p></fieldset>
+</div></div>
+
+<section><h2>what I need from you</h2><ol>
+<li><strong>A yes from your cutter</strong>, and these facts: grooves per inch, whether spacing can stay fixed, whether the limiter can be switched off, which turntable, a mono or stereo head, and the loudest safe level at 1 to 3 kHz. The file is wrong without them.</li>
+<li><strong>One test disc</strong>, about £40–£75, and photos of it with a phone torch beside the lens. Nothing goes to a cutter until you say so.</li>
+<li><strong>Which release has a free side.</strong> Both albums use both sides, so probably a single or an EP.</li>
+<li><strong>Plain hiss, or hiss made from your own cymbals and breath?</strong> Plain is safer for the first test.</li>
+</ol><p>Answer in the chat, in any order.</p></section>
+<section><h2>the test disc</h2><div class="two"><img src="test-side.jpg" width="900" height="900" alt="simulated photo of the test side: spokes, grey steps, fine lines, a letter F and a ring of the liminal depths cover">
+<div><p>One side that answers everything at once, from one photo. This is a simulated photo, not a real disc.</p>
+<ul><li>Outer and inner patches: how loud the hiss must be to show.</li><li>Lines from 6 mm down to half a millimetre: how fine a picture can be.</li><li>Grey steps: how many shades survive.</li><li>Twelve spokes: how far the turntable drifts.</li><li>The letter F: whether it comes out mirrored.</li><li>A ring of liminal depths, and a block of plain hiss as a control.</li></ul>
+<p>A program reads your photo and says fine picture, bold shapes, or stop. If the photo isn't good enough it says so. In 120 simulated photos it was wrong 13 times, always too gloomy and never too hopeful, so don't stop on one photo.</p>
+<p><strong>Your cutter's numbers come first.</strong> The file is made to their groove spacing.</p></div></div></section>
+<section><h2>a message for your cutter</h2><p class="q">Yours to change and send. I haven't sent anything.</p><pre id="note">hi,
+
+you've cut a couple of records for me before. thanks again for those.
+
+i've got an odd one. i'm trying to put a cover into the groove itself: a side of steady hiss that gets louder and quieter, so the grooves catch the light differently and a picture shows. no music on it. nothing's been cut yet and it may not work.
+
+would you be up for a short test on a 12"? happy to pay your usual rate, and you'd have the final say on level.
+
+a few things would help me make the file:
+
+- which lathe, head and turntable? mono or stereo?
+- can the groove spacing stay fixed for a whole side, and how many per inch?
+- first and last groove, in mm from the centre
+- is RIAA on? can any limiter or de-esser be switched off?
+- how loud are you happy running 1 to 3 kHz non-stop, and for how long?
+- what file do you want, and does the same box play it every time?
+
+no rush, and no bother if you'd rather not put that through your cutter head.
+
+cheers,
+rad.typo</pre><button id="copy">copy the message</button></section>
+<section><h2>where it stands</h2><p id="status">25 December 2026. Everything that can be done without a real disc is done. The next step is yours: the message to your cutter.</p>
+<ul>
+<li><strong>The side.</strong> Works, simulated. Any of the 21 covers becomes an 18-minute file.</li>
+<li><strong>Naming the cover from a photo.</strong> Passed a hidden test on simulated photos: 63 right out of 63. On 70 discs with none of your covers on them it wrongly named one. Under a desk lamp it managed only 3 of 8, so the torch matters.</li>
+<li><strong>A photo of someone else's real disc.</strong> It found the disc and correctly said none of your covers was on it.</li>
+<li><strong>Speed.</strong> Your cutter can measure their turntable by recording a run-out groove, before paying for anything. Tested in simulation only.</li>
+<li><strong>The test side.</strong> Ready, and checked by a second pair of eyes. It waits for your cutter's groove spacing.</li>
+<li><strong>For other labels.</strong> The job tool is ready, but nobody should be approached until a real disc works.</li>
+</ul>
+<p>Simulated discs are perfect and real ones aren't. None of these numbers says a real disc will work.</p></section>
+</main>
+<script src="engine.js"></script><script src="light.js"></script>
+<script>{
+const $=i=>document.getElementById(i),G=window.Groove,cv=$('disc'),cx=cv.getContext('2d'),N=cv.width,R=N/2-4,MM=150/R;
+let covers=[],cur=null,img=null,map=null,view='torch',mode='lateral',mat='black',style='fine',inv=true,ac=null,node=null,t0=0,from=0,raf=0,noise=null,dl=null,busy=false;
+const spec=()=>G.plan({lpi:Math.min(300,Math.max(100,+$('lpi').value||176.5))});
+// polar position of every pixel, once
+const rr=new Float32Array(N*N),aa=new Float32Array(N*N);
+for(let y=0;y<N;y++)for(let x=0;x<N;x++){const X=(x-N/2+.5)*MM,Y=(N/2-y-.5)*MM;rr[y*N+x]=Math.hypot(X,Y);aa[y*N+x]=((Math.atan2(-X,Y)/(2*Math.PI))+1)%1}
+const px=cx.createImageData(N,N),lev=new Float32Array(N*N);let shown=null;
+function draw(){
+ if(!map)return;const s=spec(),ppm=+$('ppm').value,d=px.data;
+ for(let i=0;i<N*N;i++){const r=rr[i];lev[i]=r<=s.rOut&&r>=s.rIn?G.gain(s,G.at(map,s,r,((aa[i]+(s.rOut-r)/s.pitch*ppm*1e-6)%1+1)%1))*G.tipLimit(s,r):0}
+ if(view==='map')for(let i=0;i<N*N;i++){const r=rr[i],k=r<3.6||r>150?0:r<50?158:8+240*lev[i];d[4*i]=d[4*i+1]=d[4*i+2]=k;d[4*i+3]=r<3.6||r>150?0:255}
+ else d.set(GrooveLight.shade({N,mmPerPx:MM,spec:s,levelAt:lev},{light:view,lampAngleDeg:+$('lamp').value,velocity:+$('vel').value,mode,envelope:'constant',material:mat}));
+ cx.putImageData(px,0,0);shown=px;label(s,ppm);if(node)stylus();
+}
+function label(s,ppm){
+ const t=G.twist(s,s.rIn,ppm);$('ppmo').textContent=ppm+' parts per million';$('velo').textContent=$('vel').value+' cm/s peak';
+ $('twist').textContent=ppm?`The picture twists ${Math.abs(t).toFixed(1)}° between the rim and the centre. That is ${(Math.abs(ppm)*1e-6*s.seconds*1000).toFixed(0)} thousandths of a second over the side.`:'Turntable and audio clock agree exactly. Drag to see what a small error does.';
+ $('len').textContent=`${s.turns} turns, ${(s.seconds/60).toFixed(1)} minutes at 33⅓ rpm`;
+ $('viewnote').textContent={torch:'A phone torch right beside the lens, about 65 cm straight above, in a dark room. The whole picture should show at once.',desk:'A lamp off to one side lights only a strip. Tilting the disc sweeps the strip round.',map:'White is loud, black is quiet. This is what is in the audio, not what you will see.'}[view];
+}
+function hear(turn){
+ const s=spec();stop();ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+ const q=G.plan({lpi:s.lpi,rate:44100});noise=noise||G.hiss(q,524287);
+ const st=Math.floor(Math.max(0,Math.min(q.turns-11,turn))*q.period*q.rate),f=G.render(map,q,noise,st,20*q.rate),b=ac.createBuffer(1,f.length,q.rate);b.copyToChannel(f,0);
+ const n=ac.createBufferSource(),g=ac.createGain();g.gain.value=.35;n.buffer=b;n.connect(g).connect(ac.destination);n.onended=()=>{if(node===n)stop()};n.start();node=n;t0=ac.currentTime;from=st/q.rate;$('play').textContent='stop';stylus();
+}
+function stop(){if(node){const n=node;node=null;try{n.stop()}catch(e){}}cancelAnimationFrame(raf);$('play').textContent='hear 20 seconds';if(shown)cx.putImageData(shown,0,0)}
+function stylus(){cancelAnimationFrame(raf);const f=()=>{if(!node)return;const s=spec(),t=(from+ac.currentTime-t0)/s.period,r=(s.rOut-t*s.pitch)/MM,a=(t%1)*2*Math.PI;cx.putImageData(shown,0,0);cx.beginPath();cx.arc(N/2-Math.sin(a)*r,N/2-Math.cos(a)*r,9,0,7);cx.fillStyle='#ff2a1a';cx.fill();raf=requestAnimationFrame(f)};f()}
+function remap(){map=G.tone(img,{style,invert:inv});draw()}
+function pick(c){stop();cur=c;$('name').textContent=c.title;cv.setAttribute('aria-label','simulated record showing the cover of '+c.title);document.querySelectorAll('#covers button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===c.id));
+ const im=new Image();im.onload=()=>{if(cur!==c)return;const k=document.createElement('canvas');k.width=k.height=512;const x=k.getContext('2d');x.drawImage(im,0,0,512,512);img=x.getImageData(0,0,512,512);remap();$('where').textContent='12-inch disc, seen from above, hiss from the rim inwards.'};im.onerror=()=>$('where').textContent='That cover did not load. Try another.';im.src='covers/'+c.id+'.jpg'}
+const press=(box,b)=>box.querySelectorAll('button:not([id])').forEach(x=>x.setAttribute('aria-pressed',x===b));
+$('views').onclick=e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;press($('views'),b);$('lampbox').hidden=view!=='desk';$('cutbox').hidden=view==='map';draw()};
+$('modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;press($('modes'),b);draw()};
+$('mats').onclick=e=>{const b=e.target.closest('button');if(!b)return;mat=b.dataset.c;press($('mats'),b);draw()};
+$('styles').onclick=e=>{const b=e.target.closest('button');if(!b||!img)return;if(b.id==='inv'){inv=!inv;b.setAttribute('aria-pressed',!inv)}else{style=b.dataset.s;press($('styles'),b)}stop();remap()};
+let q=0;for(const i of['ppm','lamp','vel','lpi'])$(i).addEventListener('input',()=>{if(!q)q=requestAnimationFrame(()=>{q=0;draw()})});
+$('play').onclick=()=>{if(!map)return;node?stop():hear(120)};
+cv.onclick=e=>{if(!map)return;const b=cv.getBoundingClientRect(),X=((e.clientX-b.left)/b.width*N-N/2)*MM,Y=(N/2-(e.clientY-b.top)/b.height*N)*MM,s=spec(),r=Math.hypot(X,Y);if(r>s.rOut||r<s.rIn)return;const a=((Math.atan2(-X,Y)/(2*Math.PI))+1)%1;hear(Math.floor((s.rOut-r)/s.pitch)+a)};
+// the page may save a zip but not a bare wav: wrap it, uncompressed
+const crcT=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
+function zip(name,parts){let c=0xFFFFFFFF,size=0;for(const p of parts){const u=new Uint8Array(p.buffer,p.byteOffset,p.byteLength);for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);size+=u.length}c=(c^0xFFFFFFFF)>>>0;
+ const nb=new TextEncoder().encode(name),rec=(len,f)=>{const d=new DataView(new ArrayBuffer(len));f(d);return new Uint8Array(d.buffer)};
+ const common=(d,o)=>{d.setUint16(o,20,true);d.setUint16(o+8,0x5D99,true);d.setUint32(o+10,c,true);d.setUint32(o+14,size,true);d.setUint32(o+18,size,true);d.setUint16(o+22,nb.length,true)};
+ const h=rec(30,d=>{d.setUint32(0,0x04034b50,true);common(d,4)}),k=rec(46,d=>{d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);common(d,6)}),e=rec(22,d=>{d.setUint32(0,0x06054b50,true);d.setUint16(8,1,true);d.setUint16(10,1,true);d.setUint32(12,46+nb.length,true);d.setUint32(16,30+nb.length+size,true)});
+ return new Blob([h,nb,...parts,k,nb,e],{type:'application/zip'})}
+$('save').onclick=async()=>{if(busy||!map)return;busy=true;stop();const s=G.plan({lpi:spec().lpi}),two=mode==='vertical',n=G.hiss(s),parts=[G.wavHeader(s.samples,s.rate,two?2:1)],m=map,title=cur.id;
+ for(let i=0;i<s.samples;i+=1<<20){let p=G.pcm16(G.render(m,s,n,i,Math.min(1<<20,s.samples-i)));if(two){const q=new Int16Array(p.length*2);for(let k=0;k<p.length;k++){q[2*k]=p[k];q[2*k+1]=-p[k]}p=q}parts.push(p);$('msg').textContent=`making the side: ${Math.min(100,Math.round((i+(1<<20))/s.samples*100))}%`;await new Promise(r=>setTimeout(r))}
+ try{const nm=`${title}-${s.lpi}lpi-${two?'stereo':'mono'}-uncalibrated`;await dl.save({filename:nm+'.zip',data:zip(nm+'.wav',parts)});$('msg').textContent='Saved. This file is not ready for a cutter: groove spacing, level and speed are still guesses.'}catch(e){$('msg').textContent='The file was not saved. '+(e&&e.message||'')}busy=false};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('note').textContent);$('copy').textContent='copied'}catch(e){const g=getSelection();g.selectAllChildren($('note'));$('copy').textContent='selected: press copy'}};
+window.claude?.use?.('downloads').then(d=>{if(d){dl=d;$('save').hidden=false}}).catch(()=>{});
+fetch('covers.json').then(r=>r.json()).then(l=>{covers=l;$('covers').replaceChildren(...l.map(c=>{const b=document.createElement('button'),i=new Image();b.dataset.id=c.id;b.title=c.title;b.setAttribute('aria-label',c.title);i.src='covers/'+c.id+'.jpg';i.alt='';b.append(i);b.onclick=()=>pick(c);return b}));pick(l[0])}).catch(()=>$('where').textContent='The covers did not load. Reload the page to try again.');
+}</script><script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script></body></html>

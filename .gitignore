@@ -57,3 +57,8 @@ album-club/records.json
 album-club/audio/
 album-club/images/
 album-club/video/
+
+__pycache__/
+
+# Groove picture: prices, market notes and draft messages stay private
+scripts/groove/private/
