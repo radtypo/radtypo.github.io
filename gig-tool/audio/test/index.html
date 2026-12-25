@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>gig-tool audio test</title>
+<style>body{font:14px/1.5 monospace;max-width:70ch;margin:2em auto;padding:0 1em}textarea{width:100%;box-sizing:border-box}audio{width:100%}</style></head><body>
+<h1>gig-tool audio test</h1>
+<p>Nothing leaves this device. Pick a recording, list the songs, press make.</p>
+<p><input type="file" id="file"></p>
+<pre id="info"></pre>
+<label for="songs">songs, one a line: start end title (seconds or m:ss)</label>
+<textarea id="songs" rows="8">0:10 0:40 first
+0:50 1:20 second</textarea>
+<p><label><input type="checkbox" id="applause"> keep some applause</label> <button id="go" disabled>make</button> <button id="stop" disabled>stop</button> <progress id="bar" max="1" value="0"></progress></p>
+<pre id="log"></pre><div id="out"></div>
+<p>MP3 encoding by <a href="https://lame.sourceforge.net">LAME</a>, through lamejs (<a href="../vendor/lamejs/COPYING.LESSER">LGPL</a>).</p>
+<script type="module">
+import { openRecording } from '../decode.js';
+import { makeAlbum, packAlbum } from '../album.js';
+Object.assign(window, { openRecording, makeAlbum, packAlbum });
+const $ = id => document.getElementById(id), sec = t => t.split(':').reduce((a, x) => a * 60 + +x, 0);
+let rec, ctl;
+$('file').onchange = async () => {
+  const f = $('file').files[0]; if (!f) return;
+  $('go').disabled = true; $('info').textContent = 'opening…';
+  try {
+    window.rec = rec = await openRecording(f, { onWarning: w => { $('log').textContent += w.message + '\n'; } });
+    await rec.read(0, 1);
+    $('info').textContent = `${f.name}: ${rec.container} ${rec.codec}, ${rec.duration.toFixed(2)} s, ${rec.sampleRate} Hz, ${rec.channels} ch${rec.recordedAt ? ', recorded ' + rec.recordedAt.toLocaleString() : ''}`;
+    $('go').disabled = false;
+  } catch (e) { $('info').textContent = e.message; }
+};
+$('stop').onclick = () => ctl?.abort();
+$('go').onclick = async () => {
+  const songs = $('songs').value.trim().split('\n').map(l => { const [a, b, ...t] = l.trim().split(/\s+/); return { start: sec(a), end: sec(b), title: t.join(' ') }; });
+  ctl = new AbortController(); $('go').disabled = true; $('stop').disabled = false; $('log').textContent = ''; $('out').replaceChildren();
+  const t0 = performance.now();
+  try {
+    const album = await makeAlbum(rec, songs, { artist: 'test', album: 'test' }, { signal: ctl.signal, applause: $('applause').checked, onProgress: p => { $('bar').value = p.done; }, onTrack: t => {
+      $('log').textContent += `${t.n}. ${t.title}: ${t.sourceLufs} -> ${t.lufs} LUFS, ${t.truePeakDb} dBTP, limited up to ${t.limiting.maxDb} dB, clipping ${t.clipping.verdict}\n`;
+      const a = document.createElement('audio'); a.controls = true; a.src = URL.createObjectURL(t.mp3); $('out').append(a);
+    } });
+    const l = document.createElement('a'); l.href = URL.createObjectURL(await packAlbum(album, { sourceName: $('file').files[0].name })); l.download = 'album.zip'; l.textContent = 'album.zip'; $('out').append(l);
+    $('log').textContent += `done in ${((performance.now() - t0) / 1000).toFixed(0)} s\n`; window.album = album;
+  } catch (e) { $('log').textContent += e.message + '\n'; }
+  $('go').disabled = false; $('stop').disabled = true;
+};
+window.ready = true;
+</script></body></html>

@@ -1,7 +1,6 @@
 // gig to album: the page. The ear runs in a worker; audio never leaves the device.
 import { RATE } from './ear/features.js'; import { unpack, pack } from './ear/pack.js'; import { openRecording } from './audio/decode.js';
-const $ = id => document.getElementById(id), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
-const mmss = s => { s = Math.max(0, Math.round(s)); const h = s / 3600 | 0, m = (s % 3600) / 60 | 0, q = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${q}` : `${m}:${q}`; };
+import { $, el, mmss } from './ui.js';
 const secs = t => { const p = String(t).trim().split(':'); if (!p.length || p.length > 3 || p.some(x => !/^\d+(\.\d+)?$/.test(x))) return null; return p.reduce((a, x) => a * 60 + +x, 0); };
 const norm = s => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/['’‘`]/g, '').replace(/&/g, ' and ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const say = (t, bad) => { $('status').textContent = t; $('status').className = bad ? 'bad' : ''; };
@@ -30,8 +29,8 @@ const done = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.
 const title = id => refs.find(r => r.id === id)?.title ?? id;
 
 async function start() {
-  const base = await (await fetch('refs.json')).json(); refs = base.map(r => ({ ...r, feat: unpack(r.h) }));
-  try { for (const r of await done((await store()).getAll())) refs.push({ ...r, mine: true, feat: unpack(r.h) }); } catch { /* private window: taught songs last until it closes */ }
+  const base = await (await fetch('refs.json')).json(); refs = base.map(r => ({ ...r, feat: unpack(r) }));
+  try { for (const r of await done((await store()).getAll())) refs.push({ ...r, mine: true, feat: unpack(r) }); } catch { /* private window: taught songs last until it closes */ }
   drawKnown(); const s = await (await fetch('status.json')).json(); drawStatus(s);
   const ex = await (await fetch('example.json')).json(); if (gig.example && !gig.songs.length) load({ ...ex, name: ex.name, example: true, src: 'example.mp3' });
 }
@@ -51,7 +50,7 @@ async function take(file) {
     const rec = await openRecording(file, { onWarning: w => say(w.message) });
     say(`Listening to ${mmss(rec.duration)} of ${file.name}…`); await listen(rec, 'gig', p => progress(p * 0.6));
     say(`Comparing it with ${new Set(refs.map(r => r.id)).size} songs…`);
-    const { r } = await ask({ t: 'identify', refs: refs.map(q => ({ song: q.id, feat: { n: q.feat.n, f: q.feat.f } })), cfg: CFG });
+    const { r } = await ask({ t: 'identify', refs: refs.map(q => ({ song: q.id, feat: q.feat })), cfg: CFG });
     load({ name: file.name.replace(/\.\w+$/, ''), duration: rec.duration, songs: r.songs, file, rec, src: URL.createObjectURL(file) });
     const sure = r.songs.filter(s => s.song).length; say(`${file.name}: ${sure} named, ${r.songs.length - sure} not sure. Took ${mmss((performance.now() - t0) / 1000)}.`);
     $('gig').scrollIntoView({ block: 'start' });
@@ -63,7 +62,7 @@ async function teach(files) {
   for (const f of files) {
     const t = f.name.replace(/\.\w+$/, '').replace(/^\s*(\d{1,2}[-–. _]+)+/, '').trim().toLowerCase() || f.name, id = norm(t).replace(/ /g, '-');
     say(`Learning ${t} (${++k} of ${files.length})…`); progress(0);
-    try { const rec = await openRecording(f), feat = await listen(rec, 'ref', progress), row = { id, title: t, kind: 'taught', seconds: Math.round(feat.n / 2), h: pack(feat) }; refs = refs.filter(r => !(r.mine && r.id === id)); refs.push({ ...row, mine: true, feat: unpack(row.h) }); try { await done((await store()).put(row)); } catch {} drawKnown(); }
+    try { const rec = await openRecording(f), feat = await listen(rec, 'ref', progress), row = { id, title: t, kind: 'taught', seconds: Math.round(feat.n / 2), ...pack(feat) }; refs = refs.filter(r => !(r.mine && r.id === id)); refs.push({ ...row, mine: true, feat: unpack(row) }); try { await done((await store()).put(row)); } catch {} drawKnown(); }
     catch (e) { failed.push(`${f.name} (${e.message})`); }
   }
   say(failed.length ? `Learned ${files.length - failed.length}. Couldn’t read ${failed.join(', ')}.` : `Learned ${files.length} ${files.length === 1 ? 'song' : 'songs'}. Now drop in the gig.`, failed.length);
@@ -133,4 +132,6 @@ function drawStatus(s) {
 $('file').onchange = e => take(e.target.files[0]); $('teach').onchange = e => teach([...e.target.files]);
 for (const t of ['dragover', 'dragenter']) $('drop').addEventListener(t, e => { e.preventDefault(); $('drop').classList.add('over'); });
 $('drop').addEventListener('dragleave', () => $('drop').classList.remove('over')); $('drop').addEventListener('drop', e => { e.preventDefault(); $('drop').classList.remove('over'); take(e.dataTransfer.files[0]); });
+await import('./album-ui.js').catch(e => say(`The album part didn’t load: ${e.message}`, true));
+await import('./claim-ui.js').catch(e => say(`The claim part didn’t load: ${e.message}`, true));
 start().catch(e => say(`This page didn’t load fully: ${e.message}`, true));

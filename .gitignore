@@ -41,6 +41,8 @@ scripts/telemetry_exclude.txt
 # Media lives outside git: copied to the Pi by scripts/sync_media.sh,
 # recorded (name, size, checksum) in media-manifest.json, which IS committed.
 audio/
+!gig-tool/audio/
+gig-tool/example.mp3
 videos/
 releases/*.zip
 releases/*.mp4

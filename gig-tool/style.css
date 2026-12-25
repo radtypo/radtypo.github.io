@@ -32,3 +32,9 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;p
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.form label{display:grid;gap:4px;font-size:14px;color:var(--muted)}.form .wide{grid-column:1/-1}
 @media(max-width:600px){header,main{padding-inline:16px}header{padding-top:24px}h1{font-size:28px}#songs{columns:1}table{font-size:13px}th,td{padding-right:8px}.form{grid-template-columns:minmax(0,1fr)}
 #list li{grid-template-columns:44px 72px minmax(0,1fr)}#list .len{grid-column:2;text-align:left}#list .ok{grid-column:3;justify-self:start}#list .why{grid-column:2/-1}}
+.tick{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px}.tick input{width:20px;height:20px;accent-color:var(--ink);flex:none}
+#tracks{padding-left:32px;margin:0}#tracks li{padding:8px 0;border-bottom:1px solid var(--rule)}#tracks audio{display:block;width:100%;height:40px;margin-top:6px}
+#claim .form{margin-bottom:12px}.writer{border-top:1px solid var(--rule);padding-top:12px}.writer button{align-self:end;justify-self:start}
+#claim-checks{list-style:none;margin:0;padding:0}#claim-checks li{padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px}#claim-checks .block b{color:var(--bad)}#claim-checks .info{color:var(--muted)}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline}fieldset{border:1px solid var(--rule);margin:0 0 8px;padding:8px 12px;display:grid;gap:8px}fieldset label{font-size:14px;color:var(--muted)}
+.sheet{border:1px solid var(--ink);padding:0 16px 8px;margin-top:24px}.sheet table{margin-bottom:12px}

@@ -2,7 +2,7 @@
 // Input is mono audio at RATE; output is FPS frames a second of 24 numbers: 12 pitch classes from
 // the middle of the spectrum and 12 from the bass, tuning-corrected and flattened so that a boomy
 // room or a thin phone microphone changes them as little as possible.
-export const RATE = 11025, FPS = 2, DIM = 24;
+export const RATE = 11025, FPS = 2, DIM = 24, SND = 14;
 const N = 4096, HOP = 1103, LO = 28, HI = 100;   // midi range (E1 to E7), ten looks a second
 
 function fft(re, im, cos, sin) {
@@ -28,7 +28,7 @@ export class Extractor {
     this.cos = Float64Array.from({ length: N / 2 }, (_, i) => Math.cos(2 * Math.PI * i / N));
     this.sin = Float64Array.from({ length: N / 2 }, (_, i) => Math.sin(2 * Math.PI * i / N));
     this.buf = new Float32Array(N); this.fill = N / 2;       // centred frames
-    this.spec = []; this.rms = [];
+    this.spec = []; this.rms = []; this.high = [];
     // a fine log-frequency map, five steps a semitone, so tuning can be fixed afterwards
     this.S = 5; this.nb = (HI - LO) * this.S;
     this.map = [];
@@ -57,15 +57,16 @@ export class Extractor {
       if (z - a < 1.5) { const i = c | 0, t = c - i; o[b] = mag[i] * (1 - t) + mag[i + 1] * t; }
       else { let s = 0, k = 0; for (let i = Math.ceil(a); i <= z; i++) { s += mag[i]; k++; } o[b] = k ? s / k : mag[Math.round(c)]; }
     }
-    this.spec.push(o); this.rms.push(Math.sqrt(e / N));
+    let h = 0; for (let i = 980; i < 2040; i++) h += mag[i] ** 2;      // what lies above the note range
+    this.spec.push(o); this.rms.push(Math.sqrt(e / N)); this.high.push(h);
   }
   finish() {
     this.push(new Float32Array(N / 2));
-    return assemble(this.spec, this.rms, this.S, this.nb);
+    return assemble(this.spec, this.rms, this.S, this.nb, this.high);
   }
 }
 
-function assemble(spec, rms, S, nb) {
+function assemble(spec, rms, S, nb, high) {
   const T = spec.length, oct = 6 * S;
   // flatten: log level minus its surroundings half an octave each side; keep only what stands out
   const flat = spec.map(o => {
@@ -103,7 +104,35 @@ function assemble(spec, rms, S, nb) {
       f[i * DIM + pc] += row[m] * mid; f[i * DIM + 12 + pc] += row[m] * low;
     }
   }
-  return { n, f, level, tune: tune / S };
+  return { n, f, level, tune: tune / S, sound: describe(spec, flat, rms, high, S, nb, n, per) };
+}
+
+// What kind of sound it is, for telling songs from talk, applause and tuning up. SND numbers a frame:
+// 0 level, 1-6 share of six bands from bass to air (dB), 7 flatness, 8 how far notes stand out,
+// 9 how long they hold, 10 change from look to look, 11 unsteadiness of level, 12 biggest change, 13 pulse.
+function describe(spec, flat, rms, high, S, nb, n, per) {
+  const T = spec.length, out = new Float32Array(n * SND), edge = [0, 17, 32, 46, 59, 72].map(x => x * S), D = new Float32Array(T * 11), a0 = 27 * S;
+  for (let k = 0; k < T; k++) {
+    const o = spec[k], r = flat[k], q = flat[Math.max(0, k - 4)], u = spec[Math.max(0, k - 1)], d = k * 11, e = new Float64Array(6); let tot = 1e-9;
+    for (let h = 0; h < 5; h++) { for (let b = edge[h]; b < edge[h + 1]; b++) e[h] += o[b] * o[b] * 2 ** (b / S / 12); tot += e[h]; }
+    e[5] = high[k] / 12; tot += e[5];
+    let lg = 0, su = 0, pk = 0, xx = 1e-9, yy = 1e-9, xy = 0, fl = 0;
+    for (let b = a0; b < nb; b++) { const l = Math.log(1e-6 + o[b]); lg += l; su += o[b]; }
+    for (let b = 0; b < nb; b += 2) { pk += r[b]; xx += r[b] * r[b]; yy += q[b] * q[b]; xy += r[b] * q[b]; const g = Math.log((1e-3 + o[b]) / (1e-3 + u[b])); if (g > 0) fl += g; }
+    D[d] = 10 * Math.log10(1e-9 + rms[k] ** 2); for (let h = 0; h < 6; h++) D[d + 1 + h] = 10 * Math.log10(1e-4 + e[h] / tot);
+    D[d + 7] = lg / (nb - a0) - Math.log(1e-6 + su / (nb - a0)); D[d + 8] = pk / nb * 2; D[d + 9] = xy / Math.sqrt(xx * yy); D[d + 10] = fl / nb * 2;
+  }
+  for (let i = 0; i < n; i++) {
+    const a = Math.floor(i * per), z = Math.min(T, Math.floor((i + 1) * per)), m = z - a || 1, p = i * SND; let sq = 0, mx = 0;
+    for (let k = a; k < z; k++) { for (let h = 0; h < 11; h++) out[p + h] += D[k * 11 + h] / m; sq += D[k * 11] ** 2 / m; mx = Math.max(mx, D[k * 11 + 10]); }
+    out[p + 11] = Math.sqrt(Math.max(0, sq - out[p] ** 2)); out[p + 12] = mx;
+    // pulse: how well the changes repeat after 0.3 to 1.2 seconds, over eight seconds
+    const lo = Math.max(0, a - 40), hi = Math.min(T, a + 45); let mu = 0; for (let k = lo; k < hi; k++) mu += D[k * 11 + 10] / (hi - lo);
+    let c0 = 1e-6, best = 0; for (let k = lo; k < hi; k++) c0 += (D[k * 11 + 10] - mu) ** 2;
+    for (let g = 3; g <= 12; g++) { let c = 0; for (let k = lo; k + g < hi; k++) c += (D[k * 11 + 10] - mu) * (D[(k + g) * 11 + 10] - mu); if (c > best) best = c; }
+    out[p + 13] = best / c0;
+  }
+  return out;
 }
 
 export function extract(audio) { const e = new Extractor(); e.push(audio); return e.finish(); }

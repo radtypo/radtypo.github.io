@@ -1,6 +1,68 @@
-{"updated":"25 december 2026",
-"verdict":"Not proven yet. It has never heard a real gig with a written set list, and that is the test that counts. These are the stand-ins so far.",
-"head":["test","songs it knew","named right","not sure","wrong name"],
-"rows":[["real gigs, never heard","0","–","–","–"],["band rehearsal takes, set A","3","2","1","0"],["band rehearsal takes, set B (easier)","5","5","0","0"],["simulated gigs: demos in a noisy room","28","20","8","0"]],
-"note":"The pass marks are 95% named right, at most 1 wrong name in 100 songs, and 90% of starts within 5 seconds, over 20 real gigs by 5 bands. Rehearsal starts were within 5 seconds for 7 of 9 songs, simulated ones for about half. Set B shares some session audio with the released versions, so it flatters the ear. The simulated gigs also held 8 songs it had not been taught, and it named none of them wrongly.",
-"asks":[["One real gig and its written set list.","Drop it in above and press “count it”, then copy the count to me. The uncut Birmingham minidisc transfer would be ideal: I couldn’t open the link in the old email thread, so it needs sharing again. The Liverpool Barfly video from May 2004 should work too."],["The Jetplane Landing studio albums, taught to this page on your device.","I can see the gigs and albums in your Drive, but the connector stops at 10 MB a file and almost all of them are bigger. Teaching the page the albums gets round that without sending me anything."],["Which songwriters are in PRS and which in IMRO, and the date each joined.","Nobody can claim for a gig before they were a member. IMRO’s deadlines look much shorter than PRS’s: for a gig between October and December, mid-February."],["A list of which songs are registered, with the exact registered titles.","A claim has to match the registration."],["Two or three friendly bands.","Each records a gig on a phone and writes down the set list. I won’t contact anyone: that’s yours to do."]]}
+{
+"updated": "25 december 2026",
+"verdict": "Not proven yet. It has never heard a real gig with a written set list, and that is the test that counts. These are the stand-ins so far.",
+"head": [
+"test",
+"songs it knew",
+"named right",
+"not sure",
+"wrong name"
+],
+"rows": [
+[
+"real gigs, never heard",
+"0",
+"–",
+"–",
+"–"
+],
+[
+"band rehearsal takes, set A",
+"3",
+"2",
+"1",
+"0"
+],
+[
+"band rehearsal takes, set B (easier)",
+"5",
+"5",
+"0",
+"0"
+],
+[
+"simulated gigs: demos in a noisy room",
+"28",
+"20",
+"8",
+"0"
+]
+],
+"note": "The pass marks are 95% named right, at most 1 wrong name in 100 songs, and 90% of starts within 5 seconds, over 20 real gigs by 5 bands. Starts were within 5 seconds for 7 of 9 rehearsal songs and 31 of 36 simulated ones. Set B shares some session audio with the released versions, so it flatters the ear. The simulated gigs also held 8 songs it had not been taught, and it named none of them wrongly.",
+"asks": [
+[
+"One real gig and its written set list.",
+"Drop it in above and press “count it”, then copy the count to me. The uncut Birmingham minidisc transfer would be ideal: I couldn’t open the link in the old email thread, so it needs sharing again. The Liverpool Barfly video from May 2004 should work too."
+],
+[
+"The Jetplane Landing studio albums, taught to this page on your device.",
+"I can see the gigs and albums in your Drive, but the connector stops at 10 MB a file and almost all of them are bigger. Teaching the page the albums gets round that without sending me anything."
+],
+[
+"Which songwriters are in PRS and which in IMRO, and the date each joined.",
+"Nobody can claim for a gig before they were a member. IMRO’s deadlines look much shorter than PRS’s: for a gig between October and December, mid-February."
+],
+[
+"A list of which songs are registered, with the exact registered titles.",
+"A claim has to match the registration."
+],
+[
+"Two or three friendly bands.",
+"Each records a gig on a phone and writes down the set list. I won’t contact anyone: that’s yours to do."
+],
+[
+"One look at the real PRS and IMRO forms.",
+"Log in, open a live performance report, and tell me any box my sheet doesn’t cover. Don’t submit it. I can only see their public pages."
+]
+]
+}

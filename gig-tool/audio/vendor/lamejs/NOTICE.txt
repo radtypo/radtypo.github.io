@@ -1,0 +1,10 @@
+MP3 encoding uses LAME, through lamejs (a JavaScript port of LAME).
+
+File:     lamejs.js, unmodified, from npm package @breezystack/lamejs 1.2.7
+Source:   https://github.com/shijinyu/lamejs (fork of https://github.com/zhuker/lamejs)
+LAME:     https://lame.sourceforge.net
+Licence:  LGPL-3.0 as stated in package.json (COPYING.LESSER, which builds on COPYING)
+
+It is loaded as its own file, so it can be replaced with another build of the
+same library. The app must credit LAME and link to the site above. If this
+file is ever modified, the modified source must be published under the LGPL.
