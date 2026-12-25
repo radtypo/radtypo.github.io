@@ -13,43 +13,29 @@ export function safeName(s, fallback = 'untitled') {
 // Where finished audio goes while it's being written: the browser's private disk space
 // when there is any (workers only), otherwise Blobs, which may stay in memory. If that space
 // runs out halfway, what's written stays there and the rest of the song goes into Blobs.
+// kept: once finished, the file's name, size and checksum, if the whole song is in it.
 export async function openSink(folder, name) {
   if (folder && globalThis.FileSystemFileHandle?.prototype.createSyncAccessHandle) try {
     const dir = await (await tempRoot(true)).getDirectoryHandle(folder, { create: true });
     const file = await dir.getFileHandle(name, { create: true }), h = await file.createSyncAccessHandle();
     h.truncate(0);
-    let at = 0, rest = null;
+    let at = 0, rest = null, crc = -1;
     const shut = () => { try { h.truncate(at); h.flush(); } finally { h.close(); } };
     return {
+      kept: null,
       write(b) {
         if (rest) { rest.push(new Blob([b])); return; }
-        try { if (h.write(b, { at }) === b.byteLength) { at += b.byteLength; return; } } catch { /* full */ }
+        try { if (h.write(b, { at }) === b.byteLength) { at += b.byteLength; crc = crc32(new Uint8Array(b.buffer, b.byteOffset, b.byteLength), crc); return; } } catch { /* full */ }
         shut(); rest = [new Blob([b])];
       },
-      async finish() { if (rest) return new Blob([await file.getFile(), ...rest]); shut(); return file.getFile(); },
+      async finish() { if (rest) return new Blob([await file.getFile(), ...rest]); shut(); this.kept = { name, bytes: at, crc }; return file.getFile(); },
       cancel() { try { h.close(); } catch {} },
     };
   } catch { /* private window, sandboxed frame, no space: use Blobs */ }
   const parts = [];
   return { write(b) { parts.push(new Blob([b])); }, async finish() { return new Blob(parts); }, cancel() {} };
 }
-const tempRoot = async create => (await navigator.storage.getDirectory()).getDirectoryHandle('gig-tool-temp', { create });
-// A job holds a lock named after its folder for as long as its page is open, so another tab can tell
-// working files from leftovers. Returns a function that lets go.
-export function holdTemp(folder) {
-  let free; const until = new Promise(r => { free = r; });
-  globalThis.navigator?.locks?.request(`gig-tool-temp/${folder}`, () => until).catch(() => {});
-  return free;
-}
-// Delete one job's files, or every job's that no open page is using (without locks: older than a day,
-// going by the timestamp folder names start with).
-export async function clearTemp(folder) {
-  try {
-    const root = await tempRoot(false), locks = globalThis.navigator?.locks, held = locks && new Set((await locks.query()).held.map(l => l.name));
-    const old = name => held ? !held.has(`gig-tool-temp/${name}`) : Date.now() - parseInt(name, 10) > 864e5;
-    for await (const name of root.keys()) if (folder ? name === folder : old(name)) await root.removeEntry(name, { recursive: true }).catch(() => {});
-  } catch { /* nothing there */ }
-}
+export const tempRoot = async create => (await navigator.storage.getDirectory()).getDirectoryHandle('gig-tool-temp', { create });
 
 // Float -> 16-bit with TPDF dither (two uniform randoms, +-1 step in all).
 export class Quantiser {
@@ -116,7 +102,9 @@ export class Mp3Writer {
   }
   async finish(tags = {}, cover) {
     this.add(this.enc.flush());
-    return new Blob([id3v24(tags, cover), this.infoFrame(), await this.sink.finish()], { type: 'audio/mpeg' });
+    const info = this.infoFrame(), body = await this.sink.finish();
+    this.kept = this.sink.kept && { ...this.sink.kept, info };       // all it takes to put the file together again
+    return new Blob([id3v24(tags, cover), info, body], { type: 'audio/mpeg' });
   }
   // The "Info" frame lamejs leaves out: players use it to cut the encoder's
   // padding, so songs that run together stay gapless and lengths read right.
@@ -155,6 +143,7 @@ export function id3v24({ title, artist, album, track, total, year, comment } = {
 // ZIP without compression (audio doesn't shrink). Entries are Blobs, read back in 4 MB
 // pieces for their checksums, so memory stays flat. Zip64 past 4 GB or 65,535 files.
 const CRC = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ n >>> 1 : n >>> 1; return n; });
+export const crc32 = (b, c = -1) => { for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ c >>> 8; return c; }; // running: start at -1, flip the bits at the end
 export class ZipWriter {
   constructor(date = new Date()) { this.parts = []; this.dir = []; this.at = 0; this.date = date; }
   async add(name, data, onProgress) {
@@ -162,7 +151,7 @@ export class ZipWriter {
     let c = -1;
     for (let o = 0; o < size; o += 4 << 20) {
       const b = new Uint8Array(await blob.slice(o, o + (4 << 20)).arrayBuffer());
-      for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ c >>> 8;
+      c = crc32(b, c);
       onProgress?.(Math.min(1, (o + (4 << 20)) / size));
     }
     this.entry(utf8(name), (c ^ -1) >>> 0, size, blob);

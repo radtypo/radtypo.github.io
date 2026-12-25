@@ -7,7 +7,8 @@
 // stays responsive. runAlbum is the same job without a worker (tests, fallback).
 import { Resampler } from './resample.js';
 import { SongMeasure, SongRender, planGain, ToneMeter, designEq, LoudnessMeter, ClipDetector, HOP } from './master.js';
-import { WavWriter, Mp3Writer, Quantiser, ZipWriter, cueSheet, setListText, safeName, openSink, clearTemp, holdTemp, retagMp3, retagWav } from './export.js';
+import { WavWriter, Mp3Writer, Quantiser, ZipWriter, cueSheet, setListText, safeName, openSink, retagMp3, retagWav } from './export.js';
+import { newShelf, clearTemp } from './shelf.js';
 
 export const DEFAULTS = {
   target: -14, ceilingDb: -1.6,        // -1 dBTP with room for the MP3 encoder's own overshoot
@@ -101,7 +102,7 @@ export async function renderSong(src, s, count, eq, meta, opts, report, signal) 
   if (p.capped) t.notes.push(`Left at ${t.lufs} LUFS: going louder would have squashed it.`);
   if (t.clipping.verdict === 'some' || t.clipping.verdict === 'heavy') t.notes.push(`The phone distorted here (${t.clipping.events} clipped moments). Levelling can't undo that.`);
   if (out.wav) t.wav = await out.wav.finish(tags);
-  if (out.mp3) t.mp3 = await out.mp3.finish(tags, meta.cover);
+  if (out.mp3) { t.mp3 = await out.mp3.finish(tags, meta.cover); if (out.mp3.kept) t.kept = out.mp3.kept; }
   return t;
 }
 const tagsFor = (s, count, meta) => ({ title: s.title || `track ${s.n}`, artist: meta.artist, album: meta.album, year: meta.year, track: s.n, total: count });
@@ -115,24 +116,23 @@ function region(s, prev, next, duration, o) {
   return { from: s.start - lead, to: s.end + trail, fadeIn: prev && before < 0.05 ? 0.002 : o.fadeIn, fadeOut: next && after < 0.05 ? 0.002 : Math.max(0.01, Math.min(o.applause && trail > 3 ? 2 : o.fadeOut, trail + 0.1)) };
 }
 
-/**
- * Finished songs, kept between runs on one recording: after a stop, a failure or a correction,
- * makeAlbum only makes the songs whose cut has changed. New names cost nothing. The files live in
- * the browser's private storage: call release() when they've been saved.
- */
-export function newShelf() {
-  const temp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, free = holdTemp(temp);
-  return { temp, songs: new Map(), files: 0, eq: null, async release() { await clearTemp(temp); free?.(); } };
+const keyFor = (s, all) => JSON.stringify([s.start, s.end, s.cut, all]);
+/** How many of these songs are on the shelf already. */
+export function made(src, songs, opts, shelf) {
+  const all = { ...DEFAULTS, ...opts };
+  return songs.length && check(src, songs, all).filter(s => shelf.songs.has(keyFor(s, all))).length;
 }
 
 /**
  * In a page: decoding happens here, the sound work in a few copies of worker.js,
  * a song each. signal stops it; onTrack gets each finished song (in any order).
- * Without workers it runs on the page. shelf (newShelf) keeps what is finished; the caller releases it.
+ * Without workers it runs on the page. shelf (shelf.js) keeps what is finished between runs on one
+ * recording: after a stop, a failure or a correction only the songs whose cut has changed are made,
+ * and new names cost nothing. The caller releases it once the files have been saved.
  */
 export async function makeAlbum(rec, songs, meta = {}, { onProgress = () => {}, onTrack, signal, workers, shelf, ...opts } = {}) {
   const all = { ...DEFAULTS, ...opts }, list = check(rec, songs, all), mine = !shelf; shelf ||= newShelf();
-  const key = s => JSON.stringify([s.start, s.end, s.cut, all]), todo = list.filter(s => !shelf.songs.has(key(s)));
+  const key = s => keyFor(s, all), todo = list.filter(s => !shelf.songs.has(key(s)));
   const work = todo.reduce((n, s) => n + s.cut.to - s.cut.from, 0), tracks = [], finished = t => { tracks[t.n - 1] = t; onTrack?.(t); };
   const cores = globalThis.navigator?.hardwareConcurrency || 2;
   const n = Math.min(todo.length, workers ?? Math.max(1, Math.min(4, cores - 1)));
@@ -157,7 +157,7 @@ export async function makeAlbum(rec, songs, meta = {}, { onProgress = () => {}, 
             part[s.n - 1] = f * (s.cut.to - s.cut.from);
             onProgress({ stage: 'song', song: s.n, title: s.title, done: 0.1 + 0.9 * part.reduce((x, y) => x + y) / work });
           });
-          shelf.songs.set(key(s), t); finished(t);
+          shelf.add(key(s), t); finished(t);
         }
       }));
     }

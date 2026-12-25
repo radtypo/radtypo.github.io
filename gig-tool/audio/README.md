@@ -25,17 +25,23 @@ await album.release();                        // after saving: deletes the worki
 | `master.js` | loudness, tone, clipping, gain planning, rendering (pure maths) |
 | `export.js` | WAV, MP3, ID3, ZIP, CUE, set list |
 | `album.js`, `worker.js` | the job: tone once for the gig, then a song per worker |
+| `shelf.js` | finished songs, kept between runs and after the page closes |
 | `vendor/lamejs/` | LAME in JavaScript, unmodified, LGPL: credit it and link lame.sourceforge.net |
 
-`shelf: newShelf()` keeps finished songs between runs on one recording. After a stop, a failure or a correction only the songs whose
+`shelf: newShelf()` (`shelf.js`) keeps finished songs between runs on one recording. After a stop, a failure or a correction only the songs whose
 cut changed are made again, and new names are free; the caller then calls `shelf.release()`. Without one, a failed run keeps nothing.
+
+`shelf: await openShelf(await aboutFile(key, file))` also brings back songs made before the page was closed or killed (MP3 only), with the
+tone setting they were made with. A song counts only once its file is whole and recorded with its size and checksum. One gig is kept: opening
+another deletes it. `shelf.forget()` after saving means nothing is offered again; the files go when the page is next opened. Each open page has
+its own folder and lock, so two tabs never share files. **If a change here makes the same cut sound different, raise `SOUND` in `shelf.js`.**
 
 Errors carry a `code`: `EMPTY`, `NO_MOOV`, `NO_AUDIO`, `UNSUPPORTED`, `TOO_LARGE`; their messages can be shown as they are.
 Warnings: `WHOLE_FILE`, `TRUNCATED`, `ALIGN`.
 
 Call `openRecording` on the page, not in a worker: `decodeAudioData` only exists there (a worker needs WebCodecs).
 Finished songs are written to the browser's private storage (OPFS), so memory stays flat however long the gig is. If that
-space fills up, the rest goes into Blobs. A closed page's files are deleted the next time the page opens (Web Locks). Where that
+space fills up, the rest goes into Blobs. A closed page's files, other than the kept gig's, are deleted the next time the page opens (Web Locks). Where that
 isn't allowed (private windows, sandboxed frames) they're Blobs and may sit in memory: about 10 MB a minute for WAV, 2 for MP3.
 A mono recording comes out as two equal channels, measured as stereo.
 
@@ -48,5 +54,6 @@ node test/decode.test.mjs in            # demuxers, against ffmpeg
 node test/browser-decode.test.mjs in    # Chrome's own decoder, against ffmpeg
 node test/master.test.mjs gig gig.wav   # album levels, measured by ffmpeg
 node test/browser-album.test.mjs gig.m4a gig/songs.json out --analysis
+node test/browser-keep.test.mjs         # songs kept over a reload, a crash, two tabs, a full disk
 ```
 `AUDIO_DIR` holds the public `*__00_release.mp3` files. `test/index.html` is the same thing by hand.
