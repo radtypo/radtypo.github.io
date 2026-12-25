@@ -6,7 +6,7 @@ import { FPS, DIM, prepare, transpose } from './features.js';
 
 export const KEYS = [0, -1, 1, -2, 2, -3, 3];   // semitones up or down a band might play a song
 export const DEFAULTS = {
-  bias: 1.4, clip: [-2.5, 3], jump: 30, stay: 1.2, open: 12, minLen: 40, rots: [0], rotCost: 20, home: 0, rival: 1.5,
+  bias: 1.3, clip: [-2.5, 3], jump: 30, stay: 2, skew: 1.5, open: 12, minLen: 40, rots: [0], rotCost: 20, home: 0, rival: 1.5,
 };
 
 // gig: features; refs: [{song, feat}] -> per reference and key, best local path ending at each gig frame.
@@ -23,7 +23,7 @@ export function align(gig, refs, opt = {}, progress = () => {}, parts = null, kn
 
 // what a typical reference frame, in whichever key fits best, scores against each gig frame: the bar
 // a match has to clear, and the spread to measure it by
-function background(G, R, o) {
+export function background(G, R, o) {
   const n = G.n, limit = new Float32Array(n).fill(-1e9), scale = new Float32Array(n);
   const mean = new Float64Array(DIM), cov = new Float64Array(DIM * DIM); let cnt = 0;
   for (const r of R) for (let j = 0; j < r.n; j++) {
@@ -41,25 +41,27 @@ function background(G, R, o) {
   return { limit, scale };
 }
 
-function walk(G, r, limit, scale, o, parts) {
+export function walk(G, r, limit, scale, o, parts, before = 1e9) {     // before: only look at reference frames up to i - before
   const n = G.n, m = r.n, W = m + 2;
   // three rolling rows of score, gig start frame, reference start frame
   let s0 = new Float32Array(W), s1 = new Float32Array(W), s2 = new Float32Array(W);
   let a0 = new Int32Array(W), a1 = new Int32Array(W), a2 = new Int32Array(W);
   let b0 = new Int32Array(W), b1 = new Int32Array(W), b2 = new Int32Array(W);
   const score = new Float32Array(n), start = new Int32Array(n), rs = new Int32Array(n), re = new Int32Array(n);
-  const [cl, ch] = o.clip, gf = G.f, rf = r.f;
+  const sk = o.skew, [cl, ch] = o.clip, gf = G.f, rf = r.f;
   for (const [from, to] of parts) { let top = 0, tj = 0; s1.fill(0); s2.fill(0);
   for (let i = from; i < to; i++) {
     const js = top - o.jump, ja = a1[tj], jb = b1[tj], mu = limit[i], iv = scale[i];
     let nt = 0, nj = 0;
-    for (let j = 0; j < m; j++) {
+    const stop = before < 1e9 ? Math.min(m, Math.max(0, i - from - before)) : m; if (stop < m) s0.fill(0, stop + 2);
+    for (let j = 0; j < stop; j++) {
       let c = 0; for (let d = 0, p = i * DIM, q = j * DIM; d < DIM; d += 4) c += gf[p + d] * rf[q + d] + gf[p + d + 1] * rf[q + d + 1] + gf[p + d + 2] * rf[q + d + 2] + gf[p + d + 3] * rf[q + d + 3];
       c = (c - mu) * iv; c = c < cl ? cl : c > ch ? ch : c;
       const J = j + 2;                                   // row index; J-1, J-2 are earlier in the song
       let s = s1[J - 1], a = a1[J - 1], b = b1[J - 1];
-      if (s1[J - 2] > s) { s = s1[J - 2]; a = a1[J - 2]; b = b1[J - 2]; }
-      if (s2[J - 1] > s) { s = s2[J - 1]; a = a2[J - 1]; b = b2[J - 1]; }
+      const f = s1[J - 2] - sk, g = s2[J - 1] - sk;       // twice or half the recording's speed: costs a little
+      if (f > s) { s = f; a = a1[J - 2]; b = b1[J - 2]; }
+      if (g > s) { s = g; a = a2[J - 1]; b = b2[J - 1]; }
       const h = s1[J] - o.stay; if (h > s) { s = h; a = a1[J]; b = b1[J]; }
       if (js > s) { s = js; a = ja; b = jb; }
       if (s <= 0) { s = 0; a = i; b = j; }
@@ -91,4 +93,18 @@ export function segment(al) {
     const own = t.score[i - 1] - cost(t.rot), rv = Object.entries(rival).sort((x, y) => y[1] - x[1]).slice(0, 3);
     return { song: t.song, ref: t.ref, rot: t.rot, a, b: i, start: a / FPS, end: i / FPS, refStart: t.rs[i - 1] / FPS, refEnd: t.re[i - 1] / FPS, score: own, rivals: rv, margin: own - o.rival * (rv[0]?.[1] || 0) };
   });
+}
+
+// Does one stretch of the gig play the same music as another? Songs repeat themselves; two songs by one band seldom
+// match each other. The best path of [c, d) through [a, b), in frames, on the same scale as a match to a recording.
+export function repeats(own, a, b, c, d) {
+  const cap = 300 * FPS; a = Math.max(a, b - cap); d = Math.min(d, c + cap); if (b - a < 8 || d - c < 8) return 0;
+  const w = walk(own.G, { n: b - a, f: own.G.f.subarray(a * DIM, b * DIM) }, own.limit, own.scale, own.opt, [[c, d]]); let m = 0; for (let i = c; i < d; i++) if (w.score[i] > m) m = w.score[i]; return m;
+}
+
+// Where one stretch of the gig comes round again: [[from, to] of the first time, [from, to] of the second, score]
+export function echoes(own, a, b, least = 25) {
+  const w = walk(own.G, { n: b - a, f: own.G.f.subarray(a * DIM, b * DIM) }, own.limit, own.scale, { ...own.opt, jump: 1e6 }, [[a, b]], 20 * FPS), out = [];
+  for (let i = b - 1; i > a; i--) if (w.score[i] >= least && w.score[i] >= w.score[i - 1] && (i + 1 >= b || w.score[i] > w.score[i + 1])) { const p = out.at(-1); if (p && p.s1 === w.start[i] && p.score >= w.score[i]) continue; out.push({ r0: a + w.rs[i], r1: a + w.re[i], s1: w.start[i], e1: i, score: w.score[i] }); }
+  return out;
 }

@@ -1,6 +1,6 @@
 {
 "updated": "25 december 2026",
-"verdict": "Not proven yet. It has never heard a real gig with a written set list, and that is the test that counts. These are the stand-ins so far.",
+"verdict": "Not proven yet, but the first real gigs look good. On four fan-taped gigs by two other bands it named every song it had been taught. Those four were used to set it up, so they don’t count. The real test is 20 more gigs it has never heard, still to come.",
 "head": [
 "test",
 "songs it knew",
@@ -10,11 +10,18 @@
 ],
 "rows": [
 [
-"real gigs, never heard",
+"real gigs, never heard (the test that counts)",
 "0",
 "–",
 "–",
 "–"
+],
+[
+"real gigs used for practice: 4 gigs, 2 bands",
+"53",
+"53",
+"0",
+"0"
 ],
 [
 "band rehearsal takes, set A",
@@ -33,33 +40,33 @@
 [
 "simulated gigs: demos in a noisy room",
 "56",
-"45",
-"11",
+"50",
+"6",
 "0"
 ],
 [
 "harder simulated gigs (partly tuned on these)",
 "168",
-"126",
-"42",
+"139",
+"29",
 "0"
 ],
 [
-"same 56 simulated songs, cut by loudness, names typed in order",
-"56",
-"26",
-"13",
-"17"
+"the same 4 real gigs, cut by loudness, names typed in order",
+"53",
+"21",
+"16",
+"16"
 ],
 [
-"same 56 simulated songs, closest harmony match",
-"56",
-"35",
-"5",
-"16"
+"the same 4 real gigs, closest harmony match",
+"53",
+"25",
+"15",
+"13"
 ]
 ],
-"note": "The pass marks are 95% named right, at most 1 wrong name in 100 songs, and 90% of starts within 5 seconds, over 20 real gigs by 5 bands. Starts were within 5 seconds for 7 of 9 rehearsal songs and 60 of 72 simulated ones. Set B shares some session audio with the released versions, so it flatters the ear. The simulated gigs also held songs it had not been taught, 16 in the first set and 96 in the harder one, and it named none of them. The songs it is unsure of are mostly early sketches unlike the release, and short or badly distorted takes. The last two rows are the simpler methods it has to beat. It names more songs than either, but cutting by loudness alone finds starts just as well on these gigs: 61 of 72.",
+"note": "The pass marks are 95% named right, at most 1 wrong name in 100 songs, and 90% of starts within 5 seconds, over 20 real gigs by 5 bands. The practice gigs also held 12 songs it had not been taught, and it named none of them. They were taped by fans with small recorders, not phones, and it learned those songs from other live recordings, not studio versions. Start times are the weak part: 32 of 65 were within 5 seconds of the taper’s track marks. Some marks seem to sit before talk or tuning, so the true starts are being checked separately. On simulated gigs, 65 of 72 starts were within 5 seconds. The simulated gigs were partly used to set it up. Rehearsal set B shares some session audio with the released versions, so it flatters the ear. The last two rows are the simpler methods it has to beat.",
 "asks": [
 [
 "One real gig and its written set list.",
