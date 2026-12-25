@@ -67,7 +67,7 @@ ErrorDocument 403 /404.html
 # album-staging/ holds unreleased mixes: blocked, except the one test master the loudness audit plays
 Options -Indexes
 RedirectMatch 404 ^/(?!\.well-known/)\.
-RedirectMatch 404 ^/(content-editor|album-generator)(/|$)
+RedirectMatch 404 ^/(content-editor|album-generator|gig-tool)(/|$)
 <FilesMatch "^(CLAUDE\.md|lyrics-and-poems\.txt|media-manifest\.json|.*\.sh|.*\.example)$">
     Require all denied
 </FilesMatch>

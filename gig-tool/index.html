@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gig to album</title>
+<meta name="claude:search" content="A tool that takes one long phone recording of a gig, names the songs on a timeline with start times, and shows where it is not sure. A band drops in a recording, checks the set list, and compares it with one written by hand. Plain black and white page in a monospace type.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>gig to album</h1>
+  <p>One phone recording in. The songs come back named and timed, with the doubts shown. Everything runs on this device: the recording is not uploaded.</p>
+</header>
+<main>
+<section id="in">
+  <label id="drop" for="file"><b>Drop a gig recording here</b><span>or press to choose: voice memo, mp3, wav or video</span></label>
+  <input id="file" type="file" accept="audio/*,video/*,.m4a,.mp3,.wav,.mp4,.mov,.ogg,.webm,.flac">
+  <p id="status" role="status">Shown below: a 17-minute example made from public versions of four songs, roughed up to sound like a phone.</p>
+  <div id="bar" hidden><i></i></div>
+</section>
+<section id="gig">
+  <h2 id="gigname">example gig</h2>
+  <div id="time" aria-label="the gig, start to finish"></div>
+  <div id="ticks" aria-hidden="true"></div>
+  <div class="transport"><button id="play">play</button><output id="clock">0:00</output><button id="copy">copy set list</button></div>
+  <audio id="audio" preload="none"></audio>
+  <ol id="list"></ol>
+  <p class="quiet" id="summary"></p>
+</section>
+<section id="check">
+  <h2>check it against a set list a person wrote</h2>
+  <p>Paste one song a line, in order. A start time is optional: <code>12:40 muriel</code>. The page counts what the ear got right, before any corrections you made above.</p>
+  <textarea id="truth" rows="6" aria-label="set list written by a person" placeholder="0:14 frontal lobe fritz&#10;4:29 muriel"></textarea>
+  <div class="transport"><button id="score">count it</button><button id="copyscore" hidden>copy the count</button></div>
+  <div id="scored" role="status"></div>
+</section>
+<section id="next"><h2>coming next on this page</h2><p>The levelled album to download, and the PRS and IMRO claim sheet filled in from the checked set list. Both are being built now.</p></section>
+<section id="known">
+  <h2>songs it knows</h2>
+  <p id="knowntext"></p>
+  <div class="transport"><label class="btn" for="teach">teach it your songs</label><input id="teach" type="file" multiple accept="audio/*,.m4a,.mp3,.wav,.flac"></div>
+  <p class="quiet">Add studio versions or good demos, one file a song, named after the song. This is how it learns another band. They stay on this device.</p>
+  <ul id="songs"></ul>
+</section>
+<section id="score-so-far"></section>
+<section id="asks"></section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
