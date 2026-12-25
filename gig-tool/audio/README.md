@@ -13,10 +13,10 @@ await rec.stream(11025, (mono, at) => {});    // whole gig, mono, a block at a t
 await rec.analysis(11025, p => {});           // the same as one array: 160 MB an hour
 
 const album = await makeAlbum(rec, [{ title, start, end }], { artist, album, year, cover: { mime, data } },
-  { onProgress: ({ stage, done, song }) => {}, onTrack: t => {}, signal, applause: false, mp3: true, wav: true, kbps: 256, target: -14, workers });
+  { onProgress: ({ stage, done, song }) => {}, onTrack: t => {}, signal, shelf, applause: false, mp3: true, wav: true, kbps: 256, target: -14, workers });
 // album.tracks[i] = { n, title, start, end, duration, lufs, truePeakDb, sourceLufs, makeupDb, rideDb, limiting, clipping, notes, mp3, wav }
 const zip = await packAlbum(album, { formats: ['mp3', 'wav'], sourceName, startedAt, venue, date });
-await album.release();                        // after saving: deletes the working files (else they go after a day)
+await album.release();                        // after saving: deletes the working files (else they go when the page is next opened)
 ```
 
 | file | what |
@@ -27,11 +27,15 @@ await album.release();                        // after saving: deletes the worki
 | `album.js`, `worker.js` | the job: tone once for the gig, then a song per worker |
 | `vendor/lamejs/` | LAME in JavaScript, unmodified, LGPL: credit it and link lame.sourceforge.net |
 
+`shelf: newShelf()` keeps finished songs between runs on one recording. After a stop, a failure or a correction only the songs whose
+cut changed are made again, and new names are free; the caller then calls `shelf.release()`. Without one, a failed run keeps nothing.
+
 Errors carry a `code`: `EMPTY`, `NO_MOOV`, `NO_AUDIO`, `UNSUPPORTED`, `TOO_LARGE`; their messages can be shown as they are.
 Warnings: `WHOLE_FILE`, `TRUNCATED`, `ALIGN`.
 
 Call `openRecording` on the page, not in a worker: `decodeAudioData` only exists there (a worker needs WebCodecs).
-Finished songs are written to the browser's private storage (OPFS), so memory stays flat however long the gig is. Where that
+Finished songs are written to the browser's private storage (OPFS), so memory stays flat however long the gig is. If that
+space fills up, the rest goes into Blobs. A closed page's files are deleted the next time the page opens (Web Locks). Where that
 isn't allowed (private windows, sandboxed frames) they're Blobs and may sit in memory: about 10 MB a minute for WAV, 2 for MP3.
 A mono recording comes out as two equal channels, measured as stereo.
 

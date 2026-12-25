@@ -7,7 +7,7 @@
 // stays responsive. runAlbum is the same job without a worker (tests, fallback).
 import { Resampler } from './resample.js';
 import { SongMeasure, SongRender, planGain, ToneMeter, designEq, LoudnessMeter, ClipDetector, HOP } from './master.js';
-import { WavWriter, Mp3Writer, Quantiser, ZipWriter, cueSheet, setListText, safeName, openSink, clearTemp } from './export.js';
+import { WavWriter, Mp3Writer, Quantiser, ZipWriter, cueSheet, setListText, safeName, openSink, clearTemp, holdTemp, retagMp3, retagWav } from './export.js';
 
 export const DEFAULTS = {
   target: -14, ceilingDb: -1.6,        // -1 dBTP with room for the MP3 encoder's own overshoot
@@ -78,7 +78,7 @@ export async function renderSong(src, s, count, eq, meta, opts, report, signal) 
   const plan = extra => planGain(map, { target: o.target - side, ceilingDb: o.ceilingDb, songFrom: hop(s.start), songTo: hop(s.end), correctionDb: extra });
   let p = plan(0), out;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const sinks = { wav: o.wav && await openSink(o.temp, `${s.n}.wav`), mp3: o.mp3 && await openSink(o.temp, `${s.n}.mp3`) };
+    const name = o.name || s.n, sinks = { wav: o.wav && await openSink(o.temp, `${name}.wav`), mp3: o.mp3 && await openSink(o.temp, `${name}.mp3`) };
     const render = new SongRender(ch, eq.filters, p.gain, total, Math.round(c.fadeIn * RATE), Math.round(c.fadeOut * RATE));
     const all = new LoudnessMeter(RATE, 2), q = new Quantiser(), wav = o.wav && new WavWriter(2, RATE, sinks.wav), mp3 = o.mp3 && new Mp3Writer(2, RATE, o.kbps, sinks.mp3);
     await pass(x => { let y = render.push(x); if (y.length === 1) y = [y[0], y[0]]; all.push(y); const z = q.run(y); if (wav) wav.push(z); if (mp3) mp3.push(z); }, null, 0.35, 0.65);
@@ -89,7 +89,7 @@ export async function renderSong(src, s, count, eq, meta, opts, report, signal) 
     p = plan(miss);
     wav && sinks.wav.cancel(); mp3 && sinks.mp3.cancel();
   }
-  const tags = { title: s.title || `track ${i + 1}`, artist: meta.artist, album: meta.album, year: meta.year, track: i + 1, total: count };
+  const tags = tagsFor(s, count, meta);
   const t = {
     n: i + 1, title: tags.title, start: s.start, end: s.end, duration: total / RATE,
     lufs: +out.lufs.toFixed(2), fileLufs: +out.fileLufs.toFixed(2), truePeakDb: +out.truePeak.toFixed(2),
@@ -104,6 +104,7 @@ export async function renderSong(src, s, count, eq, meta, opts, report, signal) 
   if (out.mp3) t.mp3 = await out.mp3.finish(tags, meta.cover);
   return t;
 }
+const tagsFor = (s, count, meta) => ({ title: s.title || `track ${s.n}`, artist: meta.artist, album: meta.album, year: meta.year, track: s.n, total: count });
 const gated = e => { const m = new LoudnessMeter(RATE, 1); m.energies = e; return m.integrated(); };
 
 // Where to cut: a little air round the song, never into its neighbour; songs that run together get no fade.
@@ -115,49 +116,73 @@ function region(s, prev, next, duration, o) {
 }
 
 /**
+ * Finished songs, kept between runs on one recording: after a stop, a failure or a correction,
+ * makeAlbum only makes the songs whose cut has changed. New names cost nothing. The files live in
+ * the browser's private storage: call release() when they've been saved.
+ */
+export function newShelf() {
+  const temp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, free = holdTemp(temp);
+  return { temp, songs: new Map(), files: 0, eq: null, async release() { await clearTemp(temp); free?.(); } };
+}
+
+/**
  * In a page: decoding happens here, the sound work in a few copies of worker.js,
  * a song each. signal stops it; onTrack gets each finished song (in any order).
- * Without workers it runs on the page.
+ * Without workers it runs on the page. shelf (newShelf) keeps what is finished; the caller releases it.
  */
-export async function makeAlbum(rec, songs, meta = {}, { onProgress = () => {}, onTrack, signal, workers, ...opts } = {}) {
-  const list = check(rec, songs, { ...DEFAULTS, ...opts }), work = list.reduce((n, s) => n + s.cut.to - s.cut.from, 0);
+export async function makeAlbum(rec, songs, meta = {}, { onProgress = () => {}, onTrack, signal, workers, shelf, ...opts } = {}) {
+  const all = { ...DEFAULTS, ...opts }, list = check(rec, songs, all), mine = !shelf; shelf ||= newShelf();
+  const key = s => JSON.stringify([s.start, s.end, s.cut, all]), todo = list.filter(s => !shelf.songs.has(key(s)));
+  const work = todo.reduce((n, s) => n + s.cut.to - s.cut.from, 0), tracks = [], finished = t => { tracks[t.n - 1] = t; onTrack?.(t); };
   const cores = globalThis.navigator?.hardwareConcurrency || 2;
-  const n = Math.min(list.length, workers ?? Math.max(1, Math.min(4, cores - 1)));
-  const pool = [], temp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const n = Math.min(todo.length, workers ?? Math.max(1, Math.min(4, cores - 1)));
+  const pool = [], quit = () => pool.forEach(w => w.stop(signal.reason)), cached = rec.cachePieces;
   let album;
-  await clearTemp();
   try {
-    for (let k = 0; k < n; k++) pool.push(await start(rec));
-  } catch { pool.splice(0).forEach(w => w.stop()); }
-  if (!pool.length) return runAlbum(rec, songs, meta, opts, onProgress, signal, onTrack);
-  const quit = () => pool.forEach(w => w.stop(signal.reason));
-  const cached = rec.cachePieces;
-  rec.cachePieces = Math.max(cached || 2, n + 1); // each worker is somewhere else in the recording
-  signal?.addEventListener('abort', quit, { once: true });
-  try {
-    halt(signal);
-    const eq = await pool[0].run({ tone: list, opts }, f => onProgress({ stage: 'tone', done: 0.1 * f }));
-    const part = new Float64Array(list.length), tracks = [];
-    // Longest first keeps the workers busy to the end.
-    const queue = [...list].sort((a, b) => (b.cut.to - b.cut.from) - (a.cut.to - a.cut.from));
-    await Promise.all(pool.map(async w => {
-      for (let s; (s = queue.shift());) {
-        const t = await w.run({ song: s, count: list.length, eq, meta, opts: { ...opts, temp } }, f => {
-          part[s.n - 1] = f * (s.cut.to - s.cut.from);
-          onProgress({ stage: 'song', song: s.n, title: s.title, done: 0.1 + 0.9 * part.reduce((x, y) => x + y) / work });
-        });
-        tracks[s.n - 1] = t; onTrack?.(t);
-      }
-    }));
+    await clearTemp();
+    for (const s of list) if (!todo.includes(s)) finished(await rename(shelf.songs.get(key(s)), s, list.length, meta));
+    if (todo.length) {
+      try { for (let k = 0; k < n; k++) pool.push(await start(rec)); }
+      catch { pool.splice(0).forEach(w => w.stop()); pool.push(onPage(rec, signal)); }
+      rec.cachePieces = Math.max(cached || 2, n + 1); // each worker is somewhere else in the recording
+      signal?.addEventListener('abort', quit, { once: true });
+      halt(signal);
+      shelf.eq ||= await pool[0].run({ tone: list, opts }, f => onProgress({ stage: 'tone', done: 0.1 * f }));
+      const part = new Float64Array(list.length);
+      // Longest first keeps the workers busy to the end.
+      const queue = [...todo].sort((a, b) => (b.cut.to - b.cut.from) - (a.cut.to - a.cut.from));
+      await Promise.all(pool.map(async w => {
+        for (let s; (s = queue.shift());) {
+          const t = await w.run({ song: s, count: list.length, eq: shelf.eq, meta, opts: { ...opts, temp: shelf.temp, name: `${++shelf.files}` } }, f => {
+            part[s.n - 1] = f * (s.cut.to - s.cut.from);
+            onProgress({ stage: 'song', song: s.n, title: s.title, done: 0.1 + 0.9 * part.reduce((x, y) => x + y) / work });
+          });
+          shelf.songs.set(key(s), t); finished(t);
+        }
+      }));
+    }
     onProgress({ stage: 'done', done: 1 });
     // The songs live in the browser's private storage: call release() when they've been saved.
-    return (album = { meta, tracks, eq: eq.bands, release: () => clearTemp(temp) });
+    return (album = { meta, tracks, eq: shelf.eq.bands, release: () => shelf.release() });
   } finally {
     signal?.removeEventListener('abort', quit);
     pool.forEach(w => w.stop()); rec.cachePieces = cached;
-    if (!album) clearTemp(temp);
+    if (!album && mine) shelf.release();
   }
 }
+
+// A song already made, under its new name, number and album.
+async function rename(t, s, count, meta) {
+  const tags = tagsFor(s, count, meta), out = { ...t, n: s.n, title: tags.title };
+  if (t.mp3) out.mp3 = await retagMp3(t.mp3, tags, meta.cover);
+  if (t.wav) out.wav = await retagWav(t.wav, tags);
+  return out;
+}
+
+const onPage = (rec, signal) => ({
+  run: (task, progress) => task.tone ? measureTone(rec, task.tone, task.opts, progress, signal) : renderSong(rec, task.song, task.count, task.eq, task.meta, task.opts, progress, signal),
+  stop() {},
+});
 
 async function start(rec) {
   const w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });

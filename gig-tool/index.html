@@ -18,14 +18,17 @@
   <input id="file" type="file" accept="audio/*,video/*,.m4a,.mp3,.wav,.mp4,.mov,.ogg,.webm,.flac">
   <p id="status" role="status">Shown below: a 17-minute example made from public versions of four songs, roughed up to sound like a phone.</p>
   <div id="bar" hidden><i></i></div>
+  <div class="transport"><button id="halt" type="button" hidden>stop</button><button id="again" type="button" hidden>listen again and start this list over</button></div>
 </section>
 <section id="gig">
   <h2 id="gigname">example gig</h2>
   <div id="time" aria-label="the gig, start to finish"></div>
   <div id="ticks" aria-hidden="true"></div>
   <div class="transport"><button id="play">play</button><output id="clock">0:00</output><button id="copy">copy set list</button></div>
+  <p id="note" class="bad" role="status"></p>
   <audio id="audio" preload="none"></audio>
   <ol id="list"></ol>
+  <div class="transport"><button id="add" type="button">add a song</button><button id="undo" type="button" hidden>undo</button></div>
   <p class="quiet" id="summary"></p>
 </section>
 <section id="check">

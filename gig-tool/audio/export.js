@@ -4,21 +4,29 @@ import { Mp3Encoder } from './vendor/lamejs/lamejs.js'; // LAME, LGPL: see vendo
 
 const utf8 = s => new TextEncoder().encode(s);
 export function safeName(s, fallback = 'untitled') {
-  const t = String(s ?? '').normalize('NFC').replace(/[\u0000-\u001f\u007f/\\:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^\.+|[. ]+$/g, '').slice(0, 100).trim();
-  return t || fallback;
+  const t = String(s ?? '').normalize('NFC').replace(/[\u0000-\u001f\u007f/\\:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^\.+|[. ]+$/g, '');
+  // File systems count bytes, up to 255 a name: stop at 100, never halfway through a character.
+  let out = '', n = 0; for (const c of t) { n += utf8(c).length; if (n > 100) break; out += c; }
+  return out.trim() || fallback;
 }
 
 // Where finished audio goes while it's being written: the browser's private disk space
-// when there is any (workers only), otherwise Blobs, which may stay in memory.
+// when there is any (workers only), otherwise Blobs, which may stay in memory. If that space
+// runs out halfway, what's written stays there and the rest of the song goes into Blobs.
 export async function openSink(folder, name) {
   if (folder && globalThis.FileSystemFileHandle?.prototype.createSyncAccessHandle) try {
     const dir = await (await tempRoot(true)).getDirectoryHandle(folder, { create: true });
     const file = await dir.getFileHandle(name, { create: true }), h = await file.createSyncAccessHandle();
     h.truncate(0);
-    let at = 0;
+    let at = 0, rest = null;
+    const shut = () => { try { h.truncate(at); h.flush(); } finally { h.close(); } };
     return {
-      write(b) { if (h.write(b, { at }) !== b.byteLength) throw new Error('This device is out of storage space.'); at += b.byteLength; },
-      async finish() { h.flush(); h.close(); return file.getFile(); },
+      write(b) {
+        if (rest) { rest.push(new Blob([b])); return; }
+        try { if (h.write(b, { at }) === b.byteLength) { at += b.byteLength; return; } } catch { /* full */ }
+        shut(); rest = [new Blob([b])];
+      },
+      async finish() { if (rest) return new Blob([await file.getFile(), ...rest]); shut(); return file.getFile(); },
       cancel() { try { h.close(); } catch {} },
     };
   } catch { /* private window, sandboxed frame, no space: use Blobs */ }
@@ -26,11 +34,20 @@ export async function openSink(folder, name) {
   return { write(b) { parts.push(new Blob([b])); }, async finish() { return new Blob(parts); }, cancel() {} };
 }
 const tempRoot = async create => (await navigator.storage.getDirectory()).getDirectoryHandle('gig-tool-temp', { create });
-// Delete one job's files, or every job's older than a day. Folder names start with a timestamp.
+// A job holds a lock named after its folder for as long as its page is open, so another tab can tell
+// working files from leftovers. Returns a function that lets go.
+export function holdTemp(folder) {
+  let free; const until = new Promise(r => { free = r; });
+  globalThis.navigator?.locks?.request(`gig-tool-temp/${folder}`, () => until).catch(() => {});
+  return free;
+}
+// Delete one job's files, or every job's that no open page is using (without locks: older than a day,
+// going by the timestamp folder names start with).
 export async function clearTemp(folder) {
   try {
-    const root = await tempRoot(false);
-    for await (const name of root.keys()) if (folder ? name === folder : Date.now() - parseInt(name, 10) > 864e5) await root.removeEntry(name, { recursive: true }).catch(() => {});
+    const root = await tempRoot(false), locks = globalThis.navigator?.locks, held = locks && new Set((await locks.query()).held.map(l => l.name));
+    const old = name => held ? !held.has(`gig-tool-temp/${name}`) : Date.now() - parseInt(name, 10) > 864e5;
+    for await (const name of root.keys()) if (folder ? name === folder : old(name)) await root.removeEntry(name, { recursive: true }).catch(() => {});
   } catch { /* nothing there */ }
 }
 
@@ -60,17 +77,27 @@ export class WavWriter {
     pcm.forEach((x, k) => { for (let i = 0, j = k; i < x.length; i++, j += c) o[j] = x[i]; });
     this.sink.write(o); this.bytes += o.byteLength;
   }
-  async finish(tags = {}) {
+  async finish(tags = {}) { return wavFile(this.channels, this.rate, this.bytes, await this.sink.finish(), tags); }
+}
+function wavFile(channels, rate, bytes, body, tags) {
     const info = [['INAM', tags.title], ['IART', tags.artist], ['IPRD', tags.album], ['ICRD', tags.year], ['ITRK', tags.track]].filter(x => x[1]);
     const items = info.map(([id, v]) => { const t = utf8(String(v)), n = t.length + 1, b = new Uint8Array(8 + n + (n & 1)); b.set(utf8(id)); new DataView(b.buffer).setUint32(4, n, true); b.set(t, 8); return b; });
     const listLen = items.reduce((n, b) => n + b.length, 4), list = new Uint8Array(8); list.set(utf8('LIST')); new DataView(list.buffer).setUint32(4, listLen, true);
     const h = new Uint8Array(44), v = new DataView(h.buffer), extra = items.length ? 8 + listLen : 0;
-    h.set(utf8('RIFF')); v.setUint32(4, 36 + this.bytes + extra, true); h.set(utf8('WAVEfmt '), 8);
-    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, this.channels, true); v.setUint32(24, this.rate, true);
-    v.setUint32(28, this.rate * this.channels * 2, true); v.setUint16(32, this.channels * 2, true); v.setUint16(34, 16, true);
-    h.set(utf8('data'), 36); v.setUint32(40, this.bytes, true);
-    return new Blob([h, await this.sink.finish(), ...(items.length ? [list, utf8('INFO'), ...items] : [])], { type: 'audio/wav' });
-  }
+    h.set(utf8('RIFF')); v.setUint32(4, 36 + bytes + extra, true); h.set(utf8('WAVEfmt '), 8);
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, channels, true); v.setUint32(24, rate, true);
+    v.setUint32(28, rate * channels * 2, true); v.setUint16(32, channels * 2, true); v.setUint16(34, 16, true);
+    h.set(utf8('data'), 36); v.setUint32(40, bytes, true);
+    return new Blob([h, body, ...(items.length ? [list, utf8('INFO'), ...items] : [])], { type: 'audio/wav' });
+}
+// The same sound under new tags. mp3 and wav are files made by the writers here.
+export async function retagMp3(mp3, tags, cover) {
+  const h = new Uint8Array(await mp3.slice(0, 10).arrayBuffer());
+  return new Blob([id3v24(tags, cover), mp3.slice(10 + (h[6] << 21 | h[7] << 14 | h[8] << 7 | h[9]))], { type: 'audio/mpeg' });
+}
+export async function retagWav(wav, tags) {
+  const v = new DataView(await wav.slice(0, 44).arrayBuffer()), bytes = v.getUint32(40, true);
+  return wavFile(v.getUint16(22, true), v.getUint32(24, true), bytes, wav.slice(44, 44 + bytes), tags);
 }
 
 export class Mp3Writer {

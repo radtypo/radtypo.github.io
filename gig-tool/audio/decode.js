@@ -44,6 +44,7 @@ export async function openRecording(file, opts = {}) {
         opts.onWarning?.({ code: 'TRUNCATED', message: 'The end of this file is missing, so the recording stops early.' });
       }
     }
+    if (t.truncated) opts.onWarning?.({ code: 'TRUNCATED', message: 'The end of this file is missing, so the recording stops early.' });
     if (!t.pieces) throw err('EXOTIC', `No piecewise decoder for ${t.codec}`);
   } catch (e) {
     if (e.code !== 'EXOTIC') throw e;

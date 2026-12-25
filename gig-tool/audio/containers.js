@@ -20,11 +20,11 @@ export async function parseWav(rd) {
     if (type === 'data') {
       // A recorder that was cut off leaves 0 or 0xffffffff here: use what's in the file.
       if (size === 0xffffffff && big && size64) size = size64;
-      const room = rd.size - o - 8;
+      const room = rd.size - o - 8, truncated = size > room && size !== 0xffffffff;
       if (!size || size > room) size = room;
       if (!fmt || ![1, 3].includes(fmt.tag)) throw Object.assign(new Error('Compressed WAV'), { code: 'EXOTIC' });
       const bytes = fmt.align || fmt.channels * fmt.bits / 8, frames = Math.floor(size / bytes);
-      return { codec: 'pcm', container: 'wav', sampleRate: fmt.sampleRate, channels: fmt.channels, bits: bytes / fmt.channels * 8, float: fmt.tag === 3, little: true, unsigned8: true,
+      return { codec: 'pcm', container: 'wav', sampleRate: fmt.sampleRate, channels: fmt.channels, bits: bytes / fmt.channels * 8, float: fmt.tag === 3, little: true, unsigned8: true, truncated,
         chunkOffsets: new Float64Array([o + 8]), chunkStarts: new Float64Array([0, frames]) };
     }
     o += 8 + size + (size & 1);
@@ -50,7 +50,7 @@ export async function parseMp3(rd, onProgress) {
   const id3 = await rd.bytes(0, 10);
   if (fourcc(id3, 0).startsWith('ID3')) o = 10 + (id3[6] << 21 | id3[7] << 14 | id3[8] << 7 | id3[9]) + (id3[5] & 16 ? 10 : 0);
   const offsets = new NumList(), sizes = new NumList(Uint32Array);
-  let first, delay = 0, pad = 0, tagged = false, synced = false;
+  let first, promised = 0, delay = 0, pad = 0, tagged = false, synced = false;
   while (o + 4 <= rd.size) {
     const b = await rd.bytes(o, 1 << 20);
     let p = 0;
@@ -71,6 +71,7 @@ export async function parseMp3(rd, onProgress) {
           const vbri = fourcc(b, p + 36) === 'VBRI';
           if (tag === 'Xing' || tag === 'Info' || vbri) { // index frame, holds no audio
             if (!vbri) {
+              if (b[x + 7] & 1) promised = view(b).getUint32(x + 8);
               const fl = b[x + 7], l = x + 8 + (fl & 1 ? 4 : 0) + (fl & 2 ? 4 : 0) + (fl & 4 ? 100 : 0) + (fl & 8 ? 4 : 0);
               if (/^(LAME|Lavc|Lavf|L3\.9)/.test(fourcc(b, l))) { delay = b[l + 21] << 4 | b[l + 22] >> 4; pad = (b[l + 22] & 15) << 8 | b[l + 23]; tagged = true; }
             }
@@ -86,7 +87,7 @@ export async function parseMp3(rd, onProgress) {
     onProgress?.(o / rd.size);
   }
   if (!first || !offsets.n) throw new Error('No MP3 audio found in this file.');
-  const t = { codec: 'mp3', container: 'mp3', sampleRate: first.rate, channels: first.channels, spp: first.samples, offsets: offsets.done(), sizes: sizes.done(), edits: [] };
+  const t = { codec: 'mp3', container: 'mp3', sampleRate: first.rate, channels: first.channels, spp: first.samples, offsets: offsets.done(), sizes: sizes.done(), edits: [], truncated: offsets.n < promised * 0.99 };
   // LAME's gapless figures: 529 samples of decoder delay on top of the encoder's.
   if (tagged) t.edits = [{ at: delay + 529, length: t.offsets.length * t.spp - delay - pad }];
   return t;

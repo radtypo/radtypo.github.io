@@ -329,9 +329,9 @@ export function check(claim, today, others = []) {
 
   // The people
   for (const w of theirs) {
-    if (w.society === 'NONE') add('non_member_writer', null, `${writerAt(w)}.society`, { name: clean(w.name) });
+    if (w.society === 'NONE') add('non_member_writer', null, `${writerAt(w)}.society`, { name: clean(w.name) || 'this writer' });
     else if (w.society === 'UNKNOWN') {
-      add('non_member_writer', null, `${writerAt(w)}.society`, { name: clean(w.name) },
+      add('non_member_writer', null, `${writerAt(w)}.society`, { name: clean(w.name) || 'this writer' },
         "Is {name} with a society? If not, their share won't be paid to them.");
     }
   }
@@ -347,18 +347,18 @@ export function check(claim, today, others = []) {
       if (own.length && own.every(s => ownWriters(s, index).length) && late.length === members.length) {
         add('no_member_on_night', so, 'writers');
       } else if (late.length < members.length) {
-        for (const w of late) add('writer_not_member_yet', so, `${writerAt(w)}.joined_on`, { name: clean(w.name) });
+        for (const w of late) add('writer_not_member_yet', so, `${writerAt(w)}.joined_on`, { name: clean(w.name) || 'this writer' });
       }
       if (so === 'PRS') {
         for (const w of members) {
           const start = effectiveStart(w);
           if (start && start <= date && validDate(w.joined_on) && date < w.joined_on) {
-            add('backdated_join', so, `${writerAt(w)}.joined_on`, { name: clean(w.name), start: longDate(start) });
+            add('backdated_join', so, `${writerAt(w)}.joined_on`, { name: clean(w.name) || 'this writer', start: longDate(start) });
           }
         }
       }
     }
-    for (const w of members) if (!effectiveStart(w)) add('join_date_unknown', so, `${writerAt(w)}.joined_on`, { name: clean(w.name) });
+    for (const w of members) if (!effectiveStart(w)) add('join_date_unknown', so, `${writerAt(w)}.joined_on`, { name: clean(w.name) || 'this writer' });
     if (index.get(r.submitter_writer_id)?.society !== so) add('submitter_not_member', so, 'routes.submitter_writer_id');
 
     const same = others.some(o => o !== c && date && !blank(v.name) && !blank(c.act?.name)

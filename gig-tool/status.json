@@ -43,9 +43,23 @@
 "126",
 "42",
 "0"
+],
+[
+"same 56 simulated songs, cut by loudness, names typed in order",
+"56",
+"26",
+"13",
+"17"
+],
+[
+"same 56 simulated songs, closest harmony match",
+"56",
+"35",
+"5",
+"16"
 ]
 ],
-"note": "The pass marks are 95% named right, at most 1 wrong name in 100 songs, and 90% of starts within 5 seconds, over 20 real gigs by 5 bands. Starts were within 5 seconds for 7 of 9 rehearsal songs and 60 of 72 simulated ones. Set B shares some session audio with the released versions, so it flatters the ear. The simulated gigs also held songs it had not been taught, 16 in the first set and 96 in the harder one, and it named none of them. The songs it is unsure of are mostly early sketches unlike the release, and short or badly distorted takes.",
+"note": "The pass marks are 95% named right, at most 1 wrong name in 100 songs, and 90% of starts within 5 seconds, over 20 real gigs by 5 bands. Starts were within 5 seconds for 7 of 9 rehearsal songs and 60 of 72 simulated ones. Set B shares some session audio with the released versions, so it flatters the ear. The simulated gigs also held songs it had not been taught, 16 in the first set and 96 in the harder one, and it named none of them. The songs it is unsure of are mostly early sketches unlike the release, and short or badly distorted takes. The last two rows are the simpler methods it has to beat. It names more songs than either, but cutting by loudness alone finds starts just as well on these gigs: 61 of 72.",
 "asks": [
 [
 "One real gig and its written set list.",
