@@ -8,10 +8,18 @@
 //   tilt    more bass against the voice range in the ten seconds after than in the ten before: cheers and talk are all middle
 //   told    what the recording says: its own beginning, carried back along the match
 //   first   the start the stretches of music gave (identify.js)
-// body and first are set by hand; the others were fitted to simulated gigs (test/starts-fit.py). The scores make a
-// chance for each moment, and so a doubt: a start whose neighbourhood holds little of the chance is worth a check.
-import { FPS, DIM, SND, transpose } from './features.js';
-export const WEIGHTS = { body: 3.5, step: 0.95, dip: 3.89, hit: 2.18, turn: 2.85, tilt: 1.1, told: 0.38, first: 1.5 }, DOUBT = 0.7;
+// body and first are set by hand; the others were fitted to simulated gigs (test/starts-fit.py).
+// A second opinion says how far to trust the answer. Instead of body it weighs these, fitted to simulated gigs with real
+// crowds between the songs and bands that drift in time (test/simgig4.py, test/doubt-fit.py):
+//   run     the odds of everything from that moment until the song is under way being this song and not the room: how well
+//           it plays the song's own music, and how well its strokes keep the song's time (clapping, talk and tuning do not)
+//   edge    the room just before it and the song just after
+//   pace    the song's time after it, less that before
+// The scores make a chance for each moment: a start with little of the second opinion's chance around it is worth a check.
+import { FPS, DIM, SND, LOOKS, transpose } from './features.js';
+export const WEIGHTS = { body: 3.5, step: 0.95, dip: 3.89, hit: 2.18, turn: 2.85, tilt: 1.1, told: 0.38, first: 1.5 }, DOUBT = 0.6;
+const SECOND = { run: 0.36, edge: 0.77, pace: 0.57, step: 0.95, dip: 3.89, hit: 2.18, turn: 2.85, tilt: 1.1, told: 0.38, first: 1.5 };
+const ODDS = [3.458, 3.514, 1.656, 3.653, -0.445, -0.217];   // music, time, music above 0, time above 0.45, both, always
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, sum = v => { const c = new Float64Array(v.length + 1); for (let i = 0; i < v.length; i++) c[i + 1] = c[i] + v[i]; return c; };
 const middle = v => { const q = [...v].sort((x, y) => x - y), n = q.length; return n ? (q[(n - 1) >> 1] + q[n >> 1]) / 2 : 0; };
 
@@ -56,17 +64,39 @@ export function cues(gig, refs, own, snd, s, prev) {
     told = t => Math.log(1 + 1800 * (near * bump(t, est + 1.5) + (1 - near) * ((r0 < 40 ? 0.45 * before(t, est + 4.5, 15) : 0) + 0.35 * before(t, g0 + 2, 15) + 0.2 * bump(t, g0 + 1))));
   }
   const from = prev ? Math.max(prev.start + 20, Math.min(prev.sure && prev.matched ? prev.matched[1] - 8 : prev.start + 20, s.start - 10)) : 0, out = [];
+  const lo = Math.max(0, Math.round((Math.max(from, a / F) - 20) * F)), hi = Math.min(N, Math.round((under + 70) * F)), at = a - lo, e = Math.round(under * F) - lo, beat = gig.beat ? pace(gig.beat, lo, hi, e) : Array(Math.max(0, hi - lo)).fill(0);
+  const odds = beat.map((r, i) => { const l = clamp((like[0][i - at] ?? 0) - 0.45, -1, 1), u = Math.max(0, r); return ODDS[0] * l + ODDS[1] * r + ODDS[2] * Math.max(0, l) + ODDS[3] * Math.max(0, r - 0.45) + ODDS[4] * l * u + ODDS[5]; });
+  const run = sum(odds.map(x => clamp(x, -3, 3))), song = sum(odds.map(x => 1 / (1 + Math.exp(-clamp(x, -6, 6))))), M = beat.length, share = (x, y) => { x = clamp(x, 0, M); y = clamp(y, 0, M); return (song[y] - song[x]) / Math.max(1, y - x); };
   for (let i = 0; i < H; i++) {
-    const t = (a + i) / F; if (t < from) continue; const j = Math.max(0, i - 2), was = i ? (C[i] - C[j]) / (i - j) : -30;
-    out.push({ t, body: body[i], step: like[1][i] - like[2][i], dip: clamp((deep - 3 - was) / 10, 0, 1.2), hit: jolt[i] - calm, turn: turn(i), tilt: tilt(i), told: told(t), first: Math.exp(-Math.abs(t - s.start)) });
+    const t = (a + i) / F; if (t < from) continue; const j = Math.max(0, i - 2), was = i ? (C[i] - C[j]) / (i - j) : -30, k = i + at, room = 1 - share(k - 8, k - 1);
+    out.push({ t, body: body[i], run: (run[clamp(e, 0, M)] - run[clamp(Math.min(k, e), 0, M)]) / 10, edge: room * share(k + 1, k + 9), pace: (beat[k + 8] ?? 0) - (beat[k - 8] ?? 0), step: like[1][i] - like[2][i], dip: clamp((deep - 3 - was) / 10, 0, 1.2), hit: jolt[i] - calm, turn: turn(i), tilt: tilt(i), told: told(t), first: Math.exp(-Math.abs(t - s.start)) });
   }
-  return out;
+  return Object.assign(out, { a, like: like[0] });
 }
 
-// weigh them up: the likeliest start, and how much of the chance lies within three seconds of it
-export function weigh(list, w = WEIGHTS) {
-  const v = list.map(c => { let s = 0; for (const k in w) s += w[k] * c[k]; return s; }), top = Math.max(...v), p = v.map(x => Math.exp(x - top)), all = p.reduce((x, y) => x + y, 0), i = p.indexOf(1), t = list[i].t;
-  return { start: t, chance: list.reduce((x, c, k) => x + (Math.abs(c.t - t) <= 3 ? p[k] : 0), 0) / all };
+// how well the strokes of the twelve seconds round each frame lo..hi repeat the way the song's do from frame e on: the likeness
+// of their repeats at every distance from 0.3 to 4 seconds, over three bands (a little blurred, as no band keeps perfect time)
+const NEAR = 3, FAR = 41, HALF = 60, L = FAR - NEAR;
+const BLUR = Array.from({ length: L }, (_, g) => { const w = Array.from({ length: L }, (_, h) => Math.exp(-0.5 * ((g - h) / (0.05 * (g + NEAR) + 0.3)) ** 2)), t = w.reduce((x, y) => x + y); return w.map(x => x / t); });
+function pace(beat, lo, hi, e) {
+  const n = hi - lo, K = 3 * L, A = new Float64Array(n * K), own = new Float64Array(K), x = new Float64Array(2 * HALF), r = new Float64Array(L), looks = beat.length / 3, p0 = Math.round(lo / FPS * LOOKS);
+  for (let i = 0; i < n; i++) for (let b = 0; b < 3; b++) {
+    const c = p0 + Math.round(i / FPS * LOOKS), at = i * K + b * L; let m = 0, z = 1e-6, all = 0;
+    for (let k = 0; k < 2 * HALF; k++) { const p = c - HALF + k; m += x[k] = p >= p0 && p < looks ? Math.min(0.6, beat[p * 3 + b]) : 0; } m /= 2 * HALF;
+    for (let k = 0; k < 2 * HALF; k++) { x[k] -= m; z += x[k] * x[k]; }
+    for (let g = NEAR; g < FAR; g++) { let v = 0; for (let k = g; k < 2 * HALF; k++) v += x[k] * x[k - g]; r[g - NEAR] = v / z * (2 * HALF / (2 * HALF - g)); }
+    for (let g = 0; g < L; g++) { let v = 0; for (let h = 0; h < L; h++) v += BLUR[g][h] * r[h]; all += A[at + g] = v; }
+    for (let g = 0; g < L; g++) A[at + g] -= all / L;
+  }
+  for (let i = Math.min(n - 1, e + 4); i < n; i++) for (let g = 0; g < K; g++) own[g] += A[i * K + g];
+  const long = own.reduce((s, q) => s + q * q, 1e-12);
+  return Array.from({ length: n }, (_, i) => { let u = 1e-6, w = 0; for (let g = 0; g < K; g++) { const p = A[i * K + g]; u += p * p; w += p * own[g]; } return w / Math.sqrt(u * long); });
+}
+
+// weigh them up: the likeliest start, and how much of the second opinion's chance lies within three seconds of it
+export function weigh(list, w = WEIGHTS, second = SECOND) {
+  const score = w => { const v = list.map(c => { let s = 0; for (const k in w) s += w[k] * c[k]; return s; }), top = Math.max(...v); return v.map(x => Math.exp(x - top)); };
+  const t = list[score(w).indexOf(1)].t, p = score(second), all = p.reduce((x, y) => x + y, 0); return { start: t, chance: list.reduce((x, c, k) => x + (Math.abs(c.t - t) <= 3 ? p[k] : 0), 0) / all };
 }
 
 // move each song's start to the likeliest moment, and say which to check

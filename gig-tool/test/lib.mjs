@@ -11,9 +11,9 @@ const ver = crypto.createHash('md5').update(fs.readFileSync(new URL('../ear/feat
 export function features(file, filter) {
   const key = crypto.createHash('md5').update(file + (filter || '') + fs.statSync(file).size).digest('hex').slice(0, 12);
   const p = path.join(WORK, 'cache', ver, key);
-  if (fs.existsSync(p + '.f')) { const h = JSON.parse(fs.readFileSync(p + '.j')); const b = fs.readFileSync(p + '.f'); const a = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); return { n: h.n, tune: h.tune, f: a.subarray(0, h.n * 24), level: a.subarray(h.n * 24, h.n * 25), sound: a.subarray(h.n * 25) }; }
+  if (fs.existsSync(p + '.f')) { const h = JSON.parse(fs.readFileSync(p + '.j')); const b = fs.readFileSync(p + '.f'); const a = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); return { n: h.n, tune: h.tune, f: a.subarray(0, h.n * 24), level: a.subarray(h.n * 24, h.n * 25), sound: a.subarray(h.n * 25, h.n * (25 + SND)), beat: a.subarray(h.n * (25 + SND)) }; }
   const x = extract(decode(file, filter)); fs.mkdirSync(path.dirname(p), { recursive: true });
-  const a = new Float32Array(x.n * (25 + SND)); a.set(x.f); a.set(x.level, x.f.length); a.set(x.sound, x.n * 25);
+  const a = new Float32Array(x.n * (25 + SND) + x.beat.length); a.set(x.beat, x.n * (25 + SND)); a.set(x.f); a.set(x.level, x.f.length); a.set(x.sound, x.n * 25);
   fs.writeFileSync(p + '.f', Buffer.from(a.buffer)); fs.writeFileSync(p + '.j', JSON.stringify({ n: x.n, tune: x.tune })); return x;
 }
 export const manifest = () => JSON.parse(fs.readFileSync(path.join(WORK, 'manifest.json'))).map(m => ({ ...m, path: path.join(WORK, m.file) })).filter(m => fs.existsSync(m.path));

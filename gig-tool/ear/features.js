@@ -119,7 +119,7 @@ function assemble(spec, rms, S, nb, high) {
     level[i] = 10 * Math.log10(1e-9 + e / Math.max(1, z - a));
     for (let b = 0, q = i * B * 12; b < B; b++, q += 12) for (let m = 0; m < semi; m++) chroma[q + (LO + m) % 12] += row[m] * weight[b][m];
   }
-  return { n, f: views(chroma, n, B), level, tune: tune / S, sound: describe(spec, flat, rms, high, S, nb, n, per) };
+  return { n, f: views(chroma, n, B), level, tune: tune / S, sound: describe(spec, flat, rms, high, S, nb, n, per), beat: strokes(spec, high, S, nb) };
 }
 
 // What kind of sound it is, for telling songs from talk, applause and tuning up. SND numbers a frame:
@@ -146,6 +146,18 @@ function describe(spec, flat, rms, high, S, nb, n, per) {
     let c0 = 1e-6, best = 0; for (let k = lo; k < hi; k++) c0 += (D[k * 11 + 10] - mu) ** 2;
     for (let g = 3; g <= 12; g++) { let c = 0; for (let k = lo; k + g < hi; k++) c += (D[k * 11 + 10] - mu) * (D[(k + g) * 11 + 10] - mu); if (c > best) best = c; }
     out[p + 13] = best / c0;
+  }
+  return out;
+}
+
+// strokes: how much three bands (bass, middle, air) rise from look to look, ten looks a second, for hearing a beat
+export const LOOKS = RATE / HOP;
+function strokes(spec, high, S, nb) {
+  const T = spec.length, out = new Float32Array(T * 3), lim = 24 * S;
+  for (let k = 1; k < T; k++) {
+    const o = spec[k], u = spec[k - 1]; let x = 0, y = 0;
+    for (let b = 0; b < nb; b++) { const g = Math.log((1e-3 + o[b]) / (1e-3 + u[b])); if (g > 0) { if (b < lim) x += g; else y += g; } }
+    out[k * 3] = x / lim; out[k * 3 + 1] = y / (nb - lim); out[k * 3 + 2] = Math.max(0, Math.log((1e-3 + high[k]) / (1e-3 + high[k - 1]))) / 2;
   }
   return out;
 }
