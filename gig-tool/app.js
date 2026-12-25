@@ -5,7 +5,7 @@ const secs = t => { const p = String(t).trim().split(':'); if (!p.length || p.le
 const norm = s => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/['’‘`]/g, '').replace(/&/g, ' and ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const say = (t, bad) => { $('status').textContent = t; $('status').className = bad ? 'bad' : ''; };
 const progress = p => { $('bar').hidden = p == null; if (p != null) $('bar').firstElementChild.style.width = Math.round(p * 100) + '%'; };
-const CFG = { opt: { bias: 1.6, jump: 30, smooth: 1, w: [0.75, 0.25] } };
+const CFG = {};
 
 let refs = [], gig = { name: 'example gig', songs: [], raw: [], duration: 1, file: null, example: true }, busy = false, now = -1;
 
@@ -30,7 +30,7 @@ const title = id => refs.find(r => r.id === id)?.title ?? id;
 
 async function start() {
   const base = await (await fetch('refs.json')).json(); refs = base.map(r => ({ ...r, feat: unpack(r) }));
-  try { for (const r of await done((await store()).getAll())) refs.push({ ...r, mine: true, feat: unpack(r) }); } catch { /* private window: taught songs last until it closes */ }
+  try { const old = []; for (const r of await done((await store()).getAll())) { try { refs.push({ ...r, mine: true, feat: unpack(r) }); } catch { old.push(r.title); } } if (old.length) say(`The ear has improved since you taught it ${old.join(', ')}. Please add ${old.length === 1 ? 'it' : 'them'} again.`, true); } catch { /* private window: taught songs last until it closes */ }
   drawKnown(); const s = await (await fetch('status.json')).json(); drawStatus(s);
   const ex = await (await fetch('example.json')).json(); if (gig.example && !gig.songs.length) load({ ...ex, name: ex.name, example: true, src: 'example.mp3' });
 }

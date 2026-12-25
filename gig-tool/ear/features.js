@@ -1,8 +1,26 @@
 // The ear, part 1: turn audio into harmony features a phone in a loud room can't easily hide.
-// Input is mono audio at RATE; output is FPS frames a second of 24 numbers: 12 pitch classes from
-// the middle of the spectrum and 12 from the bass, tuning-corrected and flattened so that a boomy
-// room or a thin phone microphone changes them as little as possible.
+// Input is mono audio at RATE; output is FPS frames a second of 24 numbers: two "views" of the 12
+// pitch classes, each a fixed mix of seven octave-wide bands. The mix (VIEWS) was learned from pairs of
+// recordings of the same song (demo against release, clean and through a simulated loud room): it keeps
+// what two versions share and drops what a room, a phone or another arrangement changes. It treats all
+// twelve keys alike, so it knows nothing about any particular song.
 export const RATE = 11025, FPS = 2, DIM = 24, SND = 14;
+const BANDS = [[36, 5], [45, 6], [54, 6], [63, 6], [72, 6], [81, 6], [91, 6]];   // centre and width, in midi notes
+const VIEWS = [
+  [[-170, -148, -47, 193, -18, 4, 201, 4, -18, 193, -47, -148],
+   [-1000, -259, 72, 544, -308, -4, 475, 11, -141, 864, -449, 194],
+   [-609, -266, 338, 103, -177, -182, 271, -52, 199, 319, -275, 332],
+   [-511, -126, 461, 99, -108, -227, 17, -5, 60, 120, -196, 416],
+   [-393, 37, 168, 38, -23, 64, -166, 170, -132, 45, -180, 372],
+   [-154, -21, 67, 20, 63, 28, -30, 101, -36, 1, -130, 91],
+   [-20, 58, -55, 40, 68, 13, -52, 11, -70, -30, 5, 32]],
+  [[-94, 16, -169, 94, 30, 183, -214, 183, 30, 94, -169, 16],
+   [190, 41, 102, -309, 326, 169, -814, 44, 768, -363, 525, -677],
+   [-36, 296, -117, 394, -204, 337, -299, 92, -367, 33, -242, 113],
+   [129, 130, 179, 200, -88, 126, -32, -167, -620, -196, -110, 450],
+   [146, -180, 78, -151, 191, -7, 12, -191, -138, -310, -96, 646],
+   [-117, -149, 173, -32, 251, 13, -117, -5, -194, -142, -90, 409],
+   [-60, -43, -4, -248, 217, -109, -157, 390, -45, -87, -40, 186]]];   // view, band, semitones up
 const N = 4096, HOP = 1103, LO = 28, HI = 100;   // midi range (E1 to E7), ten looks a second
 
 function fft(re, im, cos, sin) {
@@ -83,8 +101,9 @@ function assemble(spec, rms, S, nb, high) {
   for (const r of flat) for (let b = 10 * S; b < 55 * S; b++) t[b % S] += r[b] ** 2;
   let x = 0, y = 0; for (let s = 0; s < S; s++) { x += t[s] * Math.cos(2 * Math.PI * s / S); y += t[s] * Math.sin(2 * Math.PI * s / S); }
   const tune = Math.atan2(y, x) / (2 * Math.PI) * S;
-  const per = RATE / HOP / FPS, n = Math.max(1, Math.floor(T / per)), f = new Float32Array(n * DIM), level = new Float32Array(n);
+  const per = RATE / HOP / FPS, n = Math.max(1, Math.floor(T / per)), B = BANDS.length, chroma = new Float32Array(n * B * 12), level = new Float32Array(n);
   const semi = HI - LO, row = new Float32Array(semi);
+  const weight = BANDS.map(([c, w]) => Array.from({ length: semi }, (_, m) => Math.exp(-(((LO + m - c) / w) ** 2))));
   for (let i = 0; i < n; i++) {
     const a = Math.floor(i * per), z = Math.min(T, Math.floor((i + 1) * per)); row.fill(0); let e = 0;
     for (let k = a; k < z; k++) {
@@ -98,13 +117,9 @@ function assemble(spec, rms, S, nb, high) {
       }
     }
     level[i] = 10 * Math.log10(1e-9 + e / Math.max(1, z - a));
-    for (let m = 0; m < semi; m++) {
-      const midi = LO + m, pc = midi % 12;
-      const mid = Math.exp(-(((midi - 66) / 13) ** 2)), low = Math.exp(-(((midi - 43) / 7) ** 2));
-      f[i * DIM + pc] += row[m] * mid; f[i * DIM + 12 + pc] += row[m] * low;
-    }
+    for (let b = 0, q = i * B * 12; b < B; b++, q += 12) for (let m = 0; m < semi; m++) chroma[q + (LO + m) % 12] += row[m] * weight[b][m];
   }
-  return { n, f, level, tune: tune / S, sound: describe(spec, flat, rms, high, S, nb, n, per) };
+  return { n, f: views(chroma, n, B), level, tune: tune / S, sound: describe(spec, flat, rms, high, S, nb, n, per) };
 }
 
 // What kind of sound it is, for telling songs from talk, applause and tuning up. SND numbers a frame:
@@ -135,22 +150,39 @@ function describe(spec, flat, rms, high, S, nb, n, per) {
   return out;
 }
 
+// each band: smooth over three frames, take out its average, scale to unit length; then mix into the views
+function views(chroma, n, B) {
+  const f = new Float32Array(n * DIM), v = new Float64Array(12);
+  for (let i = 0; i < n; i++) for (let b = 0; b < B; b++) {
+    const at = (k, c) => k < 0 || k >= n ? 0 : chroma[(k * B + b) * 12 + c];
+    let m = 0, s = 0;
+    for (let c = 0; c < 12; c++) { v[c] = at(i, c) + 0.5 * (at(i - 1, c) + at(i + 1, c)); m += v[c] / 12; }
+    for (let c = 0; c < 12; c++) { v[c] -= m; s += v[c] ** 2; }
+    s = 1e-3 / Math.sqrt(s + 1e-9);
+    for (let d = 0; d < DIM / 12; d++) for (let u = 0; u < 12; u++) { const w = VIEWS[d][b][u] * s; for (let c = 0; c < 12; c++) f[i * DIM + d * 12 + (c + u) % 12] += w * v[c]; }
+  }
+  return f;
+}
+
 export function extract(audio) { const e = new Extractor(); e.push(audio); return e.finish(); }
 
-// Smooth over a few frames, take out each half's running average (what never changes says nothing
-// about the song) and scale each half to unit length. rot shifts the pitch classes.
-export function prepare(feat, { smooth = 2, w = [0.6, 0.4], rot = 0 } = {}) {
-  const { n, f } = feat, out = new Float32Array(n * DIM), v = new Float64Array(12);
-  for (let i = 0; i < n; i++) for (let h = 0; h < 2; h++) {
-    v.fill(0);
-    for (let k = Math.max(0, i - smooth); k <= Math.min(n - 1, i + smooth); k++) {
-      const g = 1 - Math.abs(k - i) / (smooth + 1);
-      for (let c = 0; c < 12; c++) v[c] += g * f[k * DIM + h * 12 + c];
-    }
-    let m = 0, s = 0; for (let c = 0; c < 12; c++) m += v[c] / 12;
-    for (let c = 0; c < 12; c++) { v[c] -= m; s += v[c] ** 2; }
-    s = Math.sqrt(w[h]) / Math.sqrt(s + 1e-9);
-    for (let c = 0; c < 12; c++) out[i * DIM + h * 12 + (c + rot + 12) % 12] = v[c] * s;
+// Smooth over long stretches: take out the running average of the half minute each side (what a song shares with every
+// other song in its key, or with a droning room, says nothing about which song it is), then scale each
+// frame to unit length.
+export function prepare(feat, { around = 60 } = {}) {
+  const { n, f } = feat, out = new Float32Array(n * DIM), sum = new Float64Array(DIM); let a = 0, z = 0;
+  for (let i = 0; i < n; i++) {
+    for (; z < Math.min(n, i + around + 1); z++) for (let d = 0; d < DIM; d++) sum[d] += f[z * DIM + d];
+    for (; a < i - around; a++) for (let d = 0; d < DIM; d++) sum[d] -= f[a * DIM + d];
+    let s = 0; for (let d = 0; d < DIM; d++) { const v = f[i * DIM + d] - sum[d] / (z - a); out[i * DIM + d] = v; s += v * v; }
+    s = 1 / Math.sqrt(s + 1e-9); for (let d = 0; d < DIM; d++) out[i * DIM + d] *= s;
   }
+  return { n, f: out };
+}
+// the same frames moved up by rot semitones
+export function transpose({ n, f }, rot) {
+  if (!rot) return { n, f };
+  const out = new Float32Array(n * DIM);
+  for (let i = 0; i < n * DIM; i += 12) for (let c = 0; c < 12; c++) out[i + (c + rot + 12) % 12] = f[i + c];
   return { n, f: out };
 }

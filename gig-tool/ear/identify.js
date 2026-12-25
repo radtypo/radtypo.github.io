@@ -1,10 +1,10 @@
 // The ear, part 4: from a gig's features to a set list, with doubt shown. The matches say which song;
 // the stretches of music (sound.js) say where songs begin and end.
-import { FPS } from './features.js'; import { align, segment } from './match.js'; import { describe, stretches } from './sound.js';
-export const LIMITS = { sure: 80, margin: 45, bridge: 24, minUnknown: 45, hold: 45, holdMargin: 25, hint: 15, hintMargin: 8, dip: 0, top: 100, longest: 330, faint: 14, same: -1.6 };
+import { FPS } from './features.js'; import { align, segment, KEYS } from './match.js'; import { describe, stretches } from './sound.js';
+export const LIMITS = { sure: 30, margin: 38, bridge: 24, minUnknown: 45, hold: 24, holdMargin: 12, hint: 15, hintMargin: 8, dip: 0, top: 100, longest: 330, faint: 14, same: -1.6 };
 
 export function identify(gig, refs, { opt = {}, limits = {}, progress } = {}) {
-  const al = align(gig, refs, opt, progress); return { ...settle(gig, refs, segment(al), limits), align: al };
+  const al = listen(gig, refs, opt, { ...LIMITS, ...limits }, progress); return { ...settle(gig, refs, segment(al), limits), align: al };
 }
 
 // from raw matches to songs with a start and an end
@@ -14,9 +14,13 @@ export function settle(gig, refs, segs, limits = {}) {
   const joined = [];
   for (const s of segs) {
     const p = joined.at(-1);
-    if (p && p.song === s.song && s.start - p.end < L.bridge && s.refEnd > p.refStart + 0.3 * (p.refEnd - p.refStart) && !(s.refStart < 12 && p.refEnd > refLen(refs, p) - 25)) {
-      p.end = s.end; p.b = s.b; p.refEnd = s.refEnd; p.score += s.score; p.margin += Math.max(0, s.margin); p.rivals = [...p.rivals, ...s.rivals].sort((a, b) => b[1] - a[1]).filter((r, i, a) => a.findIndex(q => q[0] === r[0]) === i).slice(0, 3);
-    } else joined.push({ ...s });
+    const fair = x => x.score >= 24 && x.margin >= 12;   // not enough for a name, enough to carry one on
+    if (p && p.song === s.song && s.start - p.end < 2.5 * L.bridge && fair(p) && fair(s) || p && p.song === s.song && s.start - p.end < L.bridge && s.refEnd > p.refStart + 0.3 * (p.refEnd - p.refStart) && !(s.refStart < 12 && p.refEnd > refLen(refs, p) - 25)) {
+      // the stronger piece says where in the recording we are
+      if (s.score > p.best) { p.best = s.score; p.refStart = Math.max(0, s.refStart - (s.start - p.start)); p.refEnd = s.refEnd; }
+      else p.refEnd = Math.min(refLen(refs, p), Math.max(p.refEnd, s.refEnd));
+      p.end = s.end; p.b = s.b; p.score += s.score; p.margin += Math.max(0, s.margin); p.rivals = [...p.rivals, ...s.rivals].sort((a, b) => b[1] - a[1]).filter((r, i, a) => a.findIndex(q => q[0] === r[0]) === i).slice(0, 3);
+    } else joined.push({ ...s, best: s.score });
   }
   const snd = describe(gig), { list, e } = stretches(snd, L.sound), M = list.map(([a, b]) => ({ a: a / FPS, b: b / FPS })), loud = loudness(gig.level);
   const show = (s, start, stop) => { const ok = !!s && sure(s);
@@ -27,7 +31,7 @@ export function settle(gig, refs, segs, limits = {}) {
   // (a true match moves through the recording at about the speed it moves through the gig; a chance one
   // circles or stalls. A faint match that opens right where the music does, at the top of the recording, counts.)
   for (const s of joined) { s.pace = (s.end - s.start) / Math.max(1, s.refEnd - s.refStart); s.from = s.start - Math.max(0, s.refStart - refHead(refs, s)) * clamp(s.pace, 0.9, 1.1); }
-  const steady = s => (s.pace > 0.67 && s.pace < 1.6) || s.score > 2 * L.sure;
+  const steady = s => (s.pace > 0.67 && s.pace < 1.6) || s.score > 1.5 * L.sure;
   const opens = (s, i) => { const p = joined[i - 1], near = x => s.from > x - 14 && s.from < x + 6; return s.refStart < 12 && s.score >= L.hint && s.margin >= L.hintMargin && s.pace > 0.85 && s.pace < 1.15 && (M.some(m => near(m.a)) || (p && p.score >= L.hold && Math.abs(p.end + refLen(refs, p) - p.refEnd - s.from) < 12)); };
   const sure = s => s.score >= L.sure && s.margin >= L.margin && steady(s);
   const held = joined.filter((s, i) => sure(s) || (s.score >= L.hold && s.margin >= L.holdMargin && s.refStart < L.top && steady(s)) || opens(s, i)), hints = joined.filter(s => !held.includes(s)), songs = [];
@@ -47,6 +51,7 @@ export function settle(gig, refs, segs, limits = {}) {
       start = snap(loud, want, Math.max(lo - 4, want - 10), Math.min(s.start + 4, want + 10), true);
     } else if (s.refStart < 15 && est - on > (s.score > 200 && s.pace > 0.85 && s.pace < 1.18 ? 40 : 75)) start = snap(loud, est, est - 10, s.start + 4, true);      // something else ran into it
     else start = on <= s.start + 2 ? on : on - est < 25 && s.refStart < 15 ? est : s.start;     // a quiet opening the sound alone missed
+    if (est - start > 75) start = snap(loud, est, est - 12, s.start + 4, true);     // never swallow a whole other song
     start = Math.max(0, p ? p.start + 1 : 0, start); if (q && q.end > start) q.end = start;
     songs.push(show(s, start, Math.max(s.end, start + 1)));
   });
@@ -103,4 +108,19 @@ function snap(loud, want, lo, hi, rise) {
     if (d > best) { best = d; at = i / FPS; }
   }
   return at;
+}
+
+// First listen for every song in the key it was recorded in; then give the stretches still without a sure
+// name a second listen in nearby keys (a band tuned down, a phone running slow). Changing key costs a
+// song some of its score, unless the band turns out to play everything in that other key.
+function listen(gig, refs, opt, L, progress = () => {}) {
+  const al = align(gig, refs, opt, p => progress(p * 0.4)), ok = s => s.score >= L.sure && s.margin >= L.margin;
+  if (opt.rots || !refs.length) return al;
+  const rest = []; let at = 0;
+  for (const s of [...segment(al).filter(ok), { a: al.n, b: al.n }]) { if (s.a - at >= al.opt.minLen) rest.push([at, s.a]); at = s.b; }
+  if (rest.length) al.tracks.push(...align(gig, refs, { ...opt, rots: KEYS.slice(1) }, p => progress(0.4 + p * 0.6), rest, al).tracks);
+  const by = {}; for (const s of segment(al).filter(ok)) (by[s.rot] ||= new Set()).add(s.song);
+  const [home, set] = Object.entries(by).sort((a, b) => b[1].size - a[1].size)[0] || [0, new Set()];
+  if (set.size >= 3 && set.size > 2 * (by[0]?.size || 0)) al.opt.home = +home;
+  return al;
 }
