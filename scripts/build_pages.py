@@ -44,6 +44,14 @@ def released(song):
     return bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", live)) and live <= today
 
 
+def song_first_image(s):
+    """What a song page shows first: its artwork, unless its carousel opens with something else."""
+    slides = s.get("carousel") or []
+    if any(c.get("type") == "artwork" for c in slides) and slides[0]["type"] != "artwork":
+        return slides[0].get("poster") or slides[0].get("src")
+    return f"/images/{s['artwork']}" if s.get("artwork") else None
+
+
 # ── each kind's head, mirroring what its template's script sets ───────────
 def song_head(slug, s):
     if not released(s):
@@ -57,7 +65,7 @@ def song_head(slug, s):
     desc = f"{line}. {key} — {bpm}bpm. rad.typo, {year}." if key and bpm else f"{line}. rad.typo, {year}."
     return dict(title=f"{s['title']} — rad.typo", og_title=s["title"], description=desc,
                 image=f"{BASE}/images/{s['artwork']}" if s.get("artwork") else CARD,
-                preload=f"/images/{s['artwork']}" if s.get("artwork") else None)
+                preload=song_first_image(s))
 
 
 def poem_head(slug, p):

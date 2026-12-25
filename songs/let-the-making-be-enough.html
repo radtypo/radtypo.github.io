@@ -29,6 +29,23 @@
         .artwork-container { text-align: center; margin: var(--s6) 0; }
         .song-artwork { max-width: 100%; max-height: 400px; cursor: pointer; }
 
+        /* carousel (songs.json "carousel"): the artwork, then images and videos; same look as the release pages */
+        .carousel-container { margin: var(--s6) 0; }
+        .carousel { position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; }
+        /* hidden slides must not catch clicks: they're stacked over each other */
+        .carousel-slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.3s ease, visibility 0.3s; }
+        .carousel-slide.active { opacity: 1; visibility: visible; pointer-events: auto; }
+        .carousel-slide a { display: block; width: 100%; height: 100%; }
+        .carousel-slide img, .carousel-slide video { display: block; width: 100%; height: 100%; object-fit: contain; }
+        .carousel-slide video { background: #000; }
+        /* until a video is first started, the whole still is its play button */
+        .carousel-play { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: end start; }
+        .carousel-play span { margin: var(--s4); padding: var(--s3) var(--s5); background: var(--ink); color: var(--paper); font: var(--w-bold) var(--t-body) var(--mono); }
+        @media (max-width: 600px) { .carousel-play span { margin: var(--s2); padding: var(--s1) var(--s2); font-size: var(--t-meta); } }
+        .carousel-play:hover span, .carousel-play:focus-visible span { background: var(--paper); color: var(--ink); }
+        .carousel-nav { display: flex; justify-content: center; align-items: center; gap: var(--s5); margin-top: var(--s4); }
+        .carousel-count { font-size: var(--t-meta); color: var(--muted); font-variant-numeric: tabular-nums; }
+
         .player-container { margin: var(--s6) 0; }
         audio { width: 100%; }
 
@@ -227,6 +244,61 @@
             }).join('\n');
         }
 
+        // the artwork comes first, unless "carousel" says where it goes with {"type": "artwork"}
+        function renderCarousel(song) {
+            const phone = window.matchMedia('(max-width: 600px)').matches;
+            const art = { type: 'artwork', src: `/images/${song.artwork}`, alt: `${song.title} artwork` };
+            const slides = song.carousel.some(s => s.type === 'artwork')
+                ? song.carousel.map(s => s.type === 'artwork' ? art : s) : [art, ...song.carousel];
+            const aspect = song.carousel.find(s => s.aspect)?.aspect;   // the frame takes the video's shape; 4:3 unless it says
+            return `<div class="carousel-container">
+                <div class="carousel" role="group" aria-label="artwork, video and images"${aspect ? ` style="aspect-ratio: ${aspect}"` : ''}>
+                    ${slides.map((s, i) => `<div class="carousel-slide${i === 0 ? ' active' : ''}">${s.type === 'video'
+                        ? `<video playsinline preload="none" poster="${s.poster}" src="${phone && s.small ? s.small : s.balanced}" aria-label="${escapeHtml(s.alt)}"></video>
+                            <button type="button" class="carousel-play" aria-label="play ${escapeHtml(s.alt)}"><span>▶ play the video${s.length ? ` ${escapeHtml(s.length)}` : ''}</span></button>`
+                        : s.type === 'artwork' ? `<img src="${s.src}" alt="${escapeHtml(s.alt)}">`
+                        : `<a href="${s.src}" target="_blank" rel="noopener" title="open full size"><img src="${s.src}" alt="${escapeHtml(s.alt)}" loading="lazy"></a>`}</div>`).join('')}
+                </div>
+                <div class="carousel-nav">
+                    <button type="button" class="carousel-btn" data-step="-1" aria-label="previous slide">← prev</button>
+                    <span class="carousel-count" aria-live="polite">1 / ${slides.length}</span>
+                    <button type="button" class="carousel-btn" data-step="1" aria-label="next slide">next →</button>
+                </div>
+            </div>`;
+        }
+
+        function bindCarousel() {
+            const box = document.querySelector('.carousel-container');
+            if (!box) return;
+            const slides = [...box.querySelectorAll('.carousel-slide')];
+            let at = 0;
+            const step = d => {
+                slides[at].querySelector('video')?.pause();
+                slides[at].classList.remove('active');
+                at = (at + d + slides.length) % slides.length;
+                slides[at].classList.add('active');
+                box.querySelector('.carousel-count').textContent = `${at + 1} / ${slides.length}`;
+            };
+            box.querySelectorAll('.carousel-btn').forEach(b => b.addEventListener('click', () => step(+b.dataset.step)));
+            box.querySelectorAll('.carousel-play').forEach(b => {
+                const v = b.parentElement.querySelector('video');
+                b.addEventListener('click', () => { v.play().catch(() => {}); v.focus(); });
+                v.addEventListener('play', () => { b.remove(); v.controls = true; }, { once: true });
+            });
+            // arrows turn the page, except where they already mean something (seeking a player, a version row, typing)
+            document.addEventListener('keydown', e => {
+                if (!['ArrowLeft', 'ArrowRight'].includes(e.key) || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+                if (e.target.closest?.('audio, video, input, textarea, select, .v-row') || document.querySelector('dialog[open]')) return;
+                e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1);
+            });
+            // one thing plays at a time: the video stops the song and versions, and they stop the video
+            document.addEventListener('play', e => {
+                const media = [...document.querySelectorAll('#song-content audio, .carousel video')];
+                if (e.target.closest('.carousel')) { versionPending = -1; versionEls.forEach(a => a && a.pause()); media.forEach(m => m !== e.target && m.pause()); }
+                else box.querySelectorAll('video').forEach(v => v.pause());
+            }, true);
+        }
+
         function renderSong(song) {
             const description = buildSongDescription(song);
             document.getElementById('page-title').textContent = `${song.title} — rad.typo`;
@@ -251,7 +323,7 @@
                     <div class="album-header"><h2>${song.title}</h2></div>
                     <div class="album-meta">${song.date}</div>
                 </div>
-                ${song.artwork ? `<div class="artwork-container">
+                ${song.artwork && song.carousel?.length ? renderCarousel(song) : song.artwork ? `<div class="artwork-container">
                     <img src="/images/${song.artwork}" alt="${song.title} artwork" class="song-artwork">
                 </div>` : ''}
                 <div class="player-container">
@@ -606,6 +678,9 @@
             if (!spaceIsOurs(e)) return;
             const dlg = document.querySelector('dialog.v-video[open]');
             if (dlg) { e.preventDefault(); e.stopPropagation(); const v = dlg.querySelector('video'); v.paused ? v.play().catch(() => {}) : v.pause(); return; }
+            // the carousel's video, while its slide is showing and it has been started
+            const cv = document.querySelector('.carousel-slide.active video');
+            if (cv && (!cv.paused || cv.currentTime > 0)) { e.preventDefault(); e.stopPropagation(); cv.paused ? cv.play().catch(() => {}) : cv.pause(); return; }
             const all = [...document.querySelectorAll('#song-content audio')], on = all.filter(a => !a.paused);
             const a = lastAudio && lastAudio.isConnected ? lastAudio : document.querySelector('.player-container audio');
             if (!on.length && !a) return;
@@ -632,7 +707,7 @@
         }
 
         // Initialize
-        loadSong().then(() => { bindSectionKeyboard(); bindVersions(); });
+        loadSong().then(() => { bindSectionKeyboard(); bindVersions(); bindCarousel(); });
     </script>
 </body>
 </html>
