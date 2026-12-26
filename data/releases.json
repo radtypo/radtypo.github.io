@@ -79,9 +79,13 @@
     "binary": "□□□□□■■□",
     "ships": "within 5–7 working days",
     "carousel": [
-      { "type": "image", "src": "/images/liminal-depths-release-artwork.jpg", "alt": "liminal depths album artwork" },
-      { "type": "image", "src": "/images/liminal-depths-sleeve-front.jpg", "alt": "liminal depths printed sleeve, front" },
-      { "type": "image", "src": "/images/liminal-depths-sleeve-back.jpg", "alt": "liminal depths printed sleeve, back with tracklist" },
+      { "type": "image", "src": "/images/liminal-depths-product-through-the-vinyl.jpg", "alt": "liminal depths: the sleeve painting of fish seen through the transparent red vinyl" },
+      { "type": "image", "src": "/images/liminal-depths-product-front.jpg", "alt": "liminal depths sleeve, front" },
+      { "type": "image", "src": "/images/liminal-depths-product-back.jpg", "alt": "liminal depths sleeve, back, with tracklist and credits" },
+      { "type": "image", "src": "/images/liminal-depths-product-label.jpg", "alt": "side a label, with light coming through the red vinyl" },
+      { "type": "image", "src": "/images/liminal-depths-product-lyric-sheet.jpg", "alt": "printed lyric sheet with the red vinyl lying over it" },
+      { "type": "image", "src": "/images/liminal-depths-product-painting-detail.jpg", "alt": "close-up of the sleeve painting: fish and brushstrokes" },
+      { "type": "image", "src": "/images/liminal-depths-product-back-detail.jpg", "alt": "close-up of the back cover: credits and release code" },
       { "type": "video", "poster": "/releases/liminal-depths-playback-close-still.jpg", "small": "/releases/liminal-depths-playback-close-small.mp4", "balanced": "/releases/liminal-depths-playback-close-balanced.mp4", "alt": "red lathe cut playing, close up" },
       { "type": "video", "poster": "/releases/liminal-depths-playback-wide-still.jpg", "small": "/releases/liminal-depths-playback-wide-small.mp4", "balanced": "/releases/liminal-depths-playback-wide-balanced.mp4", "alt": "red lathe cut playing on the turntable" }
     ],
