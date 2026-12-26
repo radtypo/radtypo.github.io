@@ -91,6 +91,7 @@
       { "type": "image", "src": "/images/liminal-depths-product-lyric-sheet.jpg", "alt": "printed lyric sheet with the red vinyl lying over it" },
       { "type": "image", "src": "/images/liminal-depths-product-painting-detail.jpg", "alt": "close-up of the sleeve painting: fish and brushstrokes" },
       { "type": "image", "src": "/images/liminal-depths-product-back-detail.jpg", "alt": "close-up of the back cover: credits and release code" },
+      { "type": "image", "src": "/images/liminal-depths-in-hand.jpg", "alt": "the liminal depths sleeve held up in the office, with records on the shelf behind" },
       { "type": "video", "poster": "/releases/liminal-depths-playback-close-still.jpg", "small": "/releases/liminal-depths-playback-close-small.mp4", "balanced": "/releases/liminal-depths-playback-close-balanced.mp4", "alt": "red lathe cut playing, close up" },
       { "type": "video", "poster": "/releases/liminal-depths-playback-wide-still.jpg", "small": "/releases/liminal-depths-playback-wide-small.mp4", "balanced": "/releases/liminal-depths-playback-wide-balanced.mp4", "alt": "red lathe cut playing on the turntable" }
     ],
