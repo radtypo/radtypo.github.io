@@ -84,7 +84,7 @@ All content pages share the same head/header/footer/status-bar pattern:
 **`<head>` (font + favicon)** — every page, before its own `<style>`/stylesheets:
 ```html
 <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/fonts.css?v=2">
 <link rel="stylesheet" href="/css/tokens.css?v=4">      <!-- design tokens: colour, type scale, spacing -->
 <link rel="stylesheet" href="/css/site.css?v=10">  <!-- shared components: header, status bar, rows, sections, buttons, footer -->
 <link rel="alternate" type="application/rss+xml" title="rad.typo" href="/feed.xml">
@@ -99,7 +99,7 @@ All content pages share the same head/header/footer/status-bar pattern:
 
 **Cache-busting:** CSS and JS are cached for 7 days by browsers and Cloudflare (images and audio 30 days, fonts a year, HTML never: `.htaccess`, which needs the Pi's `headers` and `expires` Apache modules, enabled 2026-12-04), so whenever you change `css/site.css`, `css/tokens.css` or `js/status.js`, bump the `?v=N` on its link in every page (including `styleguide.html`) and in the snippet above. Pages themselves (HTML) and `data/*.json` are always served fresh.
 
-**Typography:** IBM Plex Mono, self-hosted in `fonts/` (latin subset: 400, 400 italic, 700; OFL in `fonts/OFL.txt`). `css/fonts.css` defines the `@font-face` rules and `--mono`. Always use `font-family: var(--mono)`, never bare `monospace` (it bypasses the font). Sole exception: the "rad.typo" wordmark (`.site-title, .header h1` in `fonts.css`) deliberately stays system `monospace`. The latin subset has no arrows, box drawing, □■ or █░ glyphs; those fall back per character to the system monospace font. Fonts and favicons are cached for a year (`.htaccess`): to change a favicon, redraw it with `python3 scripts/make_icons.py` (edit the drawing there; it keeps the grid at ~70% of the canvas so Google's circular crop doesn't clip it, and also draws `images/og-card.png`, the link-preview card), keep the filename and bump the `?v=N` on its three `<link>` hrefs in every page (and here); to change a font, give it a new filename.
+**Typography:** IBM Plex Mono, self-hosted in `fonts/` (latin subset: 400, 400 italic, 700; OFL in `fonts/OFL.txt`). `css/fonts.css` defines the `@font-face` rules and `--mono`. Always use `font-family: var(--mono)`, never bare `monospace` (it bypasses the font). Sole exception: the logo, the "rad.typo" heading (`.site-title, .header h1` in `fonts.css`), is Roboto Mono Bold, matching the record labels (decided 2026-12-26): a subset of just its letters is built into `fonts.css` as a data URI, so any other text in that heading falls back to Plex. Changing `fonts.css` means bumping its `?v=N` like the other stylesheets. The master artwork is on Drive (04 Music & Creative/Visual Art/rad.typo logo). The latin subset has no arrows, box drawing, □■ or █░ glyphs; those fall back per character to the system monospace font. Fonts and favicons are cached for a year (`.htaccess`): to change a favicon, redraw it with `python3 scripts/make_icons.py` (edit the drawing there; it keeps the grid at ~70% of the canvas so Google's circular crop doesn't clip it, and also draws `images/og-card.png`, the link-preview card), keep the filename and bump the `?v=N` on its three `<link>` hrefs in every page (and here); to change a font, give it a new filename.
 
 **Header:**
 ```html

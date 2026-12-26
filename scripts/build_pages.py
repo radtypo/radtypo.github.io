@@ -28,7 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://radtypo.com"
-CARD = f"{BASE}/images/og-card.png"
+CARD = f"{BASE}/images/og-card.png?v=2"
 KINDS = {"songs": "song-template.html", "poems": "poems-template.html", "releases": "release-template.html"}
 
 

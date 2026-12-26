@@ -4,12 +4,15 @@
 Writes favicon.svg, favicon.ico (16+32), apple-touch-icon.png (180) and
 images/og-card.png (1200x630). The grid sits at ~70% of each icon with white
 around it, so Google's circular crop keeps all four blocks whole.
-After changing an icon, bump ?v=N on the favicon <link>s (see CLAUDE.md).
+After changing an icon, bump ?v=N on the favicon <link>s (see CLAUDE.md); after changing the card, on every
+og-card.png address (the pages' og:image and scripts/build_pages.py).
 
-Needs Pillow, fontTools and brotli (card text uses the site's IBM Plex Mono).
+Needs Pillow, fontTools and brotli (the card's name is the logo font, its text the site's IBM Plex Mono).
 Usage: python3 scripts/make_icons.py
 """
+import base64
 import io
+import re
 from pathlib import Path
 
 from fontTools.ttLib import TTFont
@@ -45,6 +48,16 @@ def plex(weight, size):
     return ImageFont.truetype(buf, size)
 
 
+def logo(size):
+    """The logo's letters (Roboto Mono Bold), from the font built into css/fonts.css."""
+    f = TTFont(io.BytesIO(base64.b64decode(re.search(r"font/woff2;base64,([^']+)", (ROOT / "css/fonts.css").read_text())[1])))
+    f.flavor = None
+    buf = io.BytesIO()
+    f.save(buf)
+    buf.seek(0)
+    return ImageFont.truetype(buf, size)
+
+
 ims = {s: icon(*SPECS[s]) for s in SPECS}
 ims[180].save(ROOT / "apple-touch-icon.png", optimize=True)
 ims[32].save(ROOT / "favicon.ico", sizes=[(16, 16), (32, 32)], append_images=[ims[16]])
@@ -62,9 +75,10 @@ ims[32].save(ROOT / "favicon.ico", sizes=[(16, 16), (32, 32)], append_images=[im
 card = Image.new("RGB", (1200, 630), "white")
 d = ImageDraw.Draw(card)
 draw_grid(d, 100, 150, 70, 14, 14)  # 154px grid
-d.text((100, 350), "rad.typo", font=plex(700, 112), fill="black")
+name = logo(112)
+d.text((100 - round(112 * 287 / 2048), 350), "rad.typo", font=name, fill="black")  # less the space before the r, so it lines up with the grid
 small = plex(400, 30)
-d.text((104, 500), "songs, poems, paintings and books.", font=small, fill="#666")
-d.text((104, 545), "made with friends in derry. powered by the sun.", font=small, fill="#666")
+d.text((99, 500), "songs, poems, paintings and books.", font=small, fill="#666")
+d.text((99, 545), "made with friends in derry. powered by the sun.", font=small, fill="#666")
 card.save(ROOT / "images/og-card.png", optimize=True)
 print("icons + images/og-card.png written")

@@ -33,5 +33,12 @@ body, button, input, select, textarea { font-family: var(--mono); }
 /* browsers give these `font-family: monospace` directly, so they don't inherit from body */
 pre, code, kbd, samp { font-family: var(--mono); }
 
-/* the "rad.typo" wordmark keeps its original system monospace */
-.site-title, .header h1 { font-family: monospace; }
+/* the logo: "rad.typo" in Roboto Mono Bold, the wordmark on the record labels (decided 2026-12-26). Only the letters
+   r a d . t y p o, built in here so it never flashes in another font. Copyright The Roboto Mono Project Authors, OFL
+   (scripts.sil.org/OFL). Master artwork: Drive, 04 Music & Creative/Visual Art/rad.typo logo. */
+@font-face {
+    font-family: 'rad.typo logo';
+    font-weight: 700;
+    src: url('data:font/woff2;base64,d09GMgABAAAAAAWEAA0AAAAACZwAAAUxAAMAQgAAAAAAAAAAAAAAAAAAAAAAAAAAHDYGYD9TVEFURABkEQgKiAiGTQE2AiQDFAsUAAQgBYUqByAb6gdRlC9OG+CLA54Mb2SIVIFxoKF5IuELOAYaTxDHoS9iGbcIqrXs2dv7AIIk1CQT4YEdKh/jSHJ5lOruf04vr1FV1VVAoJg3HbgA3S+hna60O6jTZpvWSR10K0FHBGc9hf4H0FZbVfDzfz9fF03RvocrsYlPJDKxaPctgyY24EiqAG+dJuDOAD8gfx1T1c6BCdD99WEEGi0p4betplvwHt4PFoROD2hC6Eo4ORDCQyUAcv5OB0rKh3IZxNgMK/6dJFgxGhAPO/f2FwNoyrjXh/2jMLrp5HmcvFWuBMZxa3i9hO6EmC65j9ZOHPBLiwjHIWTt3yNa0isKIUW7X0NCAnTj8v3zeAdAOw8X5ghkzMHJvZKLo9+6EUM6tGvTVFjBQ1Rqk45pAJ1AM7ENEF+AXJjSGhO3fa0WL4kXRYVQgoQAlguHLFERTCnV6RaVtY7scIMMuNJl+fnrbPUU2dlVAABBjpVQHG9Syp00/e3b8r2jXnXXpObWkNJ18hwaGxv0HEhMkIN5JE8K6O7Jlo+lv2cz6kEmhy5kmvKyNEZV6VbIZQdVaYnKn96bRkOQUqoXtalUXKQAlJAVFvS698VhZg8ld6tsnYkbMl7YTPqqS1JTRyim/1h6+rIhbT7N6oHWIDOOYZmmv2/9kKX/FjUfS8cKbHQlFNe7Vou1t2nyXhMXJCYc5svNUREMDsFGYlHjY5oyfWaAh1cQNtejZ0Zm5gYHvMTqsXkxvETVjpQexQerolw2+FTvO0GWTc+ezcyHJc5oDS0Z5FsSBDk41b4qFOxIVZkFUib9OTtyHywVLOv8rLSzULRO2V3dm9vEeD/G4f7/JekxYxUTQcmjSxf9SaZNexs9t29b8wBJ4LN0r2jZaNoMuIX711oq4VL+ACMQpYklBp6RA86otLm2znV8M96CmDXQ76ambx1osLW1GWRoo++q2t9HyIAoKXy2+RVTWxPbI7e83EM3E0ma583GZ+1IFykEHLrn5R24S9JxJr4Ob8aXeXDgrW5kvLUeLMgpZngLvqz5TLKhsY92P/5XoWWY8F/imxjpR9CKGnTXtNWw0bqahc/XuqZpo2k96BSt5sWr9lzPjyUWWeXCmxOzBgbc1PUljxKLbK9eeBw7GF8gpu+mOtdPygLdCKfE7RhTfyJrD0aPUKeoa17J7cWtpZGGTZDhZYnjhNimOYHlx/ePL/HaPSqiLUq+SkHM29uOpBP0SML2/hszBhEFK57qKtRJ/27HdwftDY887ZkZnWCSmMcT9e/5MvGCiT/uKgITWOOsTSYiUUaU04xL9L7uLEyOOEZH+/rERDk5RcX6+UfGAQBAcQkgAIABs0l5n95gDoNvzGzMAABwIVcGAOA919U/P/5RGHWZNYYBaJBA8Fmx5m8G4X9H81dWG+ifwzVG9Y0xH6WYEmjwqNefUg9RAKh3IlXkBrzQQEmrF6glJv1zW63FG56gOQ1CLerTrK4Nw87du507bekgzN2BTqU58SnIySvz2dIgnzUiIifEZ4Y4adnSATEgSRvecnaifcySRz4xq4dOmKOGrCyVzrI6jxwZksFGpEUpUVmQ4kHKCxxlo9q3ya4Pxq0h1ZlFcHCcBt2jqa8tlZAbpGK4shjId6xFJ0GOIyTzOXPI0IHP6YyXbYxM+SwwfoP19qkVZCrwA4uAjopAXmaruIKtfauPKCq4KAz6uQREFmq6XiMZQ+E70LKSpfmIRvMraqKjVF+3Jr5GI4McqJqRX/hcrG8jFtnIieDJsL4vCCHAZSWpGhk=') format('woff2');
+}
+.site-title, .header h1 { font-family: 'rad.typo logo', var(--mono); font-weight: 700; }
