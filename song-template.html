@@ -350,23 +350,7 @@
                         <div class="chords">${highlightChords(song.chords)}</div>
                     </div>
                 </div>` : ''}
-                ${song.hideDetails ? '' : `<div class="section">
-                    <div class="section-header" role="button" tabindex="0" onclick="toggleSection('details')">
-                        <span>details</span>
-                        <span class="toggle" id="details-toggle">[ + ]</span>
-                    </div>
-                    <div class="section-content" id="details">
-                        <div class="button-nav">
-                            <button class="nav-button active" onclick="showDetailsContent('credits', this)">credits</button>
-                            <button class="nav-button" onclick="showDetailsContent('track', this)">track</button>
-                            <button class="nav-button" onclick="showDetailsContent('equipment', this)">equipment</button>
-                            <button class="nav-button" onclick="showDetailsContent('technical', this)">technical</button>
-                        </div>
-                        <div class="details-content" id="details-content">
-                            ${renderCreditsDetails(song.details?.credits)}
-                        </div>
-                    </div>
-                </div>`}
+                ${song.hideDetails ? '' : renderDetails(song.details)}
                 ${versionsHtml ? `<div class="section">
                     <div class="section-header" role="button" tabindex="0" onclick="toggleSection('versions')">
                         <span>versions</span>
@@ -374,20 +358,46 @@
                     </div>
                     <div class="section-content" id="versions">${versionsHtml}</div>
                 </div>` : ''}
-                <div class="section">
+                ${resourcesHtml ? `<div class="section">
                     <div class="section-header" role="button" tabindex="0" onclick="toggleSection('resources')">
                         <span>resources</span>
                         <span class="toggle" id="resources-toggle">[ + ]</span>
                     </div>
                     <div class="section-content" id="resources">
-                        ${resourcesHtml || 'No resources available'}
+                        ${resourcesHtml}
+                    </div>
+                </div>` : ''}`;
+        }
+
+        // details tabs, in order. Each renderer returns '' when the song has nothing for it, and only tabs with
+        // something behind them get a button: one tab needs no buttons, none means no details section.
+        const detailTabs = {
+            credits: renderCreditsDetails,
+            track: renderTrackDetails,
+            equipment: renderEquipmentDetails,
+            technical: renderTechnicalDetails
+        };
+
+        function renderDetails(details) {
+            const tabs = Object.keys(detailTabs).filter(k => detailTabs[k](details?.[k]));
+            if (!tabs.length) return '';
+            const buttons = tabs.map((k, i) =>
+                `<button class="nav-button${i ? '' : ' active'}" onclick="showDetailsContent('${k}', this)">${k}</button>`).join('');
+            return `<div class="section">
+                    <div class="section-header" role="button" tabindex="0" onclick="toggleSection('details')">
+                        <span>details</span>
+                        <span class="toggle" id="details-toggle">[ + ]</span>
+                    </div>
+                    <div class="section-content" id="details">
+                        ${tabs.length > 1 ? `<div class="button-nav">${buttons}</div>` : ''}
+                        <div class="details-content" id="details-content">${detailTabs[tabs[0]](details[tabs[0]])}</div>
                     </div>
                 </div>`;
         }
 
         function renderTrackDetails(track) {
-            if (!track) return '<p>No track details available</p>';
-            let html = '<dl class="metadata-grid">';
+            if (!track) return '';
+            let html = '';
             if (track.composition_date) html += `<dt>composition date</dt><dd>${track.composition_date}</dd>`;
             if (track.release_date) html += `<dt>release date</dt><dd>${track.release_date}</dd>`;
             if (track.key) html += `<dt>key</dt><dd>${track.key}</dd>`;
@@ -395,11 +405,11 @@
             if (track.time_signature) html += `<dt>time signature</dt><dd>${track.time_signature}</dd>`;
             if (track.tuning) html += `<dt>tuning</dt><dd>${track.tuning}</dd>`;
             if (track.isrc) html += `<dt>isrc</dt><dd>${track.isrc}</dd>`;
-            return html + '</dl>';
+            return html && `<dl class="metadata-grid">${html}</dl>`;
         }
 
         function renderEquipmentDetails(equipment) {
-            if (!equipment) return '<p>No equipment details available</p>';
+            if (!equipment) return '';
             let html = '';
             const categories = [
                 ['guitars', 'guitars:'],
@@ -415,11 +425,11 @@
                     html += `<div class="equipment-list">${equipment[key].join('<br>')}</div>`;
                 }
             });
-            return html || '<p>No equipment details available</p>';
+            return html;
         }
 
         function renderTechnicalDetails(technical) {
-            if (!technical) return '<p>No technical details available</p>';
+            if (!technical) return '';
             let html = '';
             if (technical.drum_channels?.length > 0) {
                 html += '<div class="equipment-category">drum channels:</div>';
@@ -429,7 +439,7 @@
                 html += '<div class="equipment-category">recording chain:</div>';
                 html += `<div class="equipment-list">${technical.recording_chain}</div>`;
             }
-            return html || '<p>No technical details available</p>';
+            return html;
         }
 
         // credited people with a site of their own: their name links there wherever it appears in credits
@@ -443,15 +453,15 @@
         }
 
         function renderCreditsDetails(credits) {
-            if (!credits) return '<p>No credits available</p>';
-            let html = '<dl class="metadata-grid">';
+            if (!credits) return '';
+            let html = '';
             if (credits.engineering_production) html += `<dt>engineering & production</dt><dd>${linkCredit(credits.engineering_production)}</dd>`;
             if (credits.mixed_mastered) html += `<dt>mixed & mastered by</dt><dd>${linkCredit(credits.mixed_mastered)}</dd>`;
             // any further credit (e.g. additional_guitars) renders from its key: "additional guitars"
             Object.entries(credits).forEach(([k, v]) => {
                 if (!['engineering_production', 'mixed_mastered'].includes(k)) html += `<dt>${k.replace(/_/g, ' ')}</dt><dd>${linkCredit(v)}</dd>`;
             });
-            return html + '</dl>';
+            return html && `<dl class="metadata-grid">${html}</dl>`;
         }
 
         function showDetailsContent(type, button) {
@@ -460,13 +470,7 @@
             button.classList.add('active');
             
             if (!currentSong?.details) return;
-            const renderers = {
-                track: () => renderTrackDetails(currentSong.details.track),
-                equipment: () => renderEquipmentDetails(currentSong.details.equipment),
-                technical: () => renderTechnicalDetails(currentSong.details.technical),
-                credits: () => renderCreditsDetails(currentSong.details.credits)
-            };
-            contentArea.innerHTML = renderers[type]?.() || '';
+            contentArea.innerHTML = detailTabs[type](currentSong.details[type]);
         }
 
         // versions (songs.json "versions"): the song's story in recordings, oldest first, each row its own transport.
