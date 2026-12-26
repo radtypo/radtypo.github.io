@@ -41,6 +41,13 @@
         .carousel-play span { margin: var(--s4); padding: var(--s3) var(--s5); background: var(--ink); color: var(--paper); font: var(--w-bold) var(--t-body) var(--mono); }
         @media (max-width: 600px) { .carousel-play span { margin: var(--s2); padding: var(--s1) var(--s2); font-size: var(--t-meta); } }
         .carousel-play:hover span, .carousel-play:focus-visible span { background: var(--paper); color: var(--ink); }
+        /* a carousel image opened over the page: the release pages' lightbox, with prev/next */
+        .carousel-zoom { cursor: zoom-in; }
+        dialog.lightbox { box-sizing: border-box; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: var(--s4); border: 0; background: none; color: var(--paper); }
+        dialog.lightbox[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s4); }
+        dialog.lightbox::backdrop { background: rgb(0 0 0 / .9); }
+        .lightbox img { min-height: 0; max-width: 100%; object-fit: contain; }
+        .lightbox-nav { display: flex; align-items: center; gap: var(--s4); font-size: var(--t-meta); font-variant-numeric: tabular-nums; }
         .carousel-nav { display: flex; justify-content: center; align-items: center; gap: var(--s5); margin-top: var(--s4); }
         .carousel-count { font-size: var(--t-meta); color: var(--muted); font-variant-numeric: tabular-nums; }
 
@@ -255,7 +262,7 @@
                         ? `<video playsinline preload="none" poster="${s.poster}" src="${phone && s.small ? s.small : s.balanced}" aria-label="${escapeHtml(s.alt)}"></video>
                             <button type="button" class="carousel-play" aria-label="play ${escapeHtml(s.alt)}"><span>▶ play the video${s.length ? ` ${escapeHtml(s.length)}` : ''}</span></button>`
                         : s.type === 'artwork' ? `<img src="${s.src}" alt="${escapeHtml(s.alt)}">`
-                        : `<a href="${s.src}" target="_blank" rel="noopener" title="open full size"><img src="${s.src}" alt="${escapeHtml(s.alt)}" loading="lazy"></a>`}</div>`).join('')}
+                        : `<a href="${s.src}" class="carousel-zoom"><img src="${s.src}" alt="${escapeHtml(s.alt)}" loading="lazy"></a>`}</div>`).join('')}
                 </div>
                 <div class="carousel-nav">
                     <button type="button" class="carousel-btn" data-step="-1" aria-label="previous slide">← prev</button>
@@ -283,6 +290,31 @@
                 b.addEventListener('click', () => { v.play().catch(() => {}); v.focus(); });
                 v.addEventListener('play', () => { b.remove(); v.controls = true; }, { once: true });
             });
+            // an image opens over the page (cmd/ctrl-click still opens a tab); prev/next go through the images only, and the carousel keeps step
+            const zooms = [...box.querySelectorAll('.carousel-zoom')];
+            zooms.forEach((a, i) => a.addEventListener('click', e => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault(); openLightbox(i);
+            }));
+            function openLightbox(n) {
+                const d = document.createElement('dialog'); d.className = 'lightbox';
+                d.innerHTML = `<img alt=""><div class="lightbox-nav">${zooms.length > 1 ? '<button type="button" class="btn" data-turn="-1" aria-label="previous image">← prev</button><span aria-live="polite"></span><button type="button" class="btn" data-turn="1" aria-label="next image">next →</button>' : ''}<button type="button" class="btn">close</button></div>`;
+                const show = k => {
+                    n = (k + zooms.length) % zooms.length;
+                    const img = d.querySelector('img'), count = d.querySelector('span');
+                    img.src = zooms[n].href; img.alt = zooms[n].querySelector('img').alt;
+                    d.setAttribute('aria-label', img.alt);
+                    if (count) count.textContent = `${n + 1} / ${zooms.length}`;
+                    step(slides.indexOf(zooms[n].parentElement) - at);
+                };
+                d.addEventListener('click', e => { const b = e.target.closest('[data-turn]'); if (b) show(n + +b.dataset.turn); else d.close(); });
+                d.addEventListener('keydown', e => {
+                    if (!['ArrowLeft', 'ArrowRight'].includes(e.key) || e.metaKey || e.ctrlKey || e.altKey) return;
+                    e.preventDefault(); show(n + (e.key === 'ArrowRight' ? 1 : -1));
+                });
+                d.addEventListener('close', () => { d.remove(); zooms[n].focus({ preventScroll: true }); });
+                document.body.appendChild(d); show(n); d.showModal();
+            }
             // arrows turn the page, except where they already mean something (seeking a player, a version row, typing)
             document.addEventListener('keydown', e => {
                 if (!['ArrowLeft', 'ArrowRight'].includes(e.key) || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
