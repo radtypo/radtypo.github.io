@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://radtypo.com"
 SOURCES = ["index.html", "sitemap.html"]
 # top-level pages worth listing even if the homepage doesn't link them
-EXTRA = ["/", "/radio.html", "/sitemap.html", "/infrastructure.html", "/telemetry.html", "/releases.html", "/rss.html"]
+EXTRA = ["/", "/radio.html", "/sitemap.html", "/infrastructure.html", "/releases.html", "/rss.html"]
 PRIVATE = ("/album-club/",)   # behind a password (linked from the footer): never in the sitemap
 FULL_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 

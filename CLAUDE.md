@@ -117,7 +117,7 @@ All content pages share the same head/header/footer/status-bar pattern:
 **Footer:**
 ```html
 <footer class="footer">
-    └─ <a href="/infrastructure.html">infra<span class="footer-long">structure</span></a> | <a href="/telemetry.html">telemetry</a> | <a href="/sitemap.html">sitemap</a> | <a href="/rss.html">rss</a><span class="footer-club"><span class="footer-sep"> | </span><a href="/album-club/">album club</a></span>
+    └─ <a href="/infrastructure.html">infra<span class="footer-long">structure</span></a> | <a href="/sitemap.html">sitemap</a> | <a href="/rss.html">rss</a><span class="footer-club"><span class="footer-sep"> | </span><a href="/album-club/">album club</a></span>
 </footer>
 ```
 
@@ -128,6 +128,8 @@ The album club link is the band's, so it sits quieter than the rest: `--faint` (
 When adding or auditing a page, verify it matches this structure exactly — use `poems-template.html` as the reference.
 
 ## Live Telemetry (telemetry.html, "a day in derry")
+
+Unlinked since 2026-12-26 while the page is reworked: not in the footer or either sitemap (`EXTRA` in `scripts/build_sitemap.py`). The page, its cron job and `data/telemetry.json` (which `js/status.js` needs) carry on as normal.
 
 `scripts/telemetry_stats.py` (Python 3 stdlib only) runs on the Pi every 5 minutes from cron, as a user in the `adm` group so it can read `/var/log/apache2`:
 
