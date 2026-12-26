@@ -11,13 +11,13 @@
     "ships": "within 5–7 working days",
     "carousel": [
       { "type": "image", "src": "/images/hard-hitter-product-hero.jpg", "alt": "hard hitter: white vinyl lying over the sleeve painting of a squirrel" },
-      { "type": "image", "src": "/images/hard-hitter-artwork-2.jpg", "alt": "hard hitter album artwork" },
-      { "type": "image", "src": "/images/hard-hitter-tracklist-2.jpg", "alt": "hard hitter tracklist" },
       { "type": "image", "src": "/images/hard-hitter-product-record.jpg", "alt": "hard hitter white vinyl on its black inner sleeve" },
       { "type": "image", "src": "/images/hard-hitter-product-label.jpg", "alt": "side a label on the white vinyl" },
       { "type": "image", "src": "/images/hard-hitter-product-squirrel.jpg", "alt": "close-up of the sleeve painting: the squirrel" },
       { "type": "image", "src": "/images/hard-hitter-product-lettering.jpg", "alt": "close-up of the sleeve painting: we'll be lucky if i don't bust out crying" },
       { "type": "image", "src": "/images/hard-hitter-product-back-detail.jpg", "alt": "close-up of the back cover: tracklist, credits and release code" },
+      { "type": "image", "src": "/images/hard-hitter-artwork-2.jpg", "alt": "hard hitter album artwork" },
+      { "type": "image", "src": "/images/hard-hitter-tracklist-2.jpg", "alt": "hard hitter tracklist" },
       { "type": "video", "poster": "/releases/hard-hitter-still.jpg", "small": "/releases/hard-hitter-small.mp4", "balanced": "/releases/hard-hitter-balanced.mp4", "alt": "actual lathe cutting • bandwidth warning" }
     ],
     "tracks": [
