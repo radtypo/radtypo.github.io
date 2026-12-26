@@ -36,6 +36,10 @@ AddType image/x-icon .ico
     <FilesMatch "\.(html)$">
         Header set Cache-Control "no-cache"
     </FilesMatch>
+    # song, poem and release data: always re-check, so a change shows at once
+    <FilesMatch "\.json$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
     # browsers trust the declared file type (no guessing a script out of a text file), and other
     # sites see only "radtypo.com" as the referrer, never the full page address
     Header always set X-Content-Type-Options "nosniff"
