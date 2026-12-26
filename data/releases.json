@@ -10,6 +10,7 @@
     "binary": "□□□□□□□■",
     "ships": "within 5–7 working days",
     "carousel": [
+      { "type": "image", "src": "/images/hard-hitter-product-hero.jpg", "alt": "hard hitter: white vinyl lying over the sleeve painting of a squirrel" },
       { "type": "image", "src": "/images/hard-hitter-artwork-2.jpg", "alt": "hard hitter album artwork" },
       { "type": "image", "src": "/images/hard-hitter-tracklist-2.jpg", "alt": "hard hitter tracklist" },
       { "type": "image", "src": "/images/hard-hitter-product-record.jpg", "alt": "hard hitter white vinyl on its black inner sleeve" },
