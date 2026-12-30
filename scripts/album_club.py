@@ -29,7 +29,7 @@ photo: a photo must be exclusive to album club: never a photo, crop or other fra
   clear, it's saved as a fresh 900px JPEG with no metadata and set as the idea's photo.
 Afterwards: scripts/sync_album_club.sh (it runs check_album_club.py first).
 """
-import argparse, glob, json, os, re, subprocess, sys, tempfile
+import argparse, datetime, glob, json, os, re, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -188,7 +188,8 @@ def cmd_add(a):
         med = float(np.median([r['bpm'] for r in idea['recordings']]))
         bpm = next((c for c in (bpm, bpm / 2, bpm * 2) if abs(c - med) / med < 0.12), bpm)
     rec = {'date': a.date, 'bpm': round(bpm), 'seconds': round(length),
-           'src': f'/album-club/audio/{slug}/{name}', 'note': a.note}
+           'src': f'/album-club/audio/{slug}/{name}', 'note': a.note,
+           'added': datetime.date.today().isoformat()}   # the page marks it new for 14 days
     if a.wt:
         rec['wt'] = a.wt
     if a.approx:

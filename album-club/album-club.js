@@ -7,6 +7,7 @@
 // A year on the timeline narrows the list and the queue to that year and zooms the timeline to months.
 // State lives in the address (#s=forgotten&md=1&d=2024&n=d&m=minor&t=90-120&q=…), so links and the back button work.
 // A recording known only by its year carries "approx": true: it sits at the middle of its year and shows just the year.
+// A recording added in the last 14 days (its `added` day, not its date) is new: named in the line above the player, tagged in the list, and cued first.
 // One <audio> per recording, made on first use (a <video> for a recording with `video`: it plays in place of the photo, no controls of its own). Recordings sharing a `group` are the same take: switching between them keeps your place
 // (with `offset`), crossfading over 150ms, or showing "buffering" while the old one plays on until the new file is ready.
 (function () {
@@ -38,6 +39,14 @@
         const lastDate = ideas.map(i => i.recordings.map(r => r.date).sort().pop());
         const search = ideas.map(i => norm([i.title, ...i.recordings.map(r => r.wt || '')].join(' ')));
         const id = (i, k) => `${i}:${k}`, unid = s => s.split(':').map(Number);
+
+        // ── new: recordings added in the last 14 days, newest first. The line above the player plays each at a press ──
+        const NEW_DAYS = 14, newCut = iso(new Date(Date.now() - NEW_DAYS * 864e5));
+        const isNew = r => !!r.added && r.added >= newCut, newTag = '<span class="ac-new">new</span>';
+        const fresh = ideas.flatMap((idea, i) => idea.recordings.map((r, k) => ({ r, i, k }))).filter(x => isNew(x.r))
+            .sort((a, b) => b.r.added.localeCompare(a.r.added) || b.r.date.localeCompare(a.r.date));
+        $('ac-fresh').hidden = !fresh.length;
+        $('ac-fresh').innerHTML = fresh.map(({ r, i, k }) => `<li><button type="button" class="ac-fr" data-new="${id(i, k)}">${newTag}<span class="ac-fr-t">${esc(ideas[i].title)}</span><span class="ac-fr-s">${esc(stage(r))}, ${day(r)}</span></button></li>`).join('');
 
         // ── the "more filters" panel: find, key (note + major/minor), tempo ──
         const count = (n, m) => ideas.filter(i => (!n || i.key.split(' ')[0] === n) && (!m || i.key.split(' ')[1] === m)).length;
@@ -189,13 +198,13 @@
                 if (isOpen) {
                     const all = recs.map((r, k) => ({ r, k })).sort((p, q) => when(p.r) - when(q.r) || p.k - q.k);
                     const takes = open.only ? all.filter(x => open.only.includes(x.k)) : all;
-                    stack = `<ol class="ac-stack" id="ac-stack-${i}">${takes.map(({ r, k }) => `<li><button type="button" class="ac-pick${isDim(k) ? ' dim' : ''}" data-r="${id(i, k)}"${isOn(k) ? ' aria-current="true"' : ''}><span>${esc(stage(r))}, ${day(r)} · ${clock(r.seconds)}${k === best ? ' <span class="ac-md-note">most developed</span>' : ''}</span></button></li>`).join('')}${
+                    stack = `<ol class="ac-stack" id="ac-stack-${i}">${takes.map(({ r, k }) => `<li><button type="button" class="ac-pick${isDim(k) ? ' dim' : ''}" data-r="${id(i, k)}"${isOn(k) ? ' aria-current="true"' : ''}><span>${esc(stage(r))}, ${day(r)} · ${clock(r.seconds)}${k === best ? ' <span class="ac-md-note">most developed</span>' : ''}${isNew(r) ? ' ' + newTag : ''}</span></button></li>`).join('')}${
                         open.only && takes.length < all.length ? `<li><button type="button" class="ac-pick ac-showall" data-all="${i}">show all ${all.length} takes</button></li>` : ''}</ol>`;
                 }
                 return `<li class="ac-idea${playing ? ' now' : ''}${isOpen ? ' open' : ''}" data-i="${i}">
                     ${idea.photo ? `<img class="ac-thumb" src="${esc(idea.photo)}" alt="" loading="lazy">` : '<span class="ac-thumb"></span>'}
                     <span class="ac-text">
-                        <button type="button" class="ac-title" data-o="${i}" aria-expanded="${!!isOpen}" aria-controls="ac-stack-${i}">${esc(idea.title)}</button>
+                        <button type="button" class="ac-title" data-o="${i}" aria-expanded="${!!isOpen}" aria-controls="ac-stack-${i}">${esc(idea.title)}${recs.some(isNew) ? ' ' + newTag : ''}</button>
                         <span class="ac-sub"><button type="button" class="ac-ikey" data-k="${esc(idea.key)}" aria-label="show ideas in ${esc(idea.key)}">~${esc(idea.key)}</button>, ~${top.bpm} bpm</span>
                     </span>
                     <span class="ac-track"><span class="ac-line" style="left:${pct(a)};width:calc(${pct(z)} - ${pct(a)})"></span>${marks}</span>
@@ -205,8 +214,12 @@
             if (refocus) { const f = list.querySelector(refocus); f && f.focus({ preventScroll: true }); }
             $('ac-empty').hidden = view.rows.length > 0;
             bag = bag.filter(x => view.queue.includes(x));
-            // nothing playing yet (or paused on something the station no longer holds): cue the station's first recording
-            if ((!cur || (audio.paused && !view.queue.includes(id(...cur)))) && view.queue.length && !audio.currentTime) cue(unid(view.queue[0]));
+            document.querySelectorAll('.ac-fr').forEach(b => cur && b.dataset.new === id(...cur) ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+            // nothing playing yet (or paused on something the station no longer holds): cue the newest addition when the page opens, else the station's first recording
+            if ((!cur || (audio.paused && !view.queue.includes(id(...cur)))) && view.queue.length && !audio.currentTime) {
+                const first = !cur && fresh.map(x => id(x.i, x.k)).find(x => view.queue.includes(x));
+                cue(unid(first || view.queue[0]));
+            }
             paint(true);
         }
 
@@ -398,6 +411,11 @@
         }
         document.addEventListener('click', e => {
             const setOpen = o => { open = o; commit(false); requestAnimationFrame(reveal); };
+            const fr = e.target.closest('[data-new]');
+            if (fr) {   // a new recording the filters hide: clear them, so it has its place in the queue
+                if (!view.queue.includes(fr.dataset.new)) { Object.assign(st, { s: 'everything', md: false, d: 0, mo: 0, n: '', m: '', t0: lo, t1: hi, q: '' }); moreOpen = false; commit(true); }
+                return cue(unid(fr.dataset.new), true);
+            }
             const t = e.target.closest('.ac-title[data-o]');
             if (t) { const i = +t.dataset.o; return setOpen(open && open.i === i && !open.only ? null : { i, only: null }); }
             const all = e.target.closest('[data-all]');
