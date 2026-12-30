@@ -46,7 +46,7 @@
         const fresh = ideas.flatMap((idea, i) => idea.recordings.map((r, k) => ({ r, i, k }))).filter(x => isNew(x.r))
             .sort((a, b) => b.r.added.localeCompare(a.r.added) || b.r.date.localeCompare(a.r.date));
         $('ac-fresh').hidden = !fresh.length;
-        $('ac-fresh').innerHTML = fresh.map(({ r, i, k }) => `<li><button type="button" class="ac-fr" data-new="${id(i, k)}">${newTag}<span class="ac-fr-t">${esc(ideas[i].title)}</span><span class="ac-fr-s">${esc(stage(r))}, ${day(r)}</span></button></li>`).join('');
+        $('ac-fresh').innerHTML = fresh.map(({ r, i, k }) => `<li><button type="button" class="ac-fr" data-new="${id(i, k)}">${newTag}<span class="ac-fr-t">${esc(ideas[i].title)}</span><span class="ac-fr-s">${esc(stage(r))}, ${day(r)}</span>${r.changes ? `<span class="ac-fr-c">what’s changed: ${esc(r.changes)}</span>` : ''}</button></li>`).join('');
 
         // ── the "more filters" panel: find, key (note + major/minor), tempo ──
         const count = (n, m) => ideas.filter(i => (!n || i.key.split(' ')[0] === n) && (!m || i.key.split(' ')[1] === m)).length;
@@ -198,7 +198,7 @@
                 if (isOpen) {
                     const all = recs.map((r, k) => ({ r, k })).sort((p, q) => when(p.r) - when(q.r) || p.k - q.k);
                     const takes = open.only ? all.filter(x => open.only.includes(x.k)) : all;
-                    stack = `<ol class="ac-stack" id="ac-stack-${i}">${takes.map(({ r, k }) => `<li><button type="button" class="ac-pick${isDim(k) ? ' dim' : ''}" data-r="${id(i, k)}"${isOn(k) ? ' aria-current="true"' : ''}><span>${esc(stage(r))}, ${day(r)} · ${clock(r.seconds)}${k === best ? ' <span class="ac-md-note">most developed</span>' : ''}${isNew(r) ? ' ' + newTag : ''}</span></button></li>`).join('')}${
+                    stack = `<ol class="ac-stack" id="ac-stack-${i}">${takes.map(({ r, k }) => `<li><button type="button" class="ac-pick${isDim(k) ? ' dim' : ''}" data-r="${id(i, k)}"${isOn(k) ? ' aria-current="true"' : ''}><span>${esc(stage(r))}, ${day(r)} · ${clock(r.seconds)}${k === best ? ' <span class="ac-md-note">most developed</span>' : ''}${isNew(r) ? ' ' + newTag : ''}${r.changes ? `<span class="ac-chg">what’s changed: ${esc(r.changes)}</span>` : ''}</span></button></li>`).join('')}${
                         open.only && takes.length < all.length ? `<li><button type="button" class="ac-pick ac-showall" data-all="${i}">show all ${all.length} takes</button></li>` : ''}</ol>`;
                 }
                 return `<li class="ac-idea${playing ? ' now' : ''}${isOpen ? ' open' : ''}" data-i="${i}">

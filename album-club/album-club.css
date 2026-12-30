@@ -16,6 +16,8 @@
 .ac-fr { display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; gap: 0 var(--s3); width: 100%; min-height: 44px; margin: 0; padding: var(--s2) 0; font: inherit; text-align: left; color: var(--ink); background: none; border: 0; border-top: var(--line-rule); border-radius: var(--radius); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .ac-fr-t { font-weight: var(--w-bold); }
 .ac-fr-s { font-size: var(--t-meta); color: var(--muted); }
+.ac-fr-c { flex-basis: 100%; font-size: var(--t-ui); }
+.ac-chg { display: block; font-size: var(--t-meta); font-weight: var(--w-regular); color: var(--muted); }
 .ac-fr:hover { background: var(--wash); }
 .ac-fr:hover .ac-fr-t, .ac-fr[aria-current="true"] .ac-fr-t { text-decoration: underline; }
 
