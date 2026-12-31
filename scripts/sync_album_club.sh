@@ -1,5 +1,5 @@
 #!/bin/sh
-# Copy album club's private files (song list, record running orders, audio, photos) to the Pi.
+# Copy album club's private files (song list, record and album running orders, audio, photos) to the Pi.
 # They aren't in git (the repo is public); the page's code is, and arrives with git pull.
 # The whole folder sits behind the band's login (album-club/.htaccess).
 #
@@ -29,7 +29,7 @@ mkdir -p album-club/video
 # shellcheck disable=SC2086
 rsync -a $DRY --delete album-club/video/ "$PI:$WEBROOT/album-club/video/"
 # shellcheck disable=SC2086
-rsync -a $DRY album-club/album-club.json album-club/records.json "$PI:$WEBROOT/album-club/"
+rsync -a $DRY album-club/album-club.json album-club/records.json album-club/albums.json "$PI:$WEBROOT/album-club/"
 if [ -z "$DRY" ]; then
   echo "album club synced: $(python3 -c "import json;a=json.load(open('album-club/album-club.json'));print(len(a),'ideas,',sum(len(i['recordings']) for i in a),'recordings')")"
 fi

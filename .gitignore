@@ -54,6 +54,7 @@ album-staging/*
 # Album club (behind a password): only its code is in git; scripts/sync_album_club.sh sends the rest
 album-club/album-club.json
 album-club/records.json
+album-club/albums.json
 album-club/audio/
 album-club/images/
 album-club/video/

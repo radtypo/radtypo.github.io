@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="/css/fonts.css?v=2">
     <link rel="stylesheet" href="/css/tokens.css?v=4">
     <link rel="stylesheet" href="/css/site.css?v=10">
-    <link rel="stylesheet" href="/album-club/album-club.css?v=27">
+    <link rel="stylesheet" href="/album-club/album-club.css?v=28">
     <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
     <link rel="icon" href="/favicon.ico?v=3" sizes="32x32">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
@@ -54,6 +54,14 @@
         </div>
     </section>
 
+    <div class="al-view" id="al-view" role="group" aria-label="show" hidden>
+        <button type="button" class="al-v" data-v="albums" aria-pressed="true">albums</button><button type="button" class="al-v" data-v="songs" aria-pressed="false">all songs</button>
+    </div>
+    <section id="al-albums" aria-label="albums" hidden>
+        <ul class="al-shelf" id="al-shelf" hidden></ul>
+        <div class="al-panel" id="al-panel"></div>
+    </section>
+
     <nav class="ac-stations" id="ac-stations" aria-label="stations">
         <span class="ac-playing" id="ac-playing-lab">playing</span>
         <span class="ac-scope" role="group" aria-labelledby="ac-playing-lab">
@@ -86,6 +94,6 @@
         └─ <a href="/infrastructure.html">infra<span class="footer-long">structure</span></a> | <a href="/sitemap.html">sitemap</a> | <a href="/rss.html">rss</a><span class="footer-club"><span class="footer-sep"> | </span><a href="/album-club/">album club</a></span>
     </footer>
     <script src="/js/status.js?v=2"></script>
-    <script src="/album-club/album-club.js?v=23"></script>
+    <script src="/album-club/album-club.js?v=24"></script>
 </body>
 </html>

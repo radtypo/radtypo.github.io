@@ -230,3 +230,51 @@ body.ac-barred { padding-bottom: calc(var(--s8) + var(--s5)); }
 .rec-track.current .rec-bar { display: block; }
 .rec-bar span { position: absolute; left: 0; top: 5px; height: 2px; width: 0; background: var(--ink); }
 @media (max-width: 600px) { .rec-art { height: auto; } .rec-art img { width: 100%; } }
+
+/* ── albums: the switch, the shelf of sleeves (two albums or more), the open album ── */
+#ac-stations[hidden], .ac-axis[hidden], .ac-ideas[hidden], #al-albums[hidden], .al-view[hidden], .al-shelf[hidden] { display: none; }
+.al-view { display: flex; padding: var(--s3) 0; border-top: var(--line-edge); }
+.al-v { min-height: 36px; padding: 0 var(--s4); font: inherit; font-size: var(--t-ui); color: var(--ink); background: var(--paper); border: var(--line-edge); border-radius: var(--radius); cursor: pointer; }
+.al-v + .al-v { margin-left: -1px; }
+.al-v:hover { background: var(--wash); }
+.al-v[aria-pressed="true"] { color: var(--paper); background: var(--ink); }
+.al-shelf { list-style: none; margin: var(--s3) 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s4) var(--s3); }
+.al-card { display: block; width: 100%; padding: 0; font: inherit; text-align: left; color: var(--ink); background: none; border: 0; cursor: pointer; line-height: var(--leading-tight); }
+.al-card img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; margin-bottom: var(--s2); }
+.al-card:hover .al-t { text-decoration: underline; }
+.al-card[aria-pressed="true"] img { outline: 2px solid var(--ink); outline-offset: 2px; }
+.al-card[aria-pressed="true"] .al-t { font-weight: var(--w-bold); }
+.al-t { display: block; font-size: var(--t-ui); }
+.al-n, .al-s { display: block; margin: 0; font-size: var(--t-meta); font-weight: var(--w-regular); color: var(--muted); }
+.al-panel:not(:empty) { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--s6); margin: var(--s3) 0 var(--s7); padding-top: var(--s5); border-top: var(--line-rule); align-items: start; }
+.al-sleeve { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.al-title { margin: var(--s3) 0 var(--s1); font-size: var(--t-display); line-height: var(--leading-tight); }
+.al-left .btn { margin-top: var(--s3); min-height: 44px; }
+@media (min-width: 601px) { .al-left { position: sticky; top: var(--s4); } }
+.al-side { display: flex; justify-content: space-between; margin: 0; padding: 0 0 var(--s2); font-size: var(--t-meta); font-weight: var(--w-regular); color: var(--muted); border-bottom: var(--line-edge); font-variant-numeric: tabular-nums; }
+.al-list { list-style: none; margin: 0 0 var(--s5); padding: 0; }
+.al-tr { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s3); min-height: 48px; padding: 0 var(--s2); border-bottom: var(--line-rule); }
+.al-tr.now { background: var(--wash); }
+.al-num { min-width: 2ch; font-size: var(--t-meta); color: var(--muted); font-variant-numeric: tabular-nums; }
+.al-num:empty { display: none; }
+.al-b { flex: 1; min-width: 0; min-height: 48px; display: flex; flex-direction: column; justify-content: center; padding: var(--s1) 0; font: inherit; line-height: var(--leading-tight); text-align: left; color: var(--ink); background: none; border: 0; }
+button.al-b { cursor: pointer; }
+button.al-b:hover .al-tt { text-decoration: underline; }
+.al-tt { overflow-wrap: anywhere; }
+.al-tr.now .al-tt { font-weight: var(--w-bold); }
+.al-tr.gone .al-tt { color: var(--muted); }
+.al-takes, .al-link { padding: 0; font: inherit; font-size: var(--t-meta); color: var(--muted); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+.al-takes { min-height: 44px; }
+.al-takes:hover, .al-link:hover { color: var(--ink); }
+.al-time { min-width: 4ch; text-align: right; font-size: var(--t-meta); color: var(--muted); font-variant-numeric: tabular-nums; }
+.al-tr .ac-stack { flex-basis: 100%; margin: 0 0 var(--s3); }
+.al-tr .ac-pick:hover { background: var(--wash); }
+@media (max-width: 600px) {
+    .al-v { flex: 1; min-height: 44px; }
+    .al-shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .al-panel:not(:empty) { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
+    .al-left { display: grid; grid-template-columns: calc(var(--s8) * 2) minmax(0, 1fr); column-gap: var(--s4); align-content: start; }
+    .al-sleeve { grid-row: 1 / 4; }
+    .al-title { margin-top: 0; }
+    .al-left .btn { justify-self: start; align-self: end; }
+}

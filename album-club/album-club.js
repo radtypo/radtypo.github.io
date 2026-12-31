@@ -5,6 +5,8 @@
 // "more filters" adds find, key and tempo. Pressing a row opens it, with all its takes stacked under it;
 // squares closer than 20px merge into a numbered marker, and pressing a marker or a square opens the row with just those takes.
 // A year on the timeline narrows the list and the queue to that year and zooms the timeline to months.
+// With an albums.json (private, like the song list) the page opens on the album: its sleeve, its two sides in running order (a title with no
+// recording holds its place) and the songs in the running; "all songs" is the list described above. One album: no shelf; more: a shelf of sleeves.
 // State lives in the address (#s=forgotten&md=1&d=2024&n=d&m=minor&t=90-120&q=…), so links and the back button work.
 // A recording known only by its year carries "approx": true: it sits at the middle of its year and shows just the year.
 // A recording added in the last 14 days (its `added` day, not its date) is new: named in the line above the player, tagged in the list, and cued first.
@@ -26,7 +28,12 @@
     const monthsAgo = n => { const d = new Date(); d.setUTCMonth(d.getUTCMonth() - n); return iso(d); };
     const $ = id => document.getElementById(id);
 
-    fetch(document.body.dataset.src || '/album-club/album-club.json', { cache: 'no-cache' }).then(r => r.json()).then(ideas => {
+    const load = u => fetch(u, { cache: 'no-cache' }).then(r => r.json());
+    Promise.all([load(document.body.dataset.src || '/album-club/album-club.json'), load('/album-club/albums.json').catch(() => [])]).then(([ideas, albums]) => {
+        // ── albums: each has two sides and a few songs in the running; a title with nothing in album club still holds its place ──
+        const at = t => ideas.findIndex(i => i.title === t);
+        albums.forEach(al => { al.tracks = [...al.a, ...al.b, ...al.more].map(at).filter(i => i >= 0); });
+        const albumOf = ideas.map((_, i) => albums.find(al => al.tracks.includes(i)));
         const recs = ideas.flatMap(i => i.recordings);
         const firstYear = Math.min(...recs.map(r => +r.date.slice(0, 4)));
         const thisYear = new Date().getUTCFullYear();
@@ -65,16 +72,18 @@
         const qEl = $('sk-q'), t0 = $('sk-t0'), t1 = $('sk-t1');
 
         // ── state, and the address ──
-        const st = { s: 'everything', md: false, d: 0, n: '', m: '', t0: lo, t1: hi, q: '' };
+        const home = albums.length ? 'albums' : 'songs', first = albums.length ? albums[0].slug : '';
+        const st = { v: home, al: first, s: 'everything', md: false, d: 0, n: '', m: '', t0: lo, t1: hi, q: '' };
         let moreOpen = false, open = null;   // open: the expanded row, { i, only: null (all its takes) or [k…] (a marker's or a square's) }
+        const album = () => st.v === 'albums' ? albums.find(a => a.slug === st.al) : null;
         const slugOf = i => norm(ideas[i].title).replace(/ /g, '-');
         const tempoOn = () => st.t0 > lo || st.t1 < hi;
         // the open year, and within it the open month (a recording known only by its year has no month)
         const inPeriod = r => (!st.d || +r.date.slice(0, 4) === st.d) && (!st.mo || (!r.approx && +r.date.slice(5, 7) === st.mo));
         const monthsWith = new Set(ideas.flatMap(idea => idea.recordings.filter(r => !r.approx).map(r => `${+r.date.slice(0, 4)}-${+r.date.slice(5, 7)}`)));
         const filtered = () => st.s !== 'everything' || st.md || st.d || st.q || st.n || st.m || tempoOn();
-        const hashOf = () => [st.s !== 'everything' && `s=${st.s}`, st.md && 'md=1', open && `o=${slugOf(open.i)}`, st.d && `d=${st.d}${st.mo ? '-' + String(st.mo).padStart(2, '0') : ''}`, st.q && `q=${encodeURIComponent(st.q)}`,
-            st.n && `n=${encodeURIComponent(st.n)}`, st.m && `m=${st.m}`, tempoOn() && `t=${st.t0}-${st.t1}`].filter(Boolean).join('&');
+        const hashOf = () => (st.v === 'albums' ? [(st.al !== first || open) && `a=${st.al}`, open && `o=${slugOf(open.i)}`] : [home === 'albums' && 'v=songs', st.s !== 'everything' && `s=${st.s}`, st.md && 'md=1', open && `o=${slugOf(open.i)}`, st.d && `d=${st.d}${st.mo ? '-' + String(st.mo).padStart(2, '0') : ''}`, st.q && `q=${encodeURIComponent(st.q)}`,
+            st.n && `n=${encodeURIComponent(st.n)}`, st.m && `m=${st.m}`, tempoOn() && `t=${st.t0}-${st.t1}`]).filter(Boolean).join('&');
         function commit(push) {
             const h = hashOf(), url = h ? `#${h}` : location.pathname + location.search;
             if (('#' + h) !== (location.hash || '#')) history[push ? 'pushState' : 'replaceState'](null, '', url);
@@ -85,6 +94,9 @@
             Object.assign(st, { s: 'everything', md: false, d: 0, mo: 0, n: '', m: '', t0: lo, t1: hi, q: '' });
             // v1 links: #2023 or #2023-12 (a year or a month): open that year
             const p = /^\d{4}(-\d{2})?$/.test(h) ? { d: h } : Object.fromEntries(h.split('&').filter(Boolean).map(s => { const i = s.indexOf('='); return i < 0 ? [s, ''] : [s.slice(0, i), dec(s.slice(i + 1))]; }));
+            // a link with song filters or an open song but no album (every link from before albums) belongs to the song list
+            st.v = home === 'songs' || p.v === 'songs' || (!p.a && ['s', 'md', 'd', 'q', 'n', 'm', 'k', 't', 'o'].some(x => x in p)) ? 'songs' : 'albums';
+            st.al = albums.some(a => a.slug === p.a) ? p.a : first;
             if (STATIONS[p.s]) st.s = p.s;
             if (p.md === '1' || p.s === 'most-developed') st.md = true;   // old links: #s=most-developed = everything + most developed only
             if (p.d && years.has(+p.d.slice(0, 4))) { st.d = +p.d.slice(0, 4); const mo = +p.d.slice(5, 7); if (mo >= 1 && mo <= 12 && monthsWith.has(`${st.d}-${mo}`)) st.mo = mo; }
@@ -113,7 +125,11 @@
                 if (st.s === 'forgotten') return lastDate[i] < forgotCut;
                 return true;
             };
-            const rows = [], queue = [];
+            const rows = [], queue = [], al = album();
+            if (al) {   // an album: its songs in running order, the most developed take of each
+                al.tracks.forEach(i => { const best = ranks[i][0]; rows.push({ i, best, ok: ideas[i].recordings.map(() => true) }); queue.push(id(i, best)); });
+                return { A, B, rows, queue };
+            }
             ideas.forEach((idea, i) => {
                 if (!ideaOk(idea, i)) return;
                 const ok = idea.recordings.map(recOk);
@@ -131,13 +147,17 @@
         const list = $('sk-list'), axis = $('ac-axis');
         function render() {
             view = compute();
+            const al = album(), root = al ? $('al-panel') : list;
+            document.querySelectorAll('.al-v').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === st.v));
+            $('al-albums').hidden = st.v !== 'albums';
+            $('ac-stations').hidden = st.v === 'albums'; axis.hidden = !!al; list.hidden = !!al;
             document.querySelectorAll('.ac-st[data-s]').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === st.s));
             $('ac-md').setAttribute('aria-pressed', st.md);
             $('ac-more').setAttribute('aria-expanded', moreOpen);
             const nf = [st.q, st.n, st.m, tempoOn()].filter(Boolean).length;
             $('ac-more').textContent = nf ? `more filters (${nf})` : 'more filters';
             $('ac-clear').classList.toggle('off', !filtered());
-            $('ac-filters').hidden = !moreOpen;
+            $('ac-filters').hidden = !moreOpen || st.v === 'albums';
             document.querySelectorAll('.ac-k').forEach(b => b.dataset.n ? b.setAttribute('aria-pressed', b.dataset.n === st.n) : b.dataset.m && b.setAttribute('aria-pressed', b.dataset.m === st.m));
             if (qEl.value !== st.q) qEl.value = st.q;
             t0.value = st.t0; t1.value = st.t1; $('sk-tv').textContent = `${st.t0}–${st.t1} bpm`;
@@ -168,10 +188,11 @@
                 if (f === l) return f;
                 const [fm, fy] = f.split(' '), [lm, ly] = l.split(' ');
                 return fy === ly && fm && lm && ly ? `${fm}–${lm} ${ly}` : `${f}–${l}`; };
-            const focused = document.activeElement && list.contains(document.activeElement) ? document.activeElement : null;
-            const refocus = focused && (focused.dataset.o ? `.ac-title[data-o="${focused.dataset.o}"]` : focused.dataset.all ? `[data-all="${focused.dataset.all}"]` : focused.dataset.cl ? `[data-cl="${focused.dataset.cl}"]` : focused.dataset.r ? `.${focused.classList[0]}[data-r="${focused.dataset.r}"]` : null);
+            const focused = document.activeElement && $('al-panel').parentNode.parentNode.contains(document.activeElement) && document.activeElement !== document.body ? document.activeElement : null;
+            const refocus = focused && (focused.dataset.o ? `.ac-title[data-o="${focused.dataset.o}"]` : focused.dataset.all ? `[data-all="${focused.dataset.all}"]` : focused.dataset.cl ? `[data-cl="${focused.dataset.cl}"]` : focused.dataset.r ? `.${focused.classList[0]}[data-r="${focused.dataset.r}"]` : focused.dataset.takes ? `[data-takes="${focused.dataset.takes}"]` : focused.dataset.al ? `[data-al="${focused.dataset.al}"]` : null);
+            if (st.v === 'albums') drawAlbums(al);
             if (open && !view.rows.some(r => r.i === open.i)) { open = null; const h = hashOf(); history.replaceState(null, '', h ? `#${h}` : location.pathname + location.search); }
-            list.innerHTML = view.rows.map(({ i, ok, best }) => {
+            list.innerHTML = al ? '' : view.rows.map(({ i, ok, best }) => {
                 const idea = ideas[i], recs = idea.recordings;
                 const inSpan = recs.map((r, k) => ({ r, k })).filter(({ r }) => inPeriod(r)).sort((p, q) => when(p.r) - when(q.r) || p.k - q.k);
                 const ts = inSpan.map(({ r }) => when(r)), a = Math.min(...ts), z = Math.max(...ts);
@@ -205,13 +226,13 @@
                     ${idea.photo ? `<img class="ac-thumb" src="${esc(idea.photo)}" alt="" loading="lazy">` : '<span class="ac-thumb"></span>'}
                     <span class="ac-text">
                         <button type="button" class="ac-title" data-o="${i}" aria-expanded="${!!isOpen}" aria-controls="ac-stack-${i}">${esc(idea.title)}${recs.some(isNew) ? ' ' + newTag : ''}</button>
-                        <span class="ac-sub"><button type="button" class="ac-ikey" data-k="${esc(idea.key)}" aria-label="show ideas in ${esc(idea.key)}">~${esc(idea.key)}</button>, ~${top.bpm} bpm</span>
+                        <span class="ac-sub"><button type="button" class="ac-ikey" data-k="${esc(idea.key)}" aria-label="show ideas in ${esc(idea.key)}">~${esc(idea.key)}</button>, ~${top.bpm} bpm${st.v === 'songs' && albumOf[i] ? `<br><button type="button" class="al-link" data-al="${albumOf[i].slug}" aria-label="show the album ${esc(albumOf[i].title)}">${esc(albumOf[i].title)}</button>` : ''}</span>
                     </span>
                     <span class="ac-track"><span class="ac-line" style="left:${pct(a)};width:calc(${pct(z)} - ${pct(a)})"></span>${marks}</span>
                     ${stack}
                 </li>`;
             }).join('');
-            if (refocus) { const f = list.querySelector(refocus); f && f.focus({ preventScroll: true }); }
+            if (refocus) { const f = document.querySelector(refocus); f && f.focus({ preventScroll: true }); }
             $('ac-empty').hidden = view.rows.length > 0;
             bag = bag.filter(x => view.queue.includes(x));
             document.querySelectorAll('.ac-fr').forEach(b => cur && b.dataset.new === id(...cur) ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
@@ -221,6 +242,39 @@
                 cue(unid(first || view.queue[0]));
             }
             paint(true);
+        }
+
+        // ── the shelf of sleeves, and the open album: sleeve, side a, side b, in the running ──
+        $('al-view').hidden = !albums.length;
+        if (albums.length === 1) document.querySelector('.al-v[data-v="albums"]').textContent = albums[0].title;   // one album: the switch names it, and there's no shelf
+        $('al-shelf').hidden = albums.length < 2;
+        const here = al => [...al.a, ...al.b].filter(t => at(t) >= 0).length;
+        function drawAlbums(al) {
+            $('al-shelf').innerHTML = albums.map(x => {
+                const n = x.a.length + x.b.length, on = cur && x.tracks.includes(cur[0]);
+                return `<li><button type="button" class="al-card" data-al="${x.slug}" aria-pressed="${st.al === x.slug}">
+                    <img src="${x.sleeve}" alt=""><span class="al-t">${esc(x.title)}</span><span class="al-n">${n ? `${here(x)} of ${n}` : 'no songs yet'}${on ? `, ${audio.paused ? 'cued' : 'playing'}` : ''}</span></button></li>`;
+            }).join('');
+            let n = 0;
+            const row = (t, numbered) => {
+                const i = at(t), num = numbered ? String(++n).padStart(2, '0') : '';
+                if (i < 0) return `<li class="al-tr gone"><span class="al-num">${num}</span><span class="al-b"><span class="al-tt">${esc(t)}</span><span class="al-s">nothing in album club yet</span></span></li>`;
+                const recs = ideas[i].recordings, k = ranks[i][0], r = recs[k], mine = cur && cur[0] === i, isOpen = open && open.i === i;
+                const takes = recs.map((r, k) => ({ r, k })).sort((p, q) => when(p.r) - when(q.r) || p.k - q.k);
+                return `<li class="al-tr${mine ? ' now' : ''}"><span class="al-num">${num}</span>
+                    <button type="button" class="al-b" data-r="${id(i, k)}"${mine ? ' aria-current="true"' : ''}><span class="al-tt">${esc(t)}${recs.some(isNew) ? ' ' + newTag : ''}</span><span class="al-s">${esc(stage(r))}, ${day(r)}</span></button>
+                    ${recs.length > 1 ? `<button type="button" class="al-takes" data-takes="${i}" aria-expanded="${!!isOpen}">${recs.length} takes</button>` : ''}
+                    <span class="al-time">${clock(r.seconds)}</span>
+                    ${isOpen ? `<ol class="ac-stack">${takes.map(({ r, k: q }) => `<li><button type="button" class="ac-pick" data-r="${id(i, q)}"${mine && cur[1] === q ? ' aria-current="true"' : ''}><span>${esc(stage(r))}, ${day(r)} · ${clock(r.seconds)}${q === k ? ' <span class="ac-md-note">most developed</span>' : ''}${isNew(r) ? ' ' + newTag : ''}${r.changes ? `<span class="ac-chg">what’s changed: ${esc(r.changes)}</span>` : ''}</span></button></li>`).join('')}</ol>` : ''}</li>`;
+            };
+            const secs = l => l.map(at).filter(i => i >= 0).reduce((s, i) => s + ideas[i].recordings[ranks[i][0]].seconds, 0);
+            const side = (name, l) => l.length ? `<h4 class="al-side"><span>${name}</span><span>${clock(secs(l))}</span></h4><ol class="al-list">${l.map(t => row(t, true)).join('')}</ol>` : '';
+            const total = al.a.length + al.b.length, playing = cur && al.tracks.includes(cur[0]) && !audio.paused;
+            $('al-panel').innerHTML = `<div class="al-left"><img class="al-sleeve" src="${al.sleeve}" alt="${esc(al.title)}, front of the sleeve">
+                    <h3 class="al-title">${esc(al.title)}</h3>
+                    <p class="al-s">${total ? `${here(al)} of ${total} songs so far, ${clock(secs([...al.a, ...al.b]))}` : 'a sleeve waiting for its songs'}</p>
+                    ${al.tracks.length ? `<button type="button" class="btn" id="al-play">${playing ? 'pause' : 'play the album'}</button>` : ''}</div>
+                <div class="al-right">${side('side a', al.a)}${side('side b', al.b)}${al.more.length ? `<h4 class="al-side"><span>in the running</span></h4><ol class="al-list">${al.more.map(t => row(t, false)).join('')}</ol>` : ''}</div>`;
         }
 
         // ── the player: one <audio> per recording, made on first use; `audio` is the one sounding ──
@@ -296,7 +350,7 @@
                 if (!pa.seeking && Math.abs(pa.currentTime - t) > 4) pa.currentTime = t;
             });
         }, 1000);
-        const pos = () => cur ? view.queue.indexOf(id(...cur)) : -1;
+        const pos = () => !cur ? -1 : album() ? view.rows.findIndex(r => r.i === cur[0]) : view.queue.indexOf(id(...cur));   // on an album, any take of a song holds its place
         function upNext() {
             const q = view.queue; if (!q.length) return null;
             if (!shuffle) { const p = pos(); return q[(p + 1) % q.length]; }
@@ -317,20 +371,21 @@
             const to = at < 0 ? (d > 0 ? 0 : rows.length - 1) : at + d;
             if (to < 0 || to >= rows.length) return;
             cue([rows[to].i, rows[to].best], true);
-            const li = list.querySelector(`.ac-idea[data-i="${rows[to].i}"]`);
+            const li = document.querySelector(album() ? '.al-tr.now' : `.ac-idea[data-i="${rows[to].i}"]`);
             if (li) li.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         }
         const toggle = () => { if (!cur) return next(); if (!audioId) return cue(cur, true); audio.paused ? audio.play().catch(() => {}) : audio.pause(); };
         const seek = t => { if (isFinite(audio.duration)) audio.currentTime = Math.max(0, Math.min(audio.duration - 0.1, t)); };
 
         function paint(full) {
-            const q = view.queue, p = pos(), name = STATIONS[st.s] + (st.md ? ', most developed only' : '') + (st.d ? ` in ${st.mo ? MONTHS[st.mo - 1] + ' ' : ''}${st.d}` : '');
-            D('count').textContent = `${name}: ${p >= 0 ? p + 1 : '–'} of ${q.length}`;
+            const q = view.queue, p = pos(), name = st.v === 'albums' ? album().title : STATIONS[st.s] + (st.md ? ', most developed only' : '') + (st.d ? ` in ${st.mo ? MONTHS[st.mo - 1] + ' ' : ''}${st.d}` : '');
+            const onAl = cur && album(), tt = onAl ? ideas[cur[0]].title : '', tn = onAl ? [...onAl.a, ...onAl.b].indexOf(tt) : -1;
+            D('count').textContent = onAl && p < 0 ? 'from all songs' : onAl ? `${name}: ${tn < 0 ? 'in the running' : `side ${tn < onAl.a.length ? 'a' : 'b'}, ${String(tn + 1).padStart(2, '0')}`}` : `${name}: ${p >= 0 ? p + 1 : '–'} of ${q.length}`;
             D('shuffle').setAttribute('aria-pressed', shuffle);
             const n = upNext(), nx = n && (!cur || n !== id(...cur)) ? unid(n) : null;
             D('next-up').textContent = nx ? `next: ${ideas[nx[0]].title}, ${stage(ideas[nx[0]].recordings[nx[1]])}` : '';
             const playLabel = audio.paused ? 'play' : 'pause';
-            D('play').textContent = playLabel; $('ac-bar-play').textContent = playLabel;
+            D('play').textContent = playLabel; if ($('al-play')) $('al-play').textContent = cur && album() && album().tracks.includes(cur[0]) && !audio.paused ? 'pause' : 'play the album'; $('ac-bar-play').textContent = playLabel;
             if (!cur) return;
             const idea = ideas[cur[0]], r = idea.recordings[cur[1]];
             if (full) {
@@ -400,7 +455,7 @@
         D('prev').addEventListener('click', prev);
         D('shuffle').addEventListener('click', () => { shuffle = !shuffle; bag = []; paint(false); });
         [D('scrub'), $('ac-bar-scrub')].forEach(s => s.addEventListener('input', e => seek(e.target.value / 1000 * audio.duration)));
-        D('title').addEventListener('click', () => { const li = cur && list.querySelector(`.ac-idea[data-i="${cur[0]}"]`); li && li.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); });
+        D('title').addEventListener('click', () => { const li = cur && document.querySelector(album() ? '.al-tr.now' : `.ac-idea[data-i="${cur[0]}"]`); li && li.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); });
         // an opened row that unfolds below the screen (or under the mini bar) scrolls up just enough to show its takes, never past its own top
         function reveal() {
             if (!open) return;
@@ -411,7 +466,15 @@
         }
         document.addEventListener('click', e => {
             const setOpen = o => { open = o; commit(false); requestAnimationFrame(reveal); };
+            const vb = e.target.closest('[data-v]');
+            if (vb) { st.v = vb.dataset.v; open = null; return commit(true); }
+            const ab = e.target.closest('[data-al]');
+            if (ab) { const from = st.v; st.v = 'albums'; st.al = ab.dataset.al; open = null; commit(true); if (from === 'songs') $('al-albums').scrollIntoView({ block: 'start' }); return; }
+            if (e.target.closest('#al-play')) { const al = album(); return cur && al.tracks.includes(cur[0]) && !audio.paused ? audio.pause() : cur && al.tracks.includes(cur[0]) && audio.currentTime ? toggle() : cue(unid(view.queue[0]), true); }
+            const tk = e.target.closest('[data-takes]');
+            if (tk) { const i = +tk.dataset.takes; open = open && open.i === i ? null : { i, only: null }; return commit(false); }
             const fr = e.target.closest('[data-new]');
+            if (fr && st.v === 'albums') { const [i] = unid(fr.dataset.new); open = null; if (albumOf[i]) st.al = albumOf[i].slug; else { Object.assign(st, { v: 'songs', s: 'everything', md: false, d: 0, mo: 0, n: '', m: '', t0: lo, t1: hi, q: '' }); moreOpen = false; } commit(true); return cue(unid(fr.dataset.new), true); }
             if (fr) {   // a new recording the filters hide: clear them, so it has its place in the queue
                 if (!view.queue.includes(fr.dataset.new)) { Object.assign(st, { s: 'everything', md: false, d: 0, mo: 0, n: '', m: '', t0: lo, t1: hi, q: '' }); moreOpen = false; commit(true); }
                 return cue(unid(fr.dataset.new), true);
