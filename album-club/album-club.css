@@ -274,7 +274,26 @@ button.al-b:hover .al-tt { text-decoration: underline; }
     .al-shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .al-panel:not(:empty) { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
     .al-left { display: grid; grid-template-columns: calc(var(--s8) * 2) minmax(0, 1fr); column-gap: var(--s4); align-content: start; }
-    .al-sleeve { grid-row: 1 / 4; }
+    .al-sleeve { grid-row: 1 / 5; }
     .al-title { margin-top: 0; }
-    .al-left .btn { justify-self: start; align-self: end; }
+    .al-left .btn { justify-self: stretch; align-self: end; }
 }
+/* the artwork, full screen on black */
+.al-left .btn { display: block; width: 100%; }
+.al-sleeve.has-art { cursor: zoom-in; }
+.al-still { overflow: hidden; }
+.al-dlg { box-sizing: border-box; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: var(--s4); border: 0; background: var(--ink); color: var(--paper); }
+.al-dlg[open] { display: flex; flex-direction: column; gap: var(--s3); }
+.al-dlg-view { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.al-zoom { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.al-zoom img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.al-dlg.zoomed .al-zoom { width: max(1200px, 100%); height: auto; cursor: zoom-out; }
+.al-dlg.zoomed .al-zoom img { height: auto; }
+.al-dlg-cap { margin: 0; text-align: center; font-size: var(--t-meta); line-height: var(--leading-tight); }
+.al-dlg-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); }
+.al-dlg-nav button { min-height: 44px; padding: 0 var(--s3); font: inherit; font-size: var(--t-meta); color: var(--paper); background: var(--ink); border: 1px solid var(--muted); border-radius: var(--radius); cursor: pointer; }
+.al-dlg-nav button:hover { border-color: var(--paper); }
+.al-dlg-nav button[aria-pressed="true"] { color: var(--ink); background: var(--paper); border-color: var(--paper); }
+.al-dlg :focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+.al-dlg .al-zoom:focus-visible { outline-offset: -2px; }
+@media (max-width: 600px) { .al-dlg { padding: var(--s3); } .al-dlg-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s1); } .al-dlg-nav button { padding: 0 var(--s1); } }

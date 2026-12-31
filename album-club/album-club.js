@@ -270,11 +270,53 @@
             const secs = l => l.map(at).filter(i => i >= 0).reduce((s, i) => s + ideas[i].recordings[ranks[i][0]].seconds, 0);
             const side = (name, l) => l.length ? `<h4 class="al-side"><span>${name}</span><span>${clock(secs(l))}</span></h4><ol class="al-list">${l.map(t => row(t, true)).join('')}</ol>` : '';
             const total = al.a.length + al.b.length, playing = cur && al.tracks.includes(cur[0]) && !audio.paused;
-            $('al-panel').innerHTML = `<div class="al-left"><img class="al-sleeve" src="${al.sleeve}" alt="${esc(al.title)}, front of the sleeve">
+            $('al-panel').innerHTML = `<div class="al-left"><img class="al-sleeve${al.art ? ' has-art' : ''}" src="${al.sleeve}" alt="${esc(al.title)}, front of the sleeve">
                     <h3 class="al-title">${esc(al.title)}</h3>
                     <p class="al-s">${total ? `${here(al)} of ${total} songs so far, ${clock(secs([...al.a, ...al.b]))}` : 'a sleeve waiting for its songs'}</p>
-                    ${al.tracks.length ? `<button type="button" class="btn" id="al-play">${playing ? 'pause' : 'play the album'}</button>` : ''}</div>
+                    ${al.tracks.length ? `<button type="button" class="btn" id="al-play">${playing ? 'pause' : 'play the album'}</button>` : ''}
+                    ${al.art ? '<button type="button" class="btn" id="al-art">view the artwork</button>' : ''}</div>
                 <div class="al-right">${side('side a', al.a)}${side('side b', al.b)}${al.more.length ? `<h4 class="al-side"><span>in the running</span></h4><ol class="al-list">${al.more.map(t => row(t, false)).join('')}</ol>` : ''}</div>`;
+        }
+
+        // ── the artwork: every face of the open album, full screen. Names or ←/→ or a swipe to move, press the picture to zoom, esc or close to leave ──
+        function artwork(al) {
+            const d = document.createElement('dialog'), art = al.art; let n = 0, x0 = null;
+            d.className = 'al-dlg';
+            d.innerHTML = `<div class="al-dlg-view"><button type="button" class="al-zoom"><img alt=""></button></div>
+                <p class="al-dlg-cap" aria-live="polite"></p>
+                <div class="al-dlg-nav">${art.map((a, k) => `<button type="button" data-face="${k}">${esc(a.name)}</button>`).join('')}<button type="button" class="al-dlg-x">close</button></div>`;
+            const view = d.querySelector('.al-dlg-view'), zoom = d.querySelector('.al-zoom'), img = d.querySelector('img');
+            const setZoom = (on, e) => {
+                const r = img.getBoundingClientRect(), k = Math.min(r.width / (img.naturalWidth || 1), r.height / (img.naturalHeight || 1)), w = img.naturalWidth * k, h = img.naturalHeight * k;
+                // where on the picture it was pressed (0–1), so that spot stays in view; from the keyboard, the top left
+                const fx = e && e.detail ? Math.min(1, Math.max(0, (e.clientX - r.left - (r.width - w) / 2) / w)) : 0, fy = e && e.detail ? Math.min(1, Math.max(0, (e.clientY - r.top - (r.height - h) / 2) / h)) : 0;
+                d.classList.toggle('zoomed', on); zoom.setAttribute('aria-label', on ? 'zoom out' : 'zoom in');
+                if (on) view.scrollTo(fx * img.offsetWidth - view.clientWidth / 2, fy * img.offsetHeight - view.clientHeight / 2);
+            };
+            const show = k => {
+                n = (k + art.length) % art.length; setZoom(false);
+                img.src = art[n].src; img.alt = `${al.title}: ${art[n].name}`;
+                d.setAttribute('aria-label', `${al.title}, artwork`);
+                d.querySelector('.al-dlg-cap').textContent = `${art[n].name}${art[n].note ? `: ${art[n].note}` : ''}`;
+                d.querySelectorAll('[data-face]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.face === n));
+                new Image().src = art[(n + 1) % art.length].src;
+            };
+            d.addEventListener('click', e => {
+                e.stopPropagation();
+                const b = e.target.closest('[data-face]');
+                if (b) show(+b.dataset.face); else if (e.target.closest('.al-dlg-x')) leave(); else if (e.target.closest('.al-zoom')) setZoom(!d.classList.contains('zoomed'), e);
+            });
+            d.addEventListener('keydown', e => {   // the arrows belong to the pictures here, not the player
+                if (e.key !== 'Escape' && e.key !== 'Tab') e.stopPropagation();
+                if (e.metaKey || e.ctrlKey || e.altKey || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+                e.preventDefault(); show(n + (e.key === 'ArrowRight' ? 1 : -1)); d.querySelector(`[data-face="${n}"]`).focus();
+            });
+            view.addEventListener('touchstart', e => { x0 = e.touches.length === 1 && !d.classList.contains('zoomed') && !(window.visualViewport && visualViewport.scale > 1.05) ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+            view.addEventListener('touchend', e => { if (!x0) return; const t = e.changedTouches[0], dx = t.clientX - x0[0], dy = t.clientY - x0[1]; x0 = null; if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) show(n + (dx < 0 ? 1 : -1)); }, { passive: true });
+            const leave = () => { if (!d.isConnected) return; if (d.open) d.close(); d.remove(); document.documentElement.classList.remove('al-still'); const b = $('al-art'); b && b.focus({ preventScroll: true }); };
+            d.addEventListener('cancel', e => { e.preventDefault(); leave(); });   // esc, or a phone's back gesture
+            d.addEventListener('close', leave);
+            document.body.append(d); document.documentElement.classList.add('al-still'); d.showModal(); show(0); d.querySelector('[data-face]').focus();
         }
 
         // ── the player: one <audio> per recording, made on first use; `audio` is the one sounding ──
@@ -470,6 +512,7 @@
             if (vb) { st.v = vb.dataset.v; open = null; return commit(true); }
             const ab = e.target.closest('[data-al]');
             if (ab) { const from = st.v; st.v = 'albums'; st.al = ab.dataset.al; open = null; commit(true); if (from === 'songs') $('al-albums').scrollIntoView({ block: 'start' }); return; }
+            if (e.target.closest('#al-art, .al-sleeve') && album().art) return artwork(album());
             if (e.target.closest('#al-play')) { const al = album(); return cur && al.tracks.includes(cur[0]) && !audio.paused ? audio.pause() : cur && al.tracks.includes(cur[0]) && audio.currentTime ? toggle() : cue(unid(view.queue[0]), true); }
             const tk = e.target.closest('[data-takes]');
             if (tk) { const i = +tk.dataset.takes; open = open && open.i === i ? null : { i, only: null }; return commit(false); }
@@ -525,6 +568,7 @@
         // keys: ↓/↑ next/previous song down the list, ←/→ seek 10s (with shift: previous/next in the queue), n/p next/previous, s shuffle (space: above)
         document.addEventListener('keydown', e => {
             const el = e.target instanceof Element ? e.target : document.body;
+            if (e.key === 'Escape' && document.querySelector('dialog[open]')) return;   // it closes the artwork, not the row behind
             if (e.key === 'Escape' && open) { const i = open.i; open = null; commit(false); const t = list.querySelector(`.ac-title[data-o="${i}"]`); t && t.focus(); return; }
             if (e.metaKey || e.ctrlKey || e.altKey || el.closest('input, textarea, select')) return;
             if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); step(e.key === 'ArrowDown' ? 1 : -1); }
