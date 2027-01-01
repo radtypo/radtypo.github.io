@@ -9,7 +9,7 @@
 // recording holds its place) and the songs in the running; "all songs" is the list described above. One album: no shelf; more: a shelf of sleeves.
 // State lives in the address (#s=forgotten&md=1&d=2024&n=d&m=minor&t=90-120&q=…), so links and the back button work.
 // A recording known only by its year carries "approx": true: it sits at the middle of its year and shows just the year.
-// A recording added in the last 14 days (its `added` day, not its date) is new: named in the line above the player, tagged in the list, and cued first.
+// A recording added in the last 14 days (its `added` day, not its date) is new: counted in its album's details line, tagged in the list, and cued first. An album whose songs are all new says so once, with no tags on its rows.
 // One <audio> per recording, made on first use (a <video> for a recording with `video`: it plays in place of the photo, no controls of its own). Recordings sharing a `group` are the same take: switching between them keeps your place
 // (with `offset`), crossfading over 150ms, or showing "buffering" while the old one plays on until the new file is ready.
 (function () {
@@ -47,13 +47,11 @@
         const search = ideas.map(i => norm([i.title, ...i.recordings.map(r => r.wt || '')].join(' ')));
         const id = (i, k) => `${i}:${k}`, unid = s => s.split(':').map(Number);
 
-        // ── new: recordings added in the last 14 days, newest first. The line above the player plays each at a press ──
+        // ── new: recordings added in the last 14 days, newest first ──
         const NEW_DAYS = 14, newCut = iso(new Date(Date.now() - NEW_DAYS * 864e5));
         const isNew = r => !!r.added && r.added >= newCut, newTag = '<span class="ac-new">new</span>';
         const fresh = ideas.flatMap((idea, i) => idea.recordings.map((r, k) => ({ r, i, k }))).filter(x => isNew(x.r))
             .sort((a, b) => b.r.added.localeCompare(a.r.added) || b.r.date.localeCompare(a.r.date));
-        $('ac-fresh').hidden = !fresh.length;
-        $('ac-fresh').innerHTML = fresh.map(({ r, i, k }) => `<li><button type="button" class="ac-fr" data-new="${id(i, k)}">${newTag}<span class="ac-fr-t">${esc(ideas[i].title)}</span><span class="ac-fr-s">${esc(stage(r))}, ${day(r)}</span>${r.changes ? `<span class="ac-fr-c">what’s changed: ${esc(r.changes)}</span>` : ''}</button></li>`).join('');
 
         // ── the "more filters" panel: find, key (note + major/minor), tempo ──
         const count = (n, m) => ideas.filter(i => (!n || i.key.split(' ')[0] === n) && (!m || i.key.split(' ')[1] === m)).length;
@@ -235,7 +233,6 @@
             if (refocus) { const f = document.querySelector(refocus); f && f.focus({ preventScroll: true }); }
             $('ac-empty').hidden = view.rows.length > 0;
             bag = bag.filter(x => view.queue.includes(x));
-            document.querySelectorAll('.ac-fr').forEach(b => cur && b.dataset.new === id(...cur) ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
             // nothing playing yet (or paused on something the station no longer holds): cue the newest addition when the page opens, else the station's first recording
             if ((!cur || (audio.paused && !view.queue.includes(id(...cur)))) && view.queue.length && !audio.currentTime) {
                 const first = !cur && fresh.map(x => id(x.i, x.k)).find(x => view.queue.includes(x));
@@ -255,6 +252,9 @@
                 return `<li><button type="button" class="al-card" data-al="${x.slug}" aria-pressed="${st.al === x.slug}">
                     <img src="${x.sleeve}" alt=""><span class="al-t">${esc(x.title)}</span><span class="al-n">${n ? `${here(x)} of ${n}` : 'no songs yet'}${on ? `, ${audio.paused ? 'cued' : 'playing'}` : ''}</span></button></li>`;
             }).join('');
+            // what's new is said once, beside the song count; rows are tagged only when it picks some songs out from the rest
+            const newIn = al.tracks.filter(i => ideas[i].recordings.some(isNew)), tagRows = newIn.length < al.tracks.length;
+            const newDay = newIn.flatMap(i => ideas[i].recordings.filter(isNew).map(r => r.added)).sort().pop();
             let n = 0;
             const row = (t, numbered) => {
                 const i = at(t), num = numbered ? String(++n).padStart(2, '0') : '';
@@ -262,7 +262,7 @@
                 const recs = ideas[i].recordings, k = ranks[i][0], r = recs[k], mine = cur && cur[0] === i, isOpen = open && open.i === i;
                 const takes = recs.map((r, k) => ({ r, k })).sort((p, q) => when(p.r) - when(q.r) || p.k - q.k);
                 return `<li class="al-tr${mine ? ' now' : ''}"><span class="al-num">${num}</span>
-                    <button type="button" class="al-b" data-r="${id(i, k)}"${mine ? ' aria-current="true"' : ''}><span class="al-tt">${esc(t)}${recs.some(isNew) ? ' ' + newTag : ''}</span><span class="al-s">${esc(stage(r))}, ${day(r)}</span></button>
+                    <button type="button" class="al-b" data-r="${id(i, k)}"${mine ? ' aria-current="true"' : ''}><span class="al-tt">${esc(t)}${tagRows && recs.some(isNew) ? ' ' + newTag : ''}</span><span class="al-s">${esc(stage(r))}, ${day(r)}</span></button>
                     ${recs.length > 1 ? `<button type="button" class="al-takes" data-takes="${i}" aria-expanded="${!!isOpen}">${recs.length} takes</button>` : ''}
                     <span class="al-time">${clock(r.seconds)}</span>
                     ${isOpen ? `<ol class="ac-stack">${takes.map(({ r, k: q }) => `<li><button type="button" class="ac-pick" data-r="${id(i, q)}"${mine && cur[1] === q ? ' aria-current="true"' : ''}><span>${esc(stage(r))}, ${day(r)} · ${clock(r.seconds)}${q === k ? ' <span class="ac-md-note">most developed</span>' : ''}${isNew(r) ? ' ' + newTag : ''}${r.changes ? `<span class="ac-chg">what’s changed: ${esc(r.changes)}</span>` : ''}</span></button></li>`).join('')}</ol>` : ''}</li>`;
@@ -273,6 +273,7 @@
             $('al-panel').innerHTML = `<div class="al-left"><img class="al-sleeve${al.art ? ' has-art' : ''}" src="${al.sleeve}" alt="${esc(al.title)}, front of the sleeve">
                     <h3 class="al-title">${esc(al.title)}</h3>
                     <p class="al-s">${total ? `${here(al)} of ${total} songs so far, ${clock(secs([...al.a, ...al.b]))}` : 'a sleeve waiting for its songs'}</p>
+                    ${newIn.length ? `<p class="al-s al-new">${newIn.length} new ${newIn.length === 1 ? 'mix' : 'mixes'}, added ${day({ date: newDay })}</p>` : ''}
                     ${al.tracks.length ? `<button type="button" class="btn" id="al-play">${playing ? 'pause' : 'play the album'}</button>` : ''}
                     ${al.art ? '<button type="button" class="btn" id="al-art">view the artwork</button>' : ''}</div>
                 <div class="al-right">${side('side a', al.a)}${side('side b', al.b)}${al.more.length ? `<h4 class="al-side"><span>in the running</span></h4><ol class="al-list">${al.more.map(t => row(t, false)).join('')}</ol>` : ''}</div>`;
@@ -516,12 +517,6 @@
             if (e.target.closest('#al-play')) { const al = album(); return cur && al.tracks.includes(cur[0]) && !audio.paused ? audio.pause() : cur && al.tracks.includes(cur[0]) && audio.currentTime ? toggle() : cue(unid(view.queue[0]), true); }
             const tk = e.target.closest('[data-takes]');
             if (tk) { const i = +tk.dataset.takes; open = open && open.i === i ? null : { i, only: null }; return commit(false); }
-            const fr = e.target.closest('[data-new]');
-            if (fr && st.v === 'albums') { const [i] = unid(fr.dataset.new); open = null; if (albumOf[i]) st.al = albumOf[i].slug; else { Object.assign(st, { v: 'songs', s: 'everything', md: false, d: 0, mo: 0, n: '', m: '', t0: lo, t1: hi, q: '' }); moreOpen = false; } commit(true); return cue(unid(fr.dataset.new), true); }
-            if (fr) {   // a new recording the filters hide: clear them, so it has its place in the queue
-                if (!view.queue.includes(fr.dataset.new)) { Object.assign(st, { s: 'everything', md: false, d: 0, mo: 0, n: '', m: '', t0: lo, t1: hi, q: '' }); moreOpen = false; commit(true); }
-                return cue(unid(fr.dataset.new), true);
-            }
             const t = e.target.closest('.ac-title[data-o]');
             if (t) { const i = +t.dataset.o; return setOpen(open && open.i === i && !open.only ? null : { i, only: null }); }
             const all = e.target.closest('[data-all]');

@@ -9,17 +9,9 @@
 .ac-head h2 { margin: 0; font-size: var(--t-title); }
 .ac-lists { margin: 0; font-size: var(--t-ui); color: var(--muted); }
 
-/* new: what was added in the last two weeks, one button per recording, above the player */
+/* new: the tag on what was added in the last two weeks */
 .ac-new { display: inline-block; flex-shrink: 0; padding: 0 var(--s1); font-size: var(--t-meta); font-weight: var(--w-regular); line-height: var(--leading-tight); color: var(--paper); background: var(--ink); }
-.ac-fresh { list-style: none; margin: var(--s4) 0 0; padding: 0; border-bottom: var(--line-rule); }
-.ac-fresh[hidden] { display: none; }
-.ac-fr { display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; gap: 0 var(--s3); width: 100%; min-height: 44px; margin: 0; padding: var(--s2) 0; font: inherit; text-align: left; color: var(--ink); background: none; border: 0; border-top: var(--line-rule); border-radius: var(--radius); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.ac-fr-t { font-weight: var(--w-bold); }
-.ac-fr-s { font-size: var(--t-meta); color: var(--muted); }
-.ac-fr-c { flex-basis: 100%; font-size: var(--t-ui); }
 .ac-chg { display: block; font-size: var(--t-meta); font-weight: var(--w-regular); color: var(--muted); }
-.ac-fr:hover { background: var(--wash); }
-.ac-fr:hover .ac-fr-t, .ac-fr[aria-current="true"] .ac-fr-t { text-decoration: underline; }
 
 /* album club deck: rad.io's proportions. The photo and the controls take half each; on phones the photo
    shrinks to 128px beside the title and the controls run full width underneath. */
@@ -249,6 +241,7 @@ body.ac-barred { padding-bottom: calc(var(--s8) + var(--s5)); }
 .al-panel:not(:empty) { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--s6); margin: var(--s3) 0 var(--s7); padding-top: var(--s5); border-top: var(--line-rule); align-items: start; }
 .al-sleeve { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
 .al-title { margin: var(--s3) 0 var(--s1); font-size: var(--t-display); line-height: var(--leading-tight); }
+.al-new { color: var(--ink); }
 .al-left .btn { margin-top: var(--s3); min-height: 44px; }
 @media (min-width: 601px) { .al-left { position: sticky; top: var(--s4); } }
 .al-side { display: flex; justify-content: space-between; margin: 0; padding: 0 0 var(--s2); font-size: var(--t-meta); font-weight: var(--w-regular); color: var(--muted); border-bottom: var(--line-edge); font-variant-numeric: tabular-nums; }
@@ -274,7 +267,7 @@ button.al-b:hover .al-tt { text-decoration: underline; }
     .al-shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .al-panel:not(:empty) { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
     .al-left { display: grid; grid-template-columns: calc(var(--s8) * 2) minmax(0, 1fr); column-gap: var(--s4); align-content: start; }
-    .al-sleeve { grid-row: 1 / 5; }
+    .al-sleeve { grid-row: 1 / 6; }
     .al-title { margin-top: 0; }
     .al-left .btn { justify-self: stretch; align-self: end; }
 }

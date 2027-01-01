@@ -15,7 +15,7 @@ add: SOURCE must be the original in the Music Archive on Drive (Drive is the mas
   folder rad.typo/<title>/ (a "/" in a title is " & "), named "YYYY-MM-DD ..." to match --date. The
   title defaults to that folder's name. The copy is levelled to -14 LUFS (two-pass loudnorm), trimmed
   of dead air (50ms frames under -50 dBFS; 0.15s kept before, 0.75s after, 0.5s fade out), encoded
-  at 128k with no metadata, to album-club/audio/<slug>/<date>.mp3. The tempo is measured on the
+  at 320k with no metadata, to album-club/audio/<slug>/<date>.mp3. The tempo is measured on the
   middle 90s and folded to the idea's other recordings (half/double); the idea's key is recomputed
   from all its recordings. A new idea also needs a photo (see photo) before the sync will send it.
   --video (SOURCE is a video, e.g. one showing the chords): also makes album-club/video/<slug>/<date>.mp4,
@@ -35,7 +35,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 AC = ROOT / 'album-club'
 DATA = AC / 'album-club.json'
-LUFS, FLOOR_DB, BITRATE = -14, -50, '128k'
+LUFS, FLOOR_DB, BITRATE = -14, -50, '320k'
 PHOTO_WIDTH = 900
 SAME_PICTURE, SAME_MOMENT = 40, 50     # dHash bits (of 256) / RANSAC inliers that mean "already used"
 LOOK_BY_EYE = 15                       # inliers worth a look (unrelated photos score up to ~25)
