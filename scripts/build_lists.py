@@ -56,7 +56,7 @@ def entries():
         # address (phonetic rhythms, life without buildings) goes through its release page
         link = r.get('link') or ''
         href = link if r.get('type') == 'page' and link.startswith('/') else f'/releases/{slug}.html'
-        out.append(dict(kind='releases', slug=slug, title=r['title'], date=date, href=href,
+        out.append(dict(kind='releases', record=r.get('type') == 'vinyl', slug=slug, title=r['title'], date=date, href=href,
                         pending=date > TODAY, binary=r.get('binary', ''), details=release_details(slug, r)))
     out.sort(key=lambda e: (e['date'], -RANK[e['kind']]), reverse=True)
     return out
@@ -86,12 +86,13 @@ def home_list(items):
             date_span = f'<span class="item-date item-binary">{e["binary"]}</span>'
         else:
             date_span = f'<span class="item-date">{e["date"]}</span>'
+        cls = 'item record' if e.get('record') else 'item'   # vinyl: what the homepage's "records" filter shows
         if e['pending']:
-            head = (f'<li class="item" data-type="{e["kind"]}" data-date="{e["date"]}" data-pending="true" '
+            head = (f'<li class="{cls}" data-type="{e["kind"]}" data-date="{e["date"]}" data-pending="true" '
                     f'data-href="{escape(e["href"])}" style="display: none">')
             title = f'<span class="item-title">{t}</span>'
         else:
-            head = f'<li class="item" data-type="{e["kind"]}" data-date="{e["date"]}">'
+            head = f'<li class="{cls}" data-type="{e["kind"]}" data-date="{e["date"]}">'
             title = f'<span class="item-title"><a href="{escape(e["href"])}">{t}</a></span>'
         row = [head, '    <div class="item-info">', f'        {date_span}', f'        {title}', '    </div>']
         if e.get('details'):

@@ -80,7 +80,7 @@
     <section>
 
 <div class="nav-row">
-<h2 class="filter-nav"><button type="button" class="filter-link active" data-filter="all" aria-pressed="true">all</button> |&nbsp;<button type="button" class="filter-link" data-filter="songs" aria-pressed="false">songs</button> |&nbsp;<button type="button" class="filter-link" data-filter="poems" aria-pressed="false">poems</button> |&nbsp;<button type="button" class="filter-link" data-filter="releases" aria-pressed="false">releases</button> |&nbsp;<a href="/radio.html" class="external-link">rad.io</a></h2>
+<h2 class="filter-nav"><button type="button" class="filter-link active" data-filter="all" aria-pressed="true">all</button> |&nbsp;<button type="button" class="filter-link" data-filter="records" aria-pressed="false">records</button> |&nbsp;<button type="button" class="filter-link" data-filter="songs" aria-pressed="false">songs</button> |&nbsp;<button type="button" class="filter-link" data-filter="poems" aria-pressed="false">poems</button> |&nbsp;<a href="/radio.html" class="external-link">rad.io</a></h2>
 <div class="view-switch" role="group" aria-label="view"><button type="button" class="view-link" data-view="images" aria-pressed="false">images</button> · <button type="button" class="view-link" data-view="list" aria-pressed="false">list</button></div>
 <script>
     document.querySelectorAll('.view-link').forEach(b => {
@@ -158,7 +158,7 @@
     </div>
 </li>
 
-<li class="item" data-type="releases" data-date="2026-11-13">
+<li class="item record" data-type="releases" data-date="2026-11-13">
     <div class="item-info">
         <span class="item-date item-binary">□□□□□■■□</span>
         <span class="item-title"><a href="/releases/liminal-depths.html">liminal depths</a></span>
@@ -408,7 +408,7 @@
     </div>
 </li>
 
-<li class="item" data-type="releases" data-date="2025-10-01">
+<li class="item record" data-type="releases" data-date="2025-10-01">
     <div class="item-info">
         <span class="item-date item-binary">□□□□□□□■</span>
         <span class="item-title"><a href="/releases/hard-hitter.html">hard hitter</a></span>
@@ -528,10 +528,11 @@
                 l.classList.toggle('active', on); l.setAttribute('aria-pressed', on);
             });
             document.querySelectorAll('#items-list li, #image-grid li').forEach(item => {
-                const itemType = item.getAttribute('data-type');
+                // "records" is the vinyl only; paintings, essays and other pages show under "all"
+                const match = filter === 'all' || (filter === 'records' ? item.classList.contains('record') : item.dataset.type === filter);
                 // pending entries stay hidden until their date (see above)
                 if (item.getAttribute('data-pending') === 'true') { item.style.display = 'none'; return; }
-                item.style.display = (filter === 'all' || itemType === filter) ? '' : 'none';
+                item.style.display = match ? '' : 'none';
             });
         }
 
@@ -566,7 +567,7 @@
                     const pic = t
                         ? `<img src="${t}" alt="" loading="lazy" width="384" height="384">`
                         : `<span class="text-tile"><span>${binary}</span><span>${title}</span></span>`;
-                    return `<li data-type="${li.dataset.type}"><a href="${href}"><div class="pic">${pic}</div>` +
+                    return `<li${li.classList.contains('record') ? ' class="record"' : ''} data-type="${li.dataset.type}"><a href="${href}"><div class="pic">${pic}</div>` +
                         `<div class="cap"><span class="d">${li.dataset.date}<span class="sep"> · </span><span class="k">${kind.split(' · ').map(part => `<span class="nw">${esc(part)}</span>`).join(' · ')}</span></span><span class="t">${title}</span></div></a></li>`;
                 }).join('');
                 applyFilter(document.querySelector('.filter-link.active')?.dataset.filter || 'all');
@@ -588,8 +589,8 @@
         if (document.documentElement.dataset.view === 'images') buildGrid();
 
         // Activate filter from URL hash (e.g. index.html#songs)
-        const hashFilter = location.hash.slice(1);
-        if (hashFilter && ['songs', 'poems', 'releases'].includes(hashFilter)) {
+        const hashFilter = location.hash.slice(1).replace(/^releases$/, 'records');   // the filter's old name
+        if (hashFilter && ['songs', 'poems', 'records'].includes(hashFilter)) {
             applyFilter(hashFilter);
         }
 
@@ -602,7 +603,7 @@
         let spot = null;
         try { if (document.referrer.startsWith(location.origin + '/')) spot = JSON.parse(sessionStorage.getItem(SPOT)); } catch (e) {}
         if (spot && !hashFilter) {
-            if (['all', 'songs', 'poems', 'releases'].includes(spot.filter)) applyFilter(spot.filter);
+            if (['all', 'songs', 'poems', 'records'].includes(spot.filter)) applyFilter(spot.filter);
             const go = () => requestAnimationFrame(() => scrollTo(0, spot.y));
             document.documentElement.dataset.view === 'images' ? buildGrid().then(go) : go();
         }
