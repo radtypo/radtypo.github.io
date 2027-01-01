@@ -6,7 +6,7 @@
 // squares closer than 20px merge into a numbered marker, and pressing a marker or a square opens the row with just those takes.
 // A year on the timeline narrows the list and the queue to that year and zooms the timeline to months.
 // With an albums.json (private, like the song list) the page opens on the album: its sleeve, its two sides in running order (a title with no
-// recording holds its place) and the songs in the running; "all songs" is the list described above. One album: no shelf; more: a shelf of sleeves.
+// recording holds its place) and the candidates; "all songs" is the list described above. One album: no shelf; more: a shelf of sleeves.
 // State lives in the address (#s=forgotten&md=1&d=2024&n=d&m=minor&t=90-120&q=…), so links and the back button work.
 // A recording known only by its year carries "approx": true: it sits at the middle of its year and shows just the year.
 // A recording added in the last 14 days (its `added` day, not its date) is new: counted in its album's details line, tagged in the list, and cued first. An album whose songs are all new says so once, with no tags on its rows.
@@ -30,7 +30,7 @@
 
     const load = u => fetch(u, { cache: 'no-cache' }).then(r => r.json());
     Promise.all([load(document.body.dataset.src || '/album-club/album-club.json'), load('/album-club/albums.json').catch(() => [])]).then(([ideas, albums]) => {
-        // ── albums: each has two sides and a few songs in the running; a title with nothing in album club still holds its place ──
+        // ── albums: each has two sides and a few candidates; a title with nothing in album club still holds its place ──
         const at = t => ideas.findIndex(i => i.title === t);
         albums.forEach(al => { al.tracks = [...al.a, ...al.b, ...al.more].map(at).filter(i => i >= 0); });
         const albumOf = ideas.map((_, i) => albums.find(al => al.tracks.includes(i)));
@@ -241,7 +241,7 @@
             paint(true);
         }
 
-        // ── the shelf of sleeves, and the open album: sleeve, side a, side b, in the running ──
+        // ── the shelf of sleeves, and the open album: sleeve, side a, side b, candidates ──
         $('al-view').hidden = !albums.length;
         if (albums.length === 1) document.querySelector('.al-v[data-v="albums"]').textContent = albums[0].title;   // one album: the switch names it, and there's no shelf
         $('al-shelf').hidden = albums.length < 2;
@@ -276,7 +276,7 @@
                     ${newIn.length ? `<p class="al-s al-new">${newIn.length} new ${newIn.length === 1 ? 'mix' : 'mixes'}, added ${day({ date: newDay })}</p>` : ''}
                     ${al.tracks.length ? `<button type="button" class="btn" id="al-play">${playing ? 'pause' : 'play the album'}</button>` : ''}
                     ${al.art ? '<button type="button" class="btn" id="al-art">view the artwork</button>' : ''}</div>
-                <div class="al-right">${side('side a', al.a)}${side('side b', al.b)}${al.more.length ? `<h4 class="al-side"><span>in the running</span></h4><ol class="al-list">${al.more.map(t => row(t, false)).join('')}</ol>` : ''}</div>`;
+                <div class="al-right">${side('side a', al.a)}${side('side b', al.b)}${al.more.length ? `<h4 class="al-side"><span>candidates</span></h4><ol class="al-list">${al.more.map(t => row(t, false)).join('')}</ol>` : ''}</div>`;
         }
 
         // ── the artwork: every face of the open album, full screen. Names or ←/→ or a swipe to move, press the picture to zoom, esc or close to leave ──
@@ -423,7 +423,7 @@
         function paint(full) {
             const q = view.queue, p = pos(), name = st.v === 'albums' ? album().title : STATIONS[st.s] + (st.md ? ', most developed only' : '') + (st.d ? ` in ${st.mo ? MONTHS[st.mo - 1] + ' ' : ''}${st.d}` : '');
             const onAl = cur && album(), tt = onAl ? ideas[cur[0]].title : '', tn = onAl ? [...onAl.a, ...onAl.b].indexOf(tt) : -1;
-            D('count').textContent = onAl && p < 0 ? 'from all songs' : onAl ? `${name}: ${tn < 0 ? 'in the running' : `side ${tn < onAl.a.length ? 'a' : 'b'}, ${String(tn + 1).padStart(2, '0')}`}` : `${name}: ${p >= 0 ? p + 1 : '–'} of ${q.length}`;
+            D('count').textContent = onAl && p < 0 ? 'from all songs' : onAl ? `${name}: ${tn < 0 ? 'candidates' : `side ${tn < onAl.a.length ? 'a' : 'b'}, ${String(tn + 1).padStart(2, '0')}`}` : `${name}: ${p >= 0 ? p + 1 : '–'} of ${q.length}`;
             D('shuffle').setAttribute('aria-pressed', shuffle);
             const n = upNext(), nx = n && (!cur || n !== id(...cur)) ? unid(n) : null;
             D('next-up').textContent = nx ? `next: ${ideas[nx[0]].title}, ${stage(ideas[nx[0]].recordings[nx[1]])}` : '';
