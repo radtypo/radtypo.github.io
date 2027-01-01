@@ -2608,13 +2608,14 @@
   },
   "let-the-making-be-enough": {
     "title": "let the making be enough",
-    "date": "2026",
+    "date": "2027-01-01",
     "artwork": "let-the-making-be-enough-artwork-3.jpg",
     "audio": "let-the-making-be-enough.mp3",
     "lyrics": "i've done the hard work\nhandsomely\ntearing through\nacres of new copper wire\nyou've done the hard yards\ncan't you see?\nslamming through\ninnocence's jury fires\n\nlet the making be enough\nlet the making be enough\nlet the making be enough\n\ni've done the hard work\nhandsomely\ntearing through\nacres of new copper wire\nyou've done the hard yards\ncan't you see?\nslamming through\ninnocence's jury fires\n\nlet the making be enough\nlet the making be enough\nlet the making be enough\nlet the making be enough\n\nwe don't need any distance to tell\nthat we're more than familiar\nmove your furniture over to mine\nwe'll be the last of the pilgrims\nas we dance on the balls of our feet\nwe'll be tapped out and worthless\nto be radical is to ignore\nthat which is fearful or complex\n\nthat which is fearful or complex\nthat which is fearful or complex\n\nwe don't need any distance to tell\nthat we're more than familiar\nmove your furniture over to mine\nwe'll be the last of the pilgrims\nas we dance on the balls of our feet\nwe'll be tapped out and worthless\nto be radical is to ignore\nthat which is fearful or complex",
     "details": {
       "track": {
         "composition_date": "may 6, 2023",
+        "release_date": "january 1, 2027",
         "key": "e minor",
         "bpm": "140",
         "isrc": "gxdwy2600009"
@@ -2624,6 +2625,145 @@
         "mixed_mastered": "caolán austin",
         "additional_guitars_and_vocals": "cahir o'doherty"
       }
+    },
+    "carousel": [
+      {
+        "type": "video",
+        "poster": "/images/let-the-making-be-enough-video-still-2.jpg",
+        "small": "/videos/let-the-making-be-enough-small.mp4",
+        "balanced": "/videos/let-the-making-be-enough-balanced.mp4",
+        "alt": "let the making be enough, the video",
+        "length": "4:28"
+      },
+      {
+        "type": "artwork"
+      },
+      {
+        "type": "image",
+        "src": "/images/let-the-making-be-enough-shot-list-1.jpg",
+        "alt": "shot list for the video, page 1 of 8"
+      },
+      {
+        "type": "image",
+        "src": "/images/let-the-making-be-enough-shot-list-2.jpg",
+        "alt": "shot list for the video, page 2 of 8"
+      },
+      {
+        "type": "image",
+        "src": "/images/let-the-making-be-enough-shot-list-3.jpg",
+        "alt": "shot list for the video, page 3 of 8"
+      },
+      {
+        "type": "image",
+        "src": "/images/let-the-making-be-enough-shot-list-4.jpg",
+        "alt": "shot list for the video, page 4 of 8"
+      },
+      {
+        "type": "image",
+        "src": "/images/let-the-making-be-enough-shot-list-5.jpg",
+        "alt": "shot list for the video, page 5 of 8"
+      },
+      {
+        "type": "image",
+        "src": "/images/let-the-making-be-enough-shot-list-6.jpg",
+        "alt": "shot list for the video, page 6 of 8"
+      },
+      {
+        "type": "image",
+        "src": "/images/let-the-making-be-enough-shot-list-7.jpg",
+        "alt": "shot list for the video, page 7 of 8"
+      },
+      {
+        "type": "image",
+        "src": "/images/let-the-making-be-enough-shot-list-8.jpg",
+        "alt": "shot list for the video, page 8 of 8"
+      }
+    ],
+    "resources": [
+      {
+        "name": "mp3 download",
+        "url": "../audio/let-the-making-be-enough.mp3"
+      },
+      {
+        "name": "wav download (16-bit / 44.1 kHz)",
+        "url": "../audio/let-the-making-be-enough.wav"
+      },
+      {
+        "name": "video download (mp4)",
+        "url": "../videos/let-the-making-be-enough-balanced.mp4"
+      }
+    ],
+    "versions": {
+      "title": "i've done the hard work",
+      "items": [
+        {
+          "date": "2023",
+          "title": "band rehearsal",
+          "note": "",
+          "src": "../audio/versions/let-the-making-be-enough/01-band-rehearsal.mp3",
+          "kind": "rehearsal",
+          "seconds": 267,
+          "bytes": 5337861
+        },
+        {
+          "date": "2025-09-21",
+          "title": "tracking",
+          "note": "recording the band version",
+          "src": "../audio/versions/let-the-making-be-enough/02-tracking.mp3",
+          "kind": "demo",
+          "seconds": 272,
+          "bytes": 5441828
+        },
+        {
+          "date": "2025-10-08",
+          "title": "rough mix",
+          "note": "two weeks on",
+          "src": "../audio/versions/let-the-making-be-enough/03-rough-mix.mp3",
+          "kind": "mix",
+          "seconds": 273,
+          "bytes": 5464816
+        },
+        {
+          "date": "2025-10-17",
+          "title": "corita kent",
+          "note": "the interview that inspired the song, taken from youtube",
+          "src": "../audio/versions/let-the-making-be-enough/04-corita-kent.mp3",
+          "kind": "sample",
+          "seconds": 113,
+          "bytes": 2264816
+        },
+        {
+          "date": "2025-11-27",
+          "title": "mix 1",
+          "note": "the first mix of the recording",
+          "src": "../audio/versions/let-the-making-be-enough/05-mix-1.mp3",
+          "kind": "mix",
+          "seconds": 268,
+          "bytes": 5350922
+        },
+        {
+          "date": "2026-05-30",
+          "title": "album mix 1",
+          "note": "the first mix for the album",
+          "src": "../audio/versions/let-the-making-be-enough/06-album-mix-1.mp3",
+          "kind": "mix",
+          "group": "record",
+          "offset": -0.051,
+          "seconds": 268,
+          "bytes": 5350922
+        },
+        {
+          "date": "2027-01-01",
+          "title": "the release",
+          "note": "",
+          "src": "../audio/let-the-making-be-enough.mp3",
+          "kind": "master",
+          "group": "record",
+          "offset": 0.0,
+          "seconds": 268,
+          "bytes": 10730178
+        }
+      ]
     }
   },
   "late-stage-capitalismz": {

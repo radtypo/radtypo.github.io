@@ -66,6 +66,16 @@
    "sha256": "abd69afb0cf954be03103c133727d2827e97aba2e4275281b22d1394b0aa7fe9",
    "mtime": 1774121727
   },
+  "audio/let-the-making-be-enough.mp3": {
+   "bytes": 10730178,
+   "sha256": "062d400d9466da1c8306208ae8cfbb19cb99a4f8eb844ab0f00cb70098ce16c5",
+   "mtime": 1797855804
+  },
+  "audio/let-the-making-be-enough.wav": {
+   "bytes": 47685578,
+   "sha256": "d099839c989d06c351ba183a701d90babf30ce02f82036a92d0c07016c5f5a51",
+   "mtime": 1797855801
+  },
   "audio/liminal-depths.mp3": {
    "bytes": 10113656,
    "sha256": "b902299550353cc82dea44958939ec005ba7ab107ec6b3315c7228688189310b",
@@ -310,6 +320,36 @@
    "bytes": 5948713,
    "sha256": "eaf0ead198a266dc52b03dd36cc678b461060899c03eecfae2985231b50b895b",
    "mtime": 1797671110
+  },
+  "audio/versions/let-the-making-be-enough/01-band-rehearsal.mp3": {
+   "bytes": 5337861,
+   "sha256": "19b39f744ddc40df6e869d93327a6b7a2a8152f1d5821bf35045236dc67ae817",
+   "mtime": 1797876476
+  },
+  "audio/versions/let-the-making-be-enough/02-tracking.mp3": {
+   "bytes": 5441828,
+   "sha256": "0629ef54dcd46ca7f126f2fec5aea6019f7d286be5f765fb4353e6e6154a68d4",
+   "mtime": 1797876479
+  },
+  "audio/versions/let-the-making-be-enough/03-rough-mix.mp3": {
+   "bytes": 5464816,
+   "sha256": "0210452ff6f89846d326ba96f43b3a9ccb25935b2f65ed375dc9c443880e356a",
+   "mtime": 1797876482
+  },
+  "audio/versions/let-the-making-be-enough/04-corita-kent.mp3": {
+   "bytes": 2264816,
+   "sha256": "dfc9f139e616289060a66d470a52fa0407efd965d5bbb0c7b6f6738f19c61073",
+   "mtime": 1797876483
+  },
+  "audio/versions/let-the-making-be-enough/05-mix-1.mp3": {
+   "bytes": 5350922,
+   "sha256": "128ffcf730a129aaa15f6327419f4db5c3b99a8bb0c09a0c01e33596f824d27d",
+   "mtime": 1797876486
+  },
+  "audio/versions/let-the-making-be-enough/06-album-mix-1.mp3": {
+   "bytes": 5350922,
+   "sha256": "c94d406a3fb79580c3f88c064e33384259be7ee75526990033cef5d7093642d5",
+   "mtime": 1797876489
   },
   "audio/versions/liminal-depths/01-demo.mp3": {
    "bytes": 5528135,
@@ -710,6 +750,16 @@
    "bytes": 124041186,
    "sha256": "7663b834bb4b801b7d6f7229b71914f6be3ae475fb5994c50ec9e85259ed11a5",
    "mtime": 1796371957
+  },
+  "videos/let-the-making-be-enough-balanced.mp4": {
+   "bytes": 100863579,
+   "sha256": "c84212e2df043000748684a3c256a93804493fcb2ff6655a9453f0d9e104f128",
+   "mtime": 1798741901
+  },
+  "videos/let-the-making-be-enough-small.mp4": {
+   "bytes": 38181592,
+   "sha256": "2a599ce5b11b109a588ad9f72e723702f4e3fed2be458700ea04bee246b32dfb",
+   "mtime": 1798741901
   },
   "videos/versions/liminal-depths/2023-10-11-runthrough.jpg": {
    "bytes": 35871,

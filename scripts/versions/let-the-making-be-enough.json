@@ -1,0 +1,57 @@
+{
+  "slug": "let-the-making-be-enough",
+  "folder": "let the making be enough",
+  "title": "i've done the hard work",
+  "items": [
+    {
+      "date": "2023",
+      "title": "band rehearsal",
+      "note": "",
+      "kind": "rehearsal",
+      "source": "B6.. Let The Making Be Enough - Band Rehearsal.mp3"
+    },
+    {
+      "date": "2025-09-21",
+      "title": "tracking",
+      "note": "recording the band version",
+      "kind": "demo",
+      "source": "Let The Making Be Enough - Tracking.mp3"
+    },
+    {
+      "date": "2025-10-08",
+      "title": "rough mix",
+      "note": "two weeks on",
+      "kind": "mix",
+      "source": "Let The Making Be Enough (Rough Bounce).mp3"
+    },
+    {
+      "date": "2025-10-17",
+      "title": "corita kent",
+      "note": "the interview that inspired the song, taken from youtube",
+      "kind": "sample",
+      "source": "corita_kent.wav"
+    },
+    {
+      "date": "2025-11-27",
+      "title": "mix 1",
+      "note": "the first mix of the recording",
+      "kind": "mix",
+      "source": "Mix 1 - 271125 V2.wav"
+    },
+    {
+      "date": "2026-05-30",
+      "title": "album mix 1",
+      "note": "the first mix for the album",
+      "kind": "mix",
+      "source": "Mix Redux 1 - 300526 - 2444 (w limiter).wav",
+      "sync": true
+    },
+    {
+      "title": "the release",
+      "note": "",
+      "kind": "master",
+      "source": "release",
+      "sync": true
+    }
+  ]
+}
