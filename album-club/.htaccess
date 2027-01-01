@@ -26,5 +26,11 @@ ErrorDocument 403 https://radtypo.com/album-club/
 <IfModule mod_headers.c>
     # same header table as the root .htaccess ("set", not "always"), so this one replaces it
     Header set Cache-Control "private, no-cache"
+    # again inside FilesMatch: the root .htaccess sets its image, audio, js and css caching in
+    # FilesMatch blocks, and those win over a plain "Header set" here
+    <FilesMatch ".">
+        Header set Cache-Control "private, no-cache"
+        Header set CDN-Cache-Control "no-store"
+    </FilesMatch>
     Header always set X-Robots-Tag "noindex, nofollow"
 </IfModule>
