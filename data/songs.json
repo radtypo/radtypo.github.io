@@ -117,57 +117,57 @@
           "date": "2021-03-04",
           "title": "wherever the algorithm takes us",
           "note": "first sketch, under its first title",
-          "src": "../audio/versions/bad-fortune/01-wherever-the-algorithm-takes-us.mp3",
+          "src": "../audio/versions/bad-fortune/01-wherever-the-algorithm-takes-us-320.mp3",
           "kind": "demo",
           "seconds": 56,
-          "bytes": 903753
+          "bytes": 2259068
         },
         {
           "date": "2021-03-11",
           "title": "the grandaddy version",
           "note": "twenty seconds of trying it another way",
-          "src": "../audio/versions/bad-fortune/02-the-grandaddy-version.mp3",
+          "src": "../audio/versions/bad-fortune/02-the-grandaddy-version-320.mp3",
           "kind": "demo",
           "seconds": 22,
-          "bytes": 356635
+          "bytes": 891297
         },
         {
           "date": "2021-03-11",
           "title": "bad fortune",
           "note": "the same day, under the name it kept",
-          "src": "../audio/versions/bad-fortune/03-bad-fortune.mp3",
+          "src": "../audio/versions/bad-fortune/03-bad-fortune-320.mp3",
           "kind": "demo",
           "seconds": 46,
-          "bytes": 736961
+          "bytes": 1842154
         },
         {
           "date": "2021-03-11",
           "title": "wherever the algorithm takes us, longer",
           "note": "that night, over two minutes of it",
-          "src": "../audio/versions/bad-fortune/05-wherever-the-algorithm-takes-us-longer.mp3",
+          "src": "../audio/versions/bad-fortune/05-wherever-the-algorithm-takes-us-longer-320.mp3",
           "kind": "demo",
           "seconds": 132,
-          "bytes": 2645159
+          "bytes": 5290317
         },
         {
           "date": "2021-03-11",
           "title": "hold my head up",
           "note": "the same take built into a full arrangement, under another title",
-          "src": "../audio/versions/bad-fortune/06-hold-my-head-up.mp3",
+          "src": "../audio/versions/bad-fortune/06-hold-my-head-up-320.mp3",
           "kind": "demo",
           "seconds": 228,
-          "bytes": 4555232
+          "bytes": 9101592
         },
         {
           "date": "2023-08-09",
           "title": "mix 1",
           "note": "the first full mix",
-          "src": "../audio/versions/bad-fortune/04-mix-1.mp3",
+          "src": "../audio/versions/bad-fortune/04-mix-1-320.mp3",
           "kind": "mix",
           "group": "record",
-          "offset": -0.037,
+          "offset": -0.049,
           "seconds": 223,
-          "bytes": 4451366
+          "bytes": 8893836
         },
         {
           "date": "2025-08-06",
@@ -282,49 +282,49 @@
           "date": "2020-06-15",
           "title": "enriched bread",
           "note": "writing the vocal, under its first title",
-          "src": "../audio/versions/birthday-cake/01-enriched-bread.mp3",
+          "src": "../audio/versions/birthday-cake/01-enriched-bread-320.mp3",
           "kind": "demo",
           "seconds": 62,
-          "bytes": 998615
+          "bytes": 2496260
         },
         {
           "date": "2020-08-26",
           "title": "a second bridge and chorus",
           "note": "lyric writing: adding a second bridge and chorus",
-          "src": "../audio/versions/birthday-cake/02-a-second-bridge-and-chorus.mp3",
+          "src": "../audio/versions/birthday-cake/02-a-second-bridge-and-chorus-320.mp3",
           "kind": "demo",
           "seconds": 253,
-          "bytes": 4041370
+          "bytes": 10103117
         },
         {
           "date": "2020-08-27",
           "title": "final vocal arrangement",
           "note": "the vocal as it stayed",
-          "src": "../audio/versions/birthday-cake/03-final-vocal-arrangement.mp3",
+          "src": "../audio/versions/birthday-cake/03-final-vocal-arrangement-320.mp3",
           "kind": "demo",
           "group": "demo",
           "seconds": 238,
-          "bytes": 4754406
+          "bytes": 9508570
         },
         {
           "date": "2020-08-28",
           "title": "ruff mix",
           "note": "the next day: the demo mixed",
-          "src": "../audio/versions/birthday-cake/04-ruff-mix.mp3",
+          "src": "../audio/versions/birthday-cake/04-ruff-mix-320.mp3",
           "kind": "demo",
           "group": "demo",
           "seconds": 238,
-          "bytes": 4754391
+          "bytes": 9508570
         },
         {
           "date": "2020-08-28",
           "title": "no bass",
           "note": "the demo with the bass taken out",
-          "src": "../audio/versions/birthday-cake/05-no-bass.mp3",
+          "src": "../audio/versions/birthday-cake/05-no-bass-320.mp3",
           "kind": "play along",
           "group": "demo",
           "seconds": 238,
-          "bytes": 4754390
+          "bytes": 9508570
         },
         {
           "date": "2025-08-20",
@@ -446,32 +446,32 @@
           "date": "2022-03-28",
           "title": "first sketch",
           "note": "the whole idea, at 5:43",
-          "src": "../audio/versions/frontal-lobe-fritz/01-first-memo.mp3",
+          "src": "../audio/versions/frontal-lobe-fritz/01-first-sketch-320.mp3",
           "kind": "demo",
           "seconds": 343,
-          "bytes": 5481228
+          "bytes": 13731003
         },
         {
           "date": "2022-06-14",
           "title": "mix 1",
           "note": "the first mix",
-          "src": "../audio/versions/frontal-lobe-fritz/02-mix-1.mp3",
+          "src": "../audio/versions/frontal-lobe-fritz/02-mix-1-320.mp3",
           "kind": "mix",
           "group": "record",
           "offset": -0.002,
           "seconds": 246,
-          "bytes": 4927324
+          "bytes": 9854431
         },
         {
           "date": "2022-06-15",
           "title": "mix 2",
           "note": "the next day, credited to album club",
-          "src": "../audio/versions/frontal-lobe-fritz/03-mix-2.mp3",
+          "src": "../audio/versions/frontal-lobe-fritz/03-mix-2-320.mp3",
           "kind": "mix",
           "group": "record",
           "offset": -0.002,
           "seconds": 246,
-          "bytes": 4927324
+          "bytes": 9854431
         },
         {
           "date": "2025-10-08",
@@ -595,28 +595,28 @@
           "date": "2020-03-29",
           "title": "do you know what i'm happy",
           "note": "first sketch, under its first title",
-          "src": "../audio/versions/hard-hitter/00-do-you-know-what-im-happy.mp3",
+          "src": "../audio/versions/hard-hitter/00-do-you-know-what-im-happy-320.mp3",
           "kind": "demo",
           "seconds": 355,
-          "bytes": 5681780
+          "bytes": 14204342
         },
         {
           "date": "2021-01-13",
           "title": "hard hitter",
           "note": "a different idea, rejected, but the name stuck",
-          "src": "../audio/versions/hard-hitter/01-first-memo.mp3",
+          "src": "../audio/versions/hard-hitter/01-hard-hitter-320.mp3",
           "kind": "demo",
           "seconds": 202,
-          "bytes": 3233855
+          "bytes": 8084374
         },
         {
           "date": "2021",
           "title": "simplified",
           "note": "the demo at 5:30, simplified",
-          "src": "../audio/versions/hard-hitter/02-simplified.mp3",
+          "src": "../audio/versions/hard-hitter/02-simplified-320.mp3",
           "kind": "demo",
           "seconds": 330,
-          "bytes": 6610130
+          "bytes": 13207644
         },
         {
           "date": "2022-11-14",
@@ -633,12 +633,12 @@
           "date": "2023-10-11",
           "title": "final mix",
           "note": "the mix that went to mastering",
-          "src": "../audio/versions/hard-hitter/04-final-mix.mp3",
+          "src": "../audio/versions/hard-hitter/04-final-mix-320.mp3",
           "kind": "mix",
           "group": "record",
           "offset": -0.551,
           "seconds": 294,
-          "bytes": 5872431
+          "bytes": 11744652
         },
         {
           "date": "2025-09-17",
@@ -763,28 +763,28 @@
           "date": "2021-01-29",
           "title": "a new arrangement",
           "note": "the second arrangement",
-          "src": "../audio/versions/it-aint-pretty/01-a-new-arrangement.mp3",
+          "src": "../audio/versions/it-aint-pretty/01-a-new-arrangement-320.mp3",
           "kind": "demo",
           "seconds": 300,
-          "bytes": 4802885
+          "bytes": 12006921
         },
         {
           "date": "2021-02-10",
           "title": "acoustic playthrough",
           "note": "played through on acoustic, open tuned to daeac#a",
-          "src": "../audio/versions/it-aint-pretty/02-acoustic-playthrough.mp3",
+          "src": "../audio/versions/it-aint-pretty/02-acoustic-playthrough-320.mp3",
           "kind": "demo",
           "seconds": 275,
-          "bytes": 5499990
+          "bytes": 10999640
         },
         {
           "date": "2021",
           "title": "demo",
           "note": "the 2021 demo",
-          "src": "../audio/versions/it-aint-pretty/03-demo.mp3",
+          "src": "../audio/versions/it-aint-pretty/03-demo-320.mp3",
           "kind": "demo",
           "seconds": 290,
-          "bytes": 5794585
+          "bytes": 11577960
         },
         {
           "date": "2022-10-26",
@@ -801,12 +801,12 @@
           "date": "2023-11-01",
           "title": "final mix",
           "note": "the mix that went to mastering",
-          "src": "../audio/versions/it-aint-pretty/05-final-mix.mp3",
+          "src": "../audio/versions/it-aint-pretty/05-final-mix-320.mp3",
           "kind": "mix",
           "group": "record",
           "offset": -0.295,
           "seconds": 297,
-          "bytes": 5948713
+          "bytes": 11897207
         },
         {
           "date": "2025-09-10",
@@ -914,30 +914,30 @@
           "date": "2021-02-14",
           "title": "mini arrangement",
           "note": "the third go at it",
-          "src": "../audio/versions/muriel/01-mini-arrangement.mp3",
+          "src": "../audio/versions/muriel/01-mini-arrangement-320.mp3",
           "kind": "demo",
-          "seconds": 319,
-          "bytes": 5110493
+          "seconds": 320,
+          "bytes": 12803133
         },
         {
           "date": "2022-09-19",
           "title": "mix 1",
           "note": "the first full-band mix",
-          "src": "../audio/versions/muriel/02-mix-1.mp3",
+          "src": "../audio/versions/muriel/02-mix-1-320.mp3",
           "kind": "mix",
           "seconds": 250,
-          "bytes": 5002545
+          "bytes": 9995256
         },
         {
           "date": "2023-07-19",
           "title": "final mix",
           "note": "the mix that went to mastering",
-          "src": "../audio/versions/muriel/03-final-mix.mp3",
+          "src": "../audio/versions/muriel/03-final-mix-320.mp3",
           "kind": "mix",
           "group": "record",
           "offset": -0.155,
           "seconds": 250,
-          "bytes": 5001504
+          "bytes": 10002807
         },
         {
           "date": "2025-09-03",
@@ -1046,48 +1046,48 @@
           "date": "2021-12-04",
           "title": "first sketch",
           "note": "the idea",
-          "src": "../audio/versions/rad-typo/01-first-memo.mp3",
+          "src": "../audio/versions/rad-typo/01-first-sketch-320.mp3",
           "kind": "demo",
           "seconds": 311,
-          "bytes": 4969636
+          "bytes": 12423835
         },
         {
           "date": "2021-12-11",
           "title": "rough arrangement",
           "note": "a week later, at 4:42",
-          "src": "../audio/versions/rad-typo/02-rough-arrangement.mp3",
+          "src": "../audio/versions/rad-typo/02-rough-arrangement-320.mp3",
           "kind": "demo",
           "seconds": 282,
-          "bytes": 4517829
+          "bytes": 11294301
         },
         {
           "date": "2021-12-11",
           "title": "rough arrangement, again",
           "note": "eight minutes later, already shorter",
-          "src": "../audio/versions/rad-typo/03-rough-arrangement-again.mp3",
+          "src": "../audio/versions/rad-typo/03-rough-arrangement-again-320.mp3",
           "kind": "demo",
           "seconds": 259,
-          "bytes": 4137076
+          "bytes": 10342399
         },
         {
           "date": "2022-07-26",
           "title": "mix 2",
           "note": "credited to album club",
-          "src": "../audio/versions/rad-typo/04-mix-2.mp3",
+          "src": "../audio/versions/rad-typo/04-mix-2-320.mp3",
           "kind": "mix",
           "group": "record",
           "offset": -0.509,
           "seconds": 260,
-          "bytes": 5197420
+          "bytes": 10394644
         },
         {
           "date": "2023-07-20",
           "title": "final mix",
           "note": "the mix that went to mastering",
-          "src": "../audio/versions/rad-typo/05-final-mix.mp3",
+          "src": "../audio/versions/rad-typo/05-final-mix-320.mp3",
           "kind": "mix",
-          "seconds": 259,
-          "bytes": 5181751
+          "seconds": 260,
+          "bytes": 10386756
         },
         {
           "date": "2025-08-27",
@@ -1191,21 +1191,21 @@
           "date": "2022-09-07",
           "title": "mix 2",
           "note": "credited to album club",
-          "src": "../audio/versions/straight-and-narrow/01-mix-2.mp3",
+          "src": "../audio/versions/straight-and-narrow/01-mix-2-320.mp3",
           "kind": "mix",
           "seconds": 236,
-          "bytes": 4712076
+          "bytes": 9414792
         },
         {
           "date": "2023-10-23",
           "title": "final mix",
           "note": "the mix that went to mastering",
-          "src": "../audio/versions/straight-and-narrow/02-final-mix.mp3",
+          "src": "../audio/versions/straight-and-narrow/02-final-mix-320.mp3",
           "kind": "mix",
           "group": "record",
           "offset": -0.543,
           "seconds": 238,
-          "bytes": 4767982
+          "bytes": 9535737
         },
         {
           "date": "2025-10-15",
@@ -1318,59 +1318,59 @@
           "date": "2024-05-10",
           "title": "first sketch",
           "note": "three days in",
-          "src": "../audio/versions/the-one-we-didnt-get-to-record-with-steve-albini/01-first-memo.mp3",
+          "src": "../audio/versions/the-one-we-didnt-get-to-record-with-steve-albini/01-first-sketch-320.mp3",
           "kind": "demo",
           "seconds": 264,
-          "bytes": 4231143
+          "bytes": 10577501
         },
         {
           "date": "2024-05-11",
           "title": "second pass",
           "note": "the next day",
-          "src": "../audio/versions/the-one-we-didnt-get-to-record-with-steve-albini/06-the-next-day.mp3",
+          "src": "../audio/versions/the-one-we-didnt-get-to-record-with-steve-albini/06-second-pass-320.mp3",
           "kind": "demo",
           "seconds": 261,
-          "bytes": 5229714
+          "bytes": 10459427
         },
         {
           "date": "2024-05-16",
           "title": "demo, 16 may",
           "note": "the arrangement at its longest",
-          "src": "../audio/versions/the-one-we-didnt-get-to-record-with-steve-albini/02-memo-16-may.mp3",
+          "src": "../audio/versions/the-one-we-didnt-get-to-record-with-steve-albini/02-demo-16-may-320.mp3",
           "kind": "demo",
-          "seconds": 321,
-          "bytes": 5143967
+          "seconds": 322,
+          "bytes": 12891950
         },
         {
           "date": "2024-05-18",
           "title": "the demo",
           "note": "two days later, cut down",
-          "src": "../audio/versions/the-one-we-didnt-get-to-record-with-steve-albini/03-demo.mp3",
+          "src": "../audio/versions/the-one-we-didnt-get-to-record-with-steve-albini/03-the-demo-320.mp3",
           "kind": "demo",
           "seconds": 267,
-          "bytes": 5345313
+          "bytes": 10680120
         },
         {
           "date": "2024-06-07",
           "title": "the 2024 master",
           "note": "a finished version, a year before the release",
-          "src": "../audio/versions/the-one-we-didnt-get-to-record-with-steve-albini/05-the-2024-master.mp3",
+          "src": "../audio/versions/the-one-we-didnt-get-to-record-with-steve-albini/05-the-2024-master-320.mp3",
           "kind": "master",
           "group": "record",
-          "offset": 0.027,
-          "seconds": 248,
-          "bytes": 4952436
+          "offset": 0.0,
+          "seconds": 247,
+          "bytes": 9882644
         },
         {
           "date": "2024-06-11",
           "title": "instrumental",
           "note": "the mix without the vocal",
-          "src": "../audio/versions/the-one-we-didnt-get-to-record-with-steve-albini/04-instrumental.mp3",
+          "src": "../audio/versions/the-one-we-didnt-get-to-record-with-steve-albini/04-instrumental-320.mp3",
           "kind": "play along",
           "group": "record",
           "offset": -0.002,
           "seconds": 267,
-          "bytes": 5344799
+          "bytes": 10689305
         },
         {
           "date": "2025-09-24",
@@ -1555,39 +1555,39 @@
           "date": "2020-11-09",
           "title": "ad-lib run-through",
           "note": "eleven minutes, finding it",
-          "src": "../audio/versions/vulture-in-the-snow/01-ad-lib-run-through.mp3",
+          "src": "../audio/versions/vulture-in-the-snow/01-ad-lib-run-through-320.mp3",
           "kind": "demo",
           "seconds": 676,
-          "bytes": 10809799
+          "bytes": 27043003
         },
         {
           "date": "2021-09-05",
           "title": "drum stops",
           "note": "the fifth version, with the drum stops",
-          "src": "../audio/versions/vulture-in-the-snow/02-drum-stops.mp3",
+          "src": "../audio/versions/vulture-in-the-snow/02-drum-stops-320.mp3",
           "kind": "demo",
           "seconds": 264,
-          "bytes": 4230695
+          "bytes": 10576456
         },
         {
           "date": "2021-09-11",
           "title": "arrangement for the final lyrics",
           "note": "the shape it kept",
-          "src": "../audio/versions/vulture-in-the-snow/03-arrangement-for-the-final-lyrics.mp3",
+          "src": "../audio/versions/vulture-in-the-snow/03-arrangement-for-the-final-lyrics-320.mp3",
           "kind": "demo",
           "seconds": 312,
-          "bytes": 6238699
+          "bytes": 12477125
         },
         {
           "date": "2022-05-20",
           "title": "mix 2",
           "note": "the full-band mix",
-          "src": "../audio/versions/vulture-in-the-snow/04-mix-2.mp3",
+          "src": "../audio/versions/vulture-in-the-snow/04-mix-2-320.mp3",
           "kind": "mix",
           "group": "record",
-          "offset": -0.026,
+          "offset": -0.038,
           "seconds": 306,
-          "bytes": 6117464
+          "bytes": 12223152
         },
         {
           "date": "2025-10-22",
@@ -1714,30 +1714,30 @@
           "date": "2022-01-08",
           "title": "first sketch",
           "note": "the idea",
-          "src": "../audio/versions/what-now/01-first-memo.mp3",
+          "src": "../audio/versions/what-now/01-first-sketch-320.mp3",
           "kind": "demo",
           "seconds": 297,
-          "bytes": 4755641
+          "bytes": 11888848
         },
         {
           "date": "2022-07-04",
           "title": "mix 2",
           "note": "the full-band mix",
-          "src": "../audio/versions/what-now/02-mix-2.mp3",
+          "src": "../audio/versions/what-now/02-mix-2-320.mp3",
           "kind": "mix",
           "seconds": 272,
-          "bytes": 5449763
+          "bytes": 10888920
         },
         {
           "date": "2023-09-11",
           "title": "final mix",
           "note": "the mix that went to mastering",
-          "src": "../audio/versions/what-now/03-final-mix.mp3",
+          "src": "../audio/versions/what-now/03-final-mix-320.mp3",
           "kind": "mix",
           "group": "record",
           "offset": -0.002,
           "seconds": 262,
-          "bytes": 5250191
+          "bytes": 10500178
         },
         {
           "date": "2025-10-01",
@@ -1845,59 +1845,59 @@
           "date": "2020-03-09",
           "title": "first sketch",
           "note": "the riff and the idea",
-          "src": "../audio/versions/whats-not-to-like/01-first-memo.mp3",
+          "src": "../audio/versions/whats-not-to-like/01-first-sketch-320.mp3",
           "kind": "demo",
           "seconds": 56,
-          "bytes": 903739
+          "bytes": 2259068
         },
         {
           "date": "2020-06-21",
           "title": "writing the middle 8",
           "note": "working the middle 8 out",
-          "src": "../audio/versions/whats-not-to-like/02-writing-the-middle-8.mp3",
+          "src": "../audio/versions/whats-not-to-like/02-writing-the-middle-8-320.mp3",
           "kind": "demo",
           "seconds": 113,
-          "bytes": 1806959
+          "bytes": 4517093
         },
         {
           "date": "2020-07-10",
           "title": "practise mix for band",
           "note": "the demo sent round so the band could learn it",
-          "src": "../audio/versions/whats-not-to-like/03-practise-mix-for-band.mp3",
+          "src": "../audio/versions/whats-not-to-like/03-practise-mix-for-band-320.mp3",
           "kind": "demo",
           "group": "demo",
           "seconds": 159,
-          "bytes": 3181838
+          "bytes": 6363427
         },
         {
           "date": "2020-07-10",
           "title": "no bass",
           "note": "the same demo with the bass taken out",
-          "src": "../audio/versions/whats-not-to-like/04-no-bass.mp3",
+          "src": "../audio/versions/whats-not-to-like/04-no-bass-320.mp3",
           "kind": "play along",
           "group": "demo",
           "seconds": 159,
-          "bytes": 3181824
+          "bytes": 6363427
         },
         {
           "date": "2022-10-05",
           "title": "mix 1",
           "note": "the first full-band mix, credited to album club",
-          "src": "../audio/versions/whats-not-to-like/05-mix-1.mp3",
+          "src": "../audio/versions/whats-not-to-like/05-mix-1-320.mp3",
           "kind": "mix",
-          "seconds": 161,
-          "bytes": 3215781
+          "seconds": 162,
+          "bytes": 6458184
         },
         {
           "date": "2023-10-04",
           "title": "final mix",
           "note": "the mix that went to mastering",
-          "src": "../audio/versions/whats-not-to-like/06-final-mix.mp3",
+          "src": "../audio/versions/whats-not-to-like/06-final-mix-320.mp3",
           "kind": "mix",
           "group": "record",
-          "offset": 0.265,
-          "seconds": 161,
-          "bytes": 3215782
+          "offset": 0.238,
+          "seconds": 162,
+          "bytes": 6462693
         },
         {
           "date": "2025-08-13",
@@ -1950,57 +1950,57 @@
           "date": "2025-02-11",
           "title": "first sketch",
           "note": "the idea",
-          "src": "../audio/versions/method-to-her-madness/01-first-memo.mp3",
+          "src": "../audio/versions/method-to-her-madness/01-first-sketch-320.mp3",
           "kind": "demo",
           "seconds": 248,
-          "bytes": 3969473
+          "bytes": 9923395
         },
         {
           "date": "2025-02-22",
           "title": "demo v1",
           "note": "the first demo, at 120 bpm",
-          "src": "../audio/versions/method-to-her-madness/02-demo-v1.mp3",
+          "src": "../audio/versions/method-to-her-madness/02-demo-v1-320.mp3",
           "kind": "demo",
           "seconds": 156,
-          "bytes": 3121745
+          "bytes": 6243264
         },
         {
           "date": "2025-03-15",
           "title": "demo",
           "note": "three weeks on",
-          "src": "../audio/versions/method-to-her-madness/03-demo.mp3",
+          "src": "../audio/versions/method-to-her-madness/03-demo-320.mp3",
           "kind": "demo",
           "seconds": 188,
-          "bytes": 3751816
+          "bytes": 7529328
         },
         {
           "date": "2025-09-22",
           "title": "rough mix",
           "note": "the band version, roughly mixed",
-          "src": "../audio/versions/method-to-her-madness/04-rough-mix.mp3",
+          "src": "../audio/versions/method-to-her-madness/04-rough-mix-320.mp3",
           "kind": "mix",
           "seconds": 188,
-          "bytes": 3751821
+          "bytes": 7529328
         },
         {
           "date": "2026-04-17",
           "title": "album mix 1",
           "note": "the first mix for the album",
-          "src": "../audio/versions/method-to-her-madness/05-album-mix-1.mp3",
+          "src": "../audio/versions/method-to-her-madness/05-album-mix-1-320.mp3",
           "kind": "mix",
           "group": "record",
           "offset": 2.56,
           "seconds": 192,
-          "bytes": 3838549
+          "bytes": 7676864
         },
         {
           "date": "2026-06-24",
           "title": "mix 2: the short edit",
           "note": "a version cut to 2:32",
-          "src": "../audio/versions/method-to-her-madness/06-mix-2-the-short-edit.mp3",
+          "src": "../audio/versions/method-to-her-madness/06-mix-2-the-short-edit-320.mp3",
           "kind": "mix",
           "seconds": 153,
-          "bytes": 3051229
+          "bytes": 6102203
         },
         {
           "date": "2026-11-13",
@@ -2059,19 +2059,19 @@
           "date": "2023-10-06",
           "title": "demo",
           "note": "the song, alone",
-          "src": "../audio/versions/liminal-depths/01-demo.mp3",
+          "src": "../audio/versions/liminal-depths/01-demo-320.mp3",
           "kind": "demo",
           "seconds": 276,
-          "bytes": 5528135
+          "bytes": 11056064
         },
         {
           "date": "2023-10-07",
           "title": "band rehearsal",
           "note": "the next day",
-          "src": "../audio/versions/liminal-depths/02-band-rehearsal.mp3",
+          "src": "../audio/versions/liminal-depths/02-band-rehearsal-320.mp3",
           "kind": "rehearsal",
-          "seconds": 254,
-          "bytes": 5083019
+          "seconds": 255,
+          "bytes": 10189440
         },
         {
           "date": "2023-10-11",
@@ -2092,21 +2092,21 @@
           "date": "2025-09-15",
           "title": "first mix",
           "note": "the first mix of the recording",
-          "src": "../audio/versions/liminal-depths/03-first-mix.mp3",
+          "src": "../audio/versions/liminal-depths/03-first-mix-320.mp3",
           "kind": "mix",
           "seconds": 254,
-          "bytes": 5071520
+          "bytes": 10166472
         },
         {
           "date": "2026-04-17",
           "title": "album mix 1",
           "note": "the first mix for the album",
-          "src": "../audio/versions/liminal-depths/04-album-mix-1.mp3",
+          "src": "../audio/versions/liminal-depths/04-album-mix-1-320.mp3",
           "kind": "mix",
           "group": "record",
           "offset": 0.5,
           "seconds": 253,
-          "bytes": 5063685
+          "bytes": 10127150
         },
         {
           "date": "2026-11-20",
@@ -2159,28 +2159,28 @@
           "date": "2023-09-16",
           "title": "first demo",
           "note": "the long version, at 6:20",
-          "src": "../audio/versions/think-of-a-colour/01-first-demo.mp3",
+          "src": "../audio/versions/think-of-a-colour/01-first-demo-320.mp3",
           "kind": "demo",
           "seconds": 380,
-          "bytes": 7593908
+          "bytes": 15216848
         },
         {
           "date": "2023-09-24",
           "title": "demo",
           "note": "eight days later, at 4:16",
-          "src": "../audio/versions/think-of-a-colour/02-demo.mp3",
+          "src": "../audio/versions/think-of-a-colour/02-demo-320.mp3",
           "kind": "demo",
-          "seconds": 255,
-          "bytes": 5102865
+          "seconds": 256,
+          "bytes": 10229112
         },
         {
           "date": "2023-09-27",
           "title": "guitar drones",
           "note": "just the guitar drones",
-          "src": "../audio/versions/think-of-a-colour/03-guitar-drones.mp3",
+          "src": "../audio/versions/think-of-a-colour/03-guitar-drones-320.mp3",
           "kind": "demo",
-          "seconds": 316,
-          "bytes": 5052404
+          "seconds": 317,
+          "bytes": 12665207
         },
         {
           "date": "2023",
@@ -2195,21 +2195,21 @@
           "date": "2024-07-05",
           "title": "the 2024 version",
           "note": "a finished version, two years before the release",
-          "src": "../audio/versions/think-of-a-colour/05-the-2024-version.mp3",
+          "src": "../audio/versions/think-of-a-colour/05-the-2024-version-320.mp3",
           "kind": "mix",
           "seconds": 254,
-          "bytes": 5076754
+          "bytes": 10153272
         },
         {
           "date": "2026-04-19",
           "title": "album mix 1",
           "note": "the first mix for the album",
-          "src": "../audio/versions/think-of-a-colour/06-album-mix-1.mp3",
+          "src": "../audio/versions/think-of-a-colour/06-album-mix-1-320.mp3",
           "kind": "mix",
           "group": "record",
           "offset": 0.004,
           "seconds": 252,
-          "bytes": 5031296
+          "bytes": 10062366
         },
         {
           "date": "2026-11-27",
@@ -2261,48 +2261,48 @@
           "date": "2021-02-25",
           "title": "writing the vocal",
           "note": "vocal writing and arrangement",
-          "src": "../audio/versions/unholy-communion/01-writing-the-vocal.mp3",
+          "src": "../audio/versions/unholy-communion/01-writing-the-vocal-320.mp3",
           "kind": "demo",
           "seconds": 108,
-          "bytes": 1735065
+          "bytes": 4337370
         },
         {
           "date": "2021-02-25",
           "title": "uh",
           "note": "a different take from the same day",
-          "src": "../audio/versions/unholy-communion/05-uh.mp3",
+          "src": "../audio/versions/unholy-communion/05-uh-320.mp3",
           "kind": "demo",
           "seconds": 193,
-          "bytes": 3862465
+          "bytes": 7717248
         },
         {
           "date": "2021",
           "title": "arranged",
           "note": "the 2021 arrangement, at 5:15",
-          "src": "../audio/versions/unholy-communion/02-arranged.mp3",
+          "src": "../audio/versions/unholy-communion/02-arranged-320.mp3",
           "kind": "demo",
           "seconds": 316,
-          "bytes": 6314949
+          "bytes": 12617784
         },
         {
           "date": "2025-11-12",
           "title": "mix 1",
           "note": "the first mix of the recording",
-          "src": "../audio/versions/unholy-communion/03-mix-1.mp3",
+          "src": "../audio/versions/unholy-communion/03-mix-1-320.mp3",
           "kind": "mix",
-          "seconds": 280,
-          "bytes": 5603893
+          "seconds": 281,
+          "bytes": 11230308
         },
         {
           "date": "2026-04-20",
           "title": "album mix 1",
           "note": "the first mix for the album",
-          "src": "../audio/versions/unholy-communion/04-album-mix-1.mp3",
+          "src": "../audio/versions/unholy-communion/04-album-mix-1-320.mp3",
           "kind": "mix",
           "group": "record",
           "offset": 0.099,
           "seconds": 283,
-          "bytes": 5663459
+          "bytes": 11326693
         },
         {
           "date": "2026-12-04",
@@ -2354,48 +2354,48 @@
           "date": "2021-04-06",
           "title": "first sketch",
           "note": "two minutes of the idea",
-          "src": "../audio/versions/force-of-habit/01-first-memo.mp3",
+          "src": "../audio/versions/force-of-habit/01-first-sketch-320.mp3",
           "kind": "demo",
           "seconds": 125,
-          "bytes": 1997117
+          "bytes": 4992521
         },
         {
           "date": "2021-07-10",
           "title": "mini arrangement",
           "note": "three months later",
-          "src": "../audio/versions/force-of-habit/02-mini-arrangement.mp3",
+          "src": "../audio/versions/force-of-habit/02-mini-arrangement-320.mp3",
           "kind": "demo",
           "seconds": 175,
-          "bytes": 2805874
+          "bytes": 7014399
         },
         {
           "date": "2023",
           "title": "demo",
           "note": "",
-          "src": "../audio/versions/force-of-habit/03-demo.mp3",
+          "src": "../audio/versions/force-of-habit/03-demo-320.mp3",
           "kind": "demo",
-          "seconds": 169,
-          "bytes": 3388707
+          "seconds": 170,
+          "bytes": 6803748
         },
         {
           "date": "2025-10-30",
           "title": "mix 1",
           "note": "the first mix of the recording",
-          "src": "../audio/versions/force-of-habit/04-mix-1.mp3",
+          "src": "../audio/versions/force-of-habit/04-mix-1-320.mp3",
           "kind": "mix",
-          "seconds": 234,
-          "bytes": 4675500
+          "seconds": 235,
+          "bytes": 9375120
         },
         {
           "date": "2026-04-23",
           "title": "album mix 2",
           "note": "the second mix for the album",
-          "src": "../audio/versions/force-of-habit/05-album-mix-2.mp3",
+          "src": "../audio/versions/force-of-habit/05-album-mix-2-320.mp3",
           "kind": "mix",
           "group": "record",
           "offset": 0.068,
           "seconds": 236,
-          "bytes": 4728795
+          "bytes": 9457370
         },
         {
           "date": "2026-12-11",
@@ -2447,48 +2447,48 @@
           "date": "2023",
           "title": "instrumental",
           "note": "recorded to write the vocals over, trying out a chase bliss tape emulator pedal",
-          "src": "../audio/versions/my-happiness-is-not-held-by-others/00-instrumental.mp3",
+          "src": "../audio/versions/my-happiness-is-not-held-by-others/00-instrumental-320.mp3",
           "kind": "demo",
           "seconds": 160,
-          "bytes": 3201088
+          "bytes": 6402088
         },
         {
           "date": "2023",
           "title": "demo",
           "note": "",
-          "src": "../audio/versions/my-happiness-is-not-held-by-others/01-demo.mp3",
+          "src": "../audio/versions/my-happiness-is-not-held-by-others/01-demo-320.mp3",
           "kind": "demo",
-          "seconds": 166,
-          "bytes": 3319763
+          "seconds": 167,
+          "bytes": 6665940
         },
         {
           "date": "2024-04-06",
           "title": "the band take",
           "note": "take 3, with the band",
-          "src": "../audio/versions/my-happiness-is-not-held-by-others/02-the-band-take.mp3",
+          "src": "../audio/versions/my-happiness-is-not-held-by-others/02-the-band-take-320.mp3",
           "kind": "demo",
-          "seconds": 159,
-          "bytes": 3185503
+          "seconds": 160,
+          "bytes": 6397632
         },
         {
           "date": "2025-10-09",
           "title": "mix test",
           "note": "testing the mix",
-          "src": "../audio/versions/my-happiness-is-not-held-by-others/03-mix-test.mp3",
+          "src": "../audio/versions/my-happiness-is-not-held-by-others/03-mix-test-320.mp3",
           "kind": "mix",
-          "seconds": 169,
-          "bytes": 3376192
+          "seconds": 170,
+          "bytes": 6778692
         },
         {
           "date": "2026-04-28",
           "title": "album mix 1",
           "note": "the first mix for the album",
-          "src": "../audio/versions/my-happiness-is-not-held-by-others/04-album-mix-1.mp3",
+          "src": "../audio/versions/my-happiness-is-not-held-by-others/04-album-mix-1-320.mp3",
           "kind": "mix",
           "group": "record",
           "offset": -0.009,
           "seconds": 177,
-          "bytes": 3532930
+          "bytes": 7065599
         },
         {
           "date": "2026-12-18",
@@ -2549,48 +2549,48 @@
           "date": "2023-11-11",
           "title": "demo",
           "note": "later the same night",
-          "src": "../audio/versions/you-do-you/02-demo.mp3",
+          "src": "../audio/versions/you-do-you/02-demo-320.mp3",
           "kind": "demo",
           "seconds": 251,
-          "bytes": 5022824
+          "bytes": 10045648
         },
         {
           "date": "2024-04-12",
           "title": "the long version",
           "note": "before the band, at 5:48",
-          "src": "../audio/versions/you-do-you/03-the-long-version.mp3",
+          "src": "../audio/versions/you-do-you/03-the-long-version-320.mp3",
           "kind": "demo",
           "seconds": 348,
-          "bytes": 6954840
+          "bytes": 13909680
         },
         {
           "date": "2024-04-14",
           "title": "band session",
           "note": "the first version with the band",
-          "src": "../audio/versions/you-do-you/04-band-session.mp3",
+          "src": "../audio/versions/you-do-you/04-band-session-320.mp3",
           "kind": "rehearsal",
           "seconds": 287,
-          "bytes": 5737534
+          "bytes": 11464164
         },
         {
           "date": "2025-09-17",
           "title": "mix 1",
           "note": "the first mix of the recording",
-          "src": "../audio/versions/you-do-you/05-mix-1.mp3",
+          "src": "../audio/versions/you-do-you/05-mix-1-320.mp3",
           "kind": "mix",
-          "seconds": 271,
-          "bytes": 5411004
+          "seconds": 270,
+          "bytes": 10811664
         },
         {
           "date": "2026-06-24",
           "title": "album mix 2",
           "note": "the second mix for the album",
-          "src": "../audio/versions/you-do-you/06-album-mix-2.mp3",
+          "src": "../audio/versions/you-do-you/06-album-mix-2-320.mp3",
           "kind": "mix",
           "group": "record",
           "offset": -0.089,
           "seconds": 270,
-          "bytes": 5409959
+          "bytes": 10819917
         },
         {
           "date": "2026-12-25",
@@ -2700,28 +2700,28 @@
           "date": "2023",
           "title": "band rehearsal",
           "note": "",
-          "src": "../audio/versions/let-the-making-be-enough/01-band-rehearsal.mp3",
+          "src": "../audio/versions/let-the-making-be-enough/01-band-rehearsal-320.mp3",
           "kind": "rehearsal",
           "seconds": 267,
-          "bytes": 5337861
+          "bytes": 10665504
         },
         {
           "date": "2025-09-21",
           "title": "tracking",
           "note": "recording the band version",
-          "src": "../audio/versions/let-the-making-be-enough/02-tracking.mp3",
+          "src": "../audio/versions/let-the-making-be-enough/02-tracking-320.mp3",
           "kind": "demo",
           "seconds": 272,
-          "bytes": 5441828
+          "bytes": 10873260
         },
         {
           "date": "2025-10-08",
           "title": "rough mix",
           "note": "two weeks on",
-          "src": "../audio/versions/let-the-making-be-enough/03-rough-mix.mp3",
+          "src": "../audio/versions/let-the-making-be-enough/03-rough-mix-320.mp3",
           "kind": "mix",
           "seconds": 273,
-          "bytes": 5464816
+          "bytes": 10919196
         },
         {
           "date": "2025-10-17",
@@ -2736,21 +2736,21 @@
           "date": "2025-11-27",
           "title": "mix 1",
           "note": "the first mix of the recording",
-          "src": "../audio/versions/let-the-making-be-enough/05-mix-1.mp3",
+          "src": "../audio/versions/let-the-making-be-enough/05-mix-1-320.mp3",
           "kind": "mix",
           "seconds": 268,
-          "bytes": 5350922
+          "bytes": 10701844
         },
         {
           "date": "2026-05-30",
           "title": "album mix 1",
           "note": "the first mix for the album",
-          "src": "../audio/versions/let-the-making-be-enough/06-album-mix-1.mp3",
+          "src": "../audio/versions/let-the-making-be-enough/06-album-mix-1-320.mp3",
           "kind": "mix",
           "group": "record",
           "offset": -0.051,
           "seconds": 268,
-          "bytes": 5350922
+          "bytes": 10701844
         },
         {
           "date": "2027-01-01",

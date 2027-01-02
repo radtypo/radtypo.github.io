@@ -22,7 +22,10 @@ The plan (one JSON file per song, in scripts/versions/):
     }
 
 Rules it applies (see "Song versions" in CLAUDE.md):
-- MP3s go to audio/versions/<slug>/NN-<title>.mp3, 160k, with all metadata stripped.
+- MP3s go to audio/versions/<slug>/NN-<title>-320.mp3, 320k, with all metadata stripped. An original that is
+  already a 320k MP3 is copied as it is, not encoded again.
+- Each original is copied off Drive and its checksum compared before it is used: reading straight from the Drive
+  mount once dropped a block 4 MB in, which cost 20 published versions up to 0.8 s of music (fixed 2027-01-02).
   The last item is the released mp3 itself.
 - An existing file is never overwritten with different audio (browsers cache audio for 30 days):
   rename the item instead, or pass --force if the old file was never published.
@@ -32,7 +35,7 @@ Rules it applies (see "Song versions" in CLAUDE.md):
 - Only this song's files are added to media-manifest.json, so other uncommitted entries are untouched.
 Needs ffmpeg/ffprobe and numpy.
 """
-import argparse, glob, hashlib, json, os, re, subprocess, sys
+import argparse, glob, hashlib, json, os, re, shutil, subprocess, sys
 from pathlib import Path
 
 import numpy as np
@@ -70,7 +73,8 @@ def ncc(win, seg):
     """normalised cross-correlation of seg slid along win (FFT); returns (best index, strength)"""
     n = len(win) + len(seg)
     c = np.fft.irfft(np.fft.rfft(win, n) * np.conj(np.fft.rfft(seg, n)), n)[:len(win) - len(seg) + 1]
-    energy = np.sqrt(np.convolve(win ** 2, np.ones(len(seg)), 'valid')) * np.linalg.norm(seg) + 1e-9
+    run = np.concatenate([[0], np.cumsum(win.astype(np.float64) ** 2)])   # running sum: np.convolve takes minutes
+    energy = np.sqrt(np.maximum(run[len(seg):] - run[:-len(seg)], 0)) * np.linalg.norm(seg) + 1e-9
     c = c / energy
     i = int(np.argmax(c))
     return i, float(c[i])
@@ -108,6 +112,22 @@ def sha256(p):
         for block in iter(lambda: f.read(1 << 20), b''):
             h.update(block)
     return h.hexdigest()
+
+
+def local_copy(src, tmpdir):
+    """a checksummed copy of a Drive original: never stream from the Drive mount, it can drop blocks"""
+    dst = tmpdir / f'source{src.suffix}'
+    for _ in range(3):
+        shutil.copyfile(src, dst)
+        if sha256(dst) == sha256(src):
+            return dst
+    die(f"couldn't get a clean copy of {src}")
+
+
+def is_320_mp3(path):
+    out = subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'a:0', '-show_entries',
+                                   'stream=codec_name,bit_rate', '-of', 'csv=p=0', str(path)], text=True)
+    return out.strip().split(',')[:2] == ['mp3', '320000']
 
 
 def main():
@@ -156,13 +176,14 @@ def main():
                 path, url, date = release, f'../audio/{slug}.mp3', song['date']
             else:
                 n += 1
-                name = f"{n:02d}-{slugify(it['title'])}.mp3"
+                name = f"{n:02d}-{slugify(it['title'])}-320.mp3"
                 path, url, date = outdir / name, f'../audio/versions/{slug}/{name}', it['date']
-                src = find_source(plan['folder'], it['source'])
+                src = local_copy(find_source(plan['folder'], it['source']), tmpdir)
                 tmp = tmpdir / name
                 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(src), '-map', '0:a', '-vn',
                                 '-map_metadata', '-1', '-write_xing', '1', '-id3v2_version', '0',
-                                '-c:a', 'libmp3lame', '-b:a', '160k', str(tmp)], check=True)
+                                *(['-c:a', 'copy'] if is_320_mp3(src) else ['-ar', '44100', '-c:a', 'libmp3lame', '-b:a', '320k']),
+                                str(tmp)], check=True)
                 if path.exists() and sha256(path) != sha256(tmp) and not a.force:
                     die(f"{path.relative_to(ROOT)} exists with different audio. Browsers cache audio for 30 days, "
                         "so give the item a new title (new filename), or use --force if it was never published")

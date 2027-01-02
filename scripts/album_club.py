@@ -29,7 +29,7 @@ photo: a photo must be exclusive to album club: never a photo, crop or other fra
   clear, it's saved as a fresh 900px JPEG with no metadata and set as the idea's photo.
 Afterwards: scripts/sync_album_club.sh (it runs check_album_club.py first).
 """
-import argparse, datetime, glob, json, os, re, subprocess, sys, tempfile
+import argparse, datetime, glob, hashlib, json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -147,6 +147,15 @@ def cmd_add(a):
         name, k = f'{a.date}-{k}.mp3', k + 1
 
     with tempfile.TemporaryDirectory() as tmpd:
+        # work from a checksummed copy: streaming straight from the Drive mount can drop blocks of a file
+        drive, src = src, Path(tmpd) / f'source{src.suffix}'
+        digest = lambda p: hashlib.sha256(p.read_bytes()).digest()
+        for _ in range(3):
+            shutil.copyfile(drive, src)
+            if digest(src) == digest(drive):
+                break
+        else:
+            sys.exit(f"album_club: couldn't get a clean copy of {drive}")
         wav = os.path.join(tmpd, 'level.wav')
         meas = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(src), '-af',
                                f'loudnorm=I={LUFS}:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'],
